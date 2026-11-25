@@ -9,6 +9,7 @@ public partial class BiomeMCPPlugin : EditorPlugin
 
     public override void _EnterTree()
     {
+        PluginContext.Plugin = this;
         _handler = new ConnectionHandler();
         _handler.Start(DefaultPort);
         GD.Print($"[BiomeMCP] Plugin started on :{DefaultPort}");
@@ -17,6 +18,7 @@ public partial class BiomeMCPPlugin : EditorPlugin
     public override void _ExitTree()
     {
         _handler?.Stop();
+        PluginContext.Plugin = null;
         GD.Print("[BiomeMCP] Plugin stopped");
     }
 }

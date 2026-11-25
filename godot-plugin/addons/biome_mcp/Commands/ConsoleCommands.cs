@@ -3,7 +3,8 @@ using System.Collections.Generic;
 using System.Text;
 using Godot;
 
-/// <summary>Console log commands: get_console, console_mark, get_console_since.
+/// <summary>Console log commands: get_console, get_console_since.
+/// console_mark is pure Python and does not send TCP.
 /// Maintains an in-memory log buffer; callers may also call Log() to add entries.
 /// Runs on Godot main thread.</summary>
 public static class ConsoleCommands
@@ -33,7 +34,6 @@ public static class ConsoleCommands
             return cmd switch
             {
                 "get_console"      => GetConsole(id, json),
-                "console_mark"     => ConsoleMark(id),
                 "get_console_since"=> GetConsoleSince(id, json),
                 _                  => JsonHelper.Error(id, $"Unknown console cmd: {cmd}"),
             };
@@ -59,10 +59,6 @@ public static class ConsoleCommands
             return JsonHelper.Ok(id, sb.Length > 0 ? sb.ToString() : "(no log entries)");
         }
     }
-
-    private static string ConsoleMark(string id)
-        => JsonHelper.Ok(id, Time.GetUnixTimeFromSystem().ToString("F6",
-            System.Globalization.CultureInfo.InvariantCulture));
 
     private static string GetConsoleSince(string id, string json)
     {

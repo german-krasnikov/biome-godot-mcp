@@ -16,19 +16,20 @@ public static class CommandRouter
                 "get_version"         => JsonHelper.Ok(id, Engine.GetVersionInfo()["string"].AsString()),
                 "editor"              => EditorCommand.Handle(json),
                 "get_scene_tree"      => GetSceneTreeCommand.Handle(json),
-                // P1.3: Scene commands
+                // Scene commands
                 "find_nodes"          => SceneCommands.Handle(json),
-                // P1.3: Node commands
+                // Node commands
                 "get_node_properties" => NodeCommands.Handle(json),
                 "set_property"        => NodeCommands.Handle(json),
                 "create_node"         => NodeCommands.Handle(json),
                 "delete_node"         => NodeCommands.Handle(json),
-                // P1.3: Console commands
+                // Console commands (console_mark is pure Python — no TCP route)
                 "get_console"         => ConsoleCommands.Handle(json),
-                "console_mark"        => ConsoleCommands.Handle(json),
                 "get_console_since"   => ConsoleCommands.Handle(json),
-                // P1.3: Screenshot
+                // Screenshot
                 "screenshot"          => ScreenshotCommands.Handle(json),
+                // Batch
+                "batch"               => BatchCommand.Handle(json),
                 _                     => JsonHelper.Error(id, $"Unknown command: {cmd}"),
             };
         }

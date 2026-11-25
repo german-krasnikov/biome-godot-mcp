@@ -8,6 +8,6 @@ def register(bridge) -> None:
 
 
 async def screenshot() -> str:
-    """Capture the editor viewport and return base64-encoded PNG."""
+    """Capture the 3D editor viewport and return base64-encoded PNG. 3D viewport only."""
     result = await _bridge.send("screenshot", {})
     return result.get("data", "")
