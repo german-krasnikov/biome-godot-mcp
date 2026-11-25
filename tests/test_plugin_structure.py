@@ -1,4 +1,4 @@
-"""TDD tests for P1.2 + P1.3 + P2.1 + P2.2 Godot C# Editor Plugin structure.
+"""TDD tests for P1.2 + P1.3 + P2.1 + P2.2 + P2.6 Godot C# Editor Plugin structure.
 
 Checks:
 1. All expected .cs files exist
@@ -52,6 +52,8 @@ EXPECTED_FILES = [
     # P2.2 asset + material commands
     COMMANDS_DIR / "AssetCommands.cs",
     COMMANDS_DIR / "MaterialCommands.cs",
+    # P2.6 headless commands
+    COMMANDS_DIR / "HeadlessCommands.cs",
 ]
 
 
@@ -560,3 +562,48 @@ class TestCommandRouterP22:
 
     def test_handles_set_material_property(self):
         assert "set_material_property" in self._read()
+
+
+# =============================================================================
+# P2.6: Headless commands
+# =============================================================================
+
+class TestHeadlessCommands:
+    def _read(self) -> str:
+        return (COMMANDS_DIR / "HeadlessCommands.cs").read_text(encoding="utf-8")
+
+    def test_file_exists(self):
+        assert (COMMANDS_DIR / "HeadlessCommands.cs").exists()
+
+    def test_has_get_editor_mode(self):
+        assert "get_editor_mode" in self._read()
+
+    def test_uses_display_server(self):
+        assert "DisplayServer" in self._read()
+
+    def test_returns_headless_or_gui(self):
+        content = self._read()
+        assert "headless" in content.lower()
+        assert "gui" in content.lower()
+
+    def test_has_get_project_path(self):
+        assert "get_project_path" in self._read()
+
+    def test_uses_project_settings(self):
+        assert "ProjectSettings" in self._read()
+
+    def test_no_unity_references(self):
+        content = self._read()
+        assert "using UnityEngine" not in content
+        assert "using UnityEditor" not in content
+
+
+class TestCommandRouterP26:
+    def _read(self) -> str:
+        return (PLUGIN_ROOT / "CommandRouter.cs").read_text(encoding="utf-8")
+
+    def test_handles_get_editor_mode(self):
+        assert "get_editor_mode" in self._read()
+
+    def test_handles_get_project_path(self):
+        assert "get_project_path" in self._read()

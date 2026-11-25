@@ -1,0 +1,19 @@
+"""Editor mode and project path tools."""
+_bridge = None
+
+
+def register(bridge) -> None:
+    global _bridge
+    _bridge = bridge
+
+
+async def get_editor_mode() -> str:
+    """Get the current editor display mode: 'headless' or 'gui'."""
+    result = await _bridge.send("get_editor_mode", {})
+    return result.get("data", "")
+
+
+async def get_project_path() -> str:
+    """Get the absolute path of the currently open Godot project."""
+    result = await _bridge.send("get_project_path", {})
+    return result.get("data", "")

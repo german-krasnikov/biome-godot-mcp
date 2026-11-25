@@ -54,6 +54,9 @@ public static class CommandRouter
                 // Verification
                 "verify_after_change" => VerifyCommands.Handle(json),
                 "validate_references" => VerifyCommands.Handle(json),
+                // Headless / editor mode
+                "get_editor_mode"  => HeadlessCommands.Handle(json),
+                "get_project_path" => HeadlessCommands.Handle(json),
                 _ => ExtensionRegistry.TryDispatch(cmd, json, id, out var ext) ? ext : JsonHelper.Error(id, $"Unknown command: {cmd}"),
             };
         }

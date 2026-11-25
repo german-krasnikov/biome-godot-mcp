@@ -62,6 +62,13 @@ def _cmd_list(_args) -> int:
     return 0
 
 
+def _cmd_headless(args) -> int:
+    from .headless import run_headless
+    output = run_headless(args.project, script=args.script, timeout=args.timeout)
+    print(output, end="")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(
         prog="godot-biome-mcp",
@@ -78,6 +85,11 @@ def main(argv: list[str] | None = None) -> None:
     call_p.add_argument("cmd", help="Command name")
     call_p.add_argument("--args", default="{}", help="JSON args")
 
+    headless_p = sub.add_parser("headless", help="Run Godot headless for CI")
+    headless_p.add_argument("--project", required=True, help="Path to Godot project")
+    headless_p.add_argument("--script", default=None, help="GDScript to run (e.g. res://test.gd)")
+    headless_p.add_argument("--timeout", type=int, default=300, help="Timeout in seconds")
+
     args = parser.parse_args(argv)
 
     dispatch = {
@@ -85,6 +97,7 @@ def main(argv: list[str] | None = None) -> None:
         "doctor": _cmd_doctor,
         "port": _cmd_port,
         "list": _cmd_list,
+        "headless": _cmd_headless,
     }
 
     handler = dispatch.get(args.command)
