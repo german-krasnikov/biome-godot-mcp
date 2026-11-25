@@ -30,7 +30,7 @@ public static class CommandRouter
                 "screenshot"          => ScreenshotCommands.Handle(json),
                 // Batch
                 "batch"               => BatchCommand.Handle(json),
-                _                     => JsonHelper.Error(id, $"Unknown command: {cmd}"),
+                _ => ExtensionRegistry.TryDispatch(cmd, json, id, out var ext) ? ext : JsonHelper.Error(id, $"Unknown command: {cmd}"),
             };
         }
         catch (Exception ex)
