@@ -1,4 +1,4 @@
-"""TDD tests for P1.2 + P1.3 + P2.1 Godot C# Editor Plugin structure.
+"""TDD tests for P1.2 + P1.3 + P2.1 + P2.2 Godot C# Editor Plugin structure.
 
 Checks:
 1. All expected .cs files exist
@@ -49,6 +49,9 @@ EXPECTED_FILES = [
     COMMANDS_DIR / "BatchCommand.cs",
     # P2.1 signal commands
     COMMANDS_DIR / "SignalCommands.cs",
+    # P2.2 asset + material commands
+    COMMANDS_DIR / "AssetCommands.cs",
+    COMMANDS_DIR / "MaterialCommands.cs",
 ]
 
 
@@ -475,3 +478,85 @@ class TestCommandRouterP21:
 
     def test_handles_get_signal_connections(self):
         assert "get_signal_connections" in self._read()
+
+
+# =============================================================================
+# P2.2: Asset + Material commands
+# =============================================================================
+
+class TestAssetCommands:
+    def _read(self) -> str:
+        return (COMMANDS_DIR / "AssetCommands.cs").read_text(encoding="utf-8")
+
+    def test_has_list_assets(self):
+        assert "list_assets" in self._read()
+
+    def test_has_get_asset_info(self):
+        assert "get_asset_info" in self._read()
+
+    def test_has_create_resource(self):
+        assert "create_resource" in self._read()
+
+    def test_has_import_asset(self):
+        assert "import_asset" in self._read()
+
+    def test_uses_editor_file_system(self):
+        assert "EditorFileSystem" in self._read()
+
+    def test_uses_resource_saver(self):
+        assert "ResourceSaver" in self._read()
+
+    def test_no_unity_references(self):
+        content = self._read()
+        assert "using UnityEngine" not in content
+        assert "using UnityEditor" not in content
+
+
+class TestMaterialCommands:
+    def _read(self) -> str:
+        return (COMMANDS_DIR / "MaterialCommands.cs").read_text(encoding="utf-8")
+
+    def test_has_get_material(self):
+        assert "get_material" in self._read()
+
+    def test_has_set_material_property(self):
+        assert "set_material_property" in self._read()
+
+    def test_uses_resource_loader(self):
+        assert "ResourceLoader" in self._read()
+
+    def test_uses_resource_saver(self):
+        assert "ResourceSaver" in self._read()
+
+    def test_uses_undo_redo(self):
+        content = self._read()
+        assert "CreateAction" in content
+        assert "AddDoProperty" in content
+
+    def test_no_unity_references(self):
+        content = self._read()
+        assert "using UnityEngine" not in content
+        assert "using UnityEditor" not in content
+
+
+class TestCommandRouterP22:
+    def _read(self) -> str:
+        return (PLUGIN_ROOT / "CommandRouter.cs").read_text(encoding="utf-8")
+
+    def test_handles_list_assets(self):
+        assert "list_assets" in self._read()
+
+    def test_handles_get_asset_info(self):
+        assert "get_asset_info" in self._read()
+
+    def test_handles_create_resource(self):
+        assert "create_resource" in self._read()
+
+    def test_handles_import_asset(self):
+        assert "import_asset" in self._read()
+
+    def test_handles_get_material(self):
+        assert "get_material" in self._read()
+
+    def test_handles_set_material_property(self):
+        assert "set_material_property" in self._read()
