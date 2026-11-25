@@ -1,4 +1,4 @@
-"""TDD tests for P1.2 + P1.3 Godot C# Editor Plugin structure.
+"""TDD tests for P1.2 + P1.3 + P2.1 Godot C# Editor Plugin structure.
 
 Checks:
 1. All expected .cs files exist
@@ -18,6 +18,9 @@ Checks:
 14. ConsoleCommands.cs: get_console, console_mark, get_console_since
 15. ScreenshotCommands.cs: screenshot
 16. CommandRouter handles all new commands
+--- P2.1 additions ---
+17. SignalCommands.cs: list_signals, wire_signal, get_signal_connections
+18. CommandRouter handles all signal commands
 """
 import configparser
 from pathlib import Path
@@ -44,6 +47,8 @@ EXPECTED_FILES = [
     COMMANDS_DIR / "ConsoleCommands.cs",
     COMMANDS_DIR / "ScreenshotCommands.cs",
     COMMANDS_DIR / "BatchCommand.cs",
+    # P2.1 signal commands
+    COMMANDS_DIR / "SignalCommands.cs",
 ]
 
 
@@ -418,3 +423,55 @@ class TestNodeCommandsUndoRedo:
     def test_uses_undo_redo_for_delete_node(self):
         content = self._read()
         assert "AddUndoMethod" in content
+
+
+# =============================================================================
+# P2.1: Signal commands
+# =============================================================================
+
+class TestSignalCommands:
+    def _read(self) -> str:
+        return (COMMANDS_DIR / "SignalCommands.cs").read_text(encoding="utf-8")
+
+    def test_has_list_signals(self):
+        assert "list_signals" in self._read()
+
+    def test_has_wire_signal(self):
+        assert "wire_signal" in self._read()
+
+    def test_has_get_signal_connections(self):
+        assert "get_signal_connections" in self._read()
+
+    def test_uses_get_signal_list(self):
+        assert "GetSignalList" in self._read()
+
+    def test_uses_connect(self):
+        assert ".Connect(" in self._read()
+
+    def test_uses_get_signal_connection_list(self):
+        assert "GetSignalConnectionList" in self._read()
+
+    def test_uses_undo_redo_for_wire(self):
+        content = self._read()
+        assert "CreateAction" in content
+        assert "AddDoMethod" in content
+        assert "AddUndoMethod" in content
+
+    def test_no_unity_references(self):
+        content = self._read()
+        assert "using UnityEngine" not in content
+        assert "using UnityEditor" not in content
+
+
+class TestCommandRouterP21:
+    def _read(self) -> str:
+        return (PLUGIN_ROOT / "CommandRouter.cs").read_text(encoding="utf-8")
+
+    def test_handles_list_signals(self):
+        assert "list_signals" in self._read()
+
+    def test_handles_wire_signal(self):
+        assert "wire_signal" in self._read()
+
+    def test_handles_get_signal_connections(self):
+        assert "get_signal_connections" in self._read()

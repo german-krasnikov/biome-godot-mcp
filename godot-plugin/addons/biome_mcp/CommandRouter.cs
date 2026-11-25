@@ -30,6 +30,10 @@ public static class CommandRouter
                 "screenshot"          => ScreenshotCommands.Handle(json),
                 // Batch
                 "batch"               => BatchCommand.Handle(json),
+                // Signal commands
+                "list_signals"           => SignalCommands.Handle(json),
+                "wire_signal"            => SignalCommands.Handle(json),
+                "get_signal_connections" => SignalCommands.Handle(json),
                 _ => ExtensionRegistry.TryDispatch(cmd, json, id, out var ext) ? ext : JsonHelper.Error(id, $"Unknown command: {cmd}"),
             };
         }

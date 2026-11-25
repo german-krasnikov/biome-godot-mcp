@@ -2,7 +2,7 @@
 from mcp.server.fastmcp import FastMCP
 
 from .bridge import GodotBridge
-from .tools import batch, console, objects, scene, screenshot
+from .tools import batch, console, objects, scene, screenshot, signals
 
 mcp = FastMCP("godot-biome-mcp")
 _bridge = GodotBridge()
@@ -13,6 +13,7 @@ objects.register(_bridge)
 console.register(_bridge)
 screenshot.register(_bridge)
 batch.register(_bridge)
+signals.register(_bridge)
 
 
 # --- Tool registrations ---
@@ -81,6 +82,26 @@ async def godot_screenshot() -> str:
 async def godot_batch(ops: list) -> str:
     """Execute multiple commands in one round-trip."""
     return await batch.batch(ops=ops)
+
+
+@mcp.tool()
+async def list_signals(path: str) -> str:
+    """List all signals defined on the node at path."""
+    return await signals.list_signals(path=path)
+
+
+@mcp.tool()
+async def wire_signal(path: str, signal: str, target_path: str, target_method: str) -> str:
+    """Connect a signal on a node to a method on another node."""
+    return await signals.wire_signal(
+        path=path, signal=signal, target_path=target_path, target_method=target_method
+    )
+
+
+@mcp.tool()
+async def get_signal_connections(path: str, signal: str) -> str:
+    """Get all connections for the named signal on the node at path."""
+    return await signals.get_signal_connections(path=path, signal=signal)
 
 
 def main() -> None:
