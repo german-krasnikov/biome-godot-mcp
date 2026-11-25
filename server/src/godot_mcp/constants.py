@@ -1,0 +1,12 @@
+"""Godot MCP server constants."""
+import os
+
+DEFAULT_PORT: int = int(os.environ.get("GODOT_MCP_PORT", "9600"))
+DEFAULT_HOST: str = os.environ.get("GODOT_MCP_HOST", "127.0.0.1")
+ENGINE: str = "godot"
+SESSION_TIMEOUT: float = float(os.environ.get("GODOT_MCP_SESSION_TIMEOUT", "120.0"))
+
+CONNECT_TIMEOUT: float = float(os.environ.get("GODOT_MCP_CONNECT_TIMEOUT", "5.0"))
+MAX_RETRIES: int = int(os.environ.get("GODOT_MCP_MAX_RETRIES", "3"))
+MIN_RECONNECT_INTERVAL: float = float(os.environ.get("GODOT_MCP_MIN_RECONNECT_INTERVAL", "5.0"))
+STARTUP_GRACE_S: float = float(os.environ.get("GODOT_MCP_STARTUP_GRACE", "30.0"))
