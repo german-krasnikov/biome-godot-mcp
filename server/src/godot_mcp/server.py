@@ -2,7 +2,7 @@
 from mcp.server.fastmcp import FastMCP
 
 from .bridge import GodotBridge
-from .tools import assets, batch, console, materials, objects, playtest, scene, screenshot, signals, testing
+from .tools import assets, batch, compile, console, materials, objects, playtest, scene, screenshot, signals, testing, verify
 
 mcp = FastMCP("godot-biome-mcp")
 _bridge = GodotBridge()
@@ -18,6 +18,8 @@ playtest.register(_bridge)
 assets.register(_bridge)
 materials.register(_bridge)
 testing.register(_bridge)
+compile.register(_bridge)
+verify.register(_bridge)
 
 
 # --- Tool registrations ---
@@ -170,6 +172,30 @@ async def get_test_run(run_id: str) -> str:
 async def run_tests_wait(filter: str = None, path: str = None, timeout: float = 120) -> str:
     """Run GUT tests and wait for results. Returns pass/fail summary."""
     return await testing.run_tests_wait(filter=filter, path=path, timeout=timeout)
+
+
+@mcp.tool()
+async def get_script_errors(path: str = "") -> str:
+    """Get GDScript parse errors for a specific file or the whole project."""
+    return await compile.get_script_errors(path=path)
+
+
+@mcp.tool()
+async def is_compiling() -> str:
+    """Check if the editor filesystem is currently scanning."""
+    return await compile.is_compiling()
+
+
+@mcp.tool()
+async def verify_after_change() -> str:
+    """Verify the project after a mutation: script errors + compile status."""
+    return await verify.verify_after_change()
+
+
+@mcp.tool()
+async def validate_references() -> str:
+    """Scan scene and resource files for broken ExtResource references."""
+    return await verify.validate_references()
 
 
 def main() -> None:

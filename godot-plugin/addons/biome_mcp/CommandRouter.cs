@@ -48,6 +48,12 @@ public static class CommandRouter
                 "run_tests"      => TestCommands.Handle(json),
                 "get_test_run"   => TestCommands.Handle(json),
                 "run_tests_wait" => TestCommands.Handle(json),
+                // Compile / script errors
+                "get_script_errors" => CompileCommands.Handle(json),
+                "is_compiling"      => CompileCommands.Handle(json),
+                // Verification
+                "verify_after_change" => VerifyCommands.Handle(json),
+                "validate_references" => VerifyCommands.Handle(json),
                 _ => ExtensionRegistry.TryDispatch(cmd, json, id, out var ext) ? ext : JsonHelper.Error(id, $"Unknown command: {cmd}"),
             };
         }
