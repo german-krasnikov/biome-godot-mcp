@@ -3,13 +3,15 @@ using Godot;
 [Tool]
 public partial class BiomeMCPPlugin : EditorPlugin
 {
+    private const int DefaultPort = 9600;
+
     private ConnectionHandler? _handler;
 
     public override void _EnterTree()
     {
         _handler = new ConnectionHandler();
-        _handler.Start(9600);
-        GD.Print("[BiomeMCP] Plugin started on :9600");
+        _handler.Start(DefaultPort);
+        GD.Print($"[BiomeMCP] Plugin started on :{DefaultPort}");
     }
 
     public override void _ExitTree()
