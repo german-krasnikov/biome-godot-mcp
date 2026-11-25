@@ -13,7 +13,6 @@ public static class CommandRouter
         {
             return cmd switch
             {
-                "ping"           => JsonHelper.Ok(id, "pong"),
                 "get_version"    => JsonHelper.Ok(id, Engine.GetVersionInfo()["string"].AsString()),
                 "editor"         => EditorCommand.Handle(json),
                 "get_scene_tree" => GetSceneTreeCommand.Handle(json),

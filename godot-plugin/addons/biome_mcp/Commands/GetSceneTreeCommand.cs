@@ -14,7 +14,7 @@ public static class GetSceneTreeCommand
             if (root == null)
                 return JsonHelper.Error(id, "No scene open");
             var tree = SerializeNode(root);
-            return $"{{\"id\":\"{id}\",\"ok\":true,\"data\":{tree}}}";
+            return $"{{\"id\":\"{JsonHelper.EscapeString(id)}\",\"ok\":true,\"data\":{tree}}}";
         }
         catch (Exception ex)
         {

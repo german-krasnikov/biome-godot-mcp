@@ -44,7 +44,12 @@ public class ConnectionHandler
             TcpClient client;
             try { client = await _listener.AcceptTcpClientAsync().ConfigureAwait(false); }
             catch (ObjectDisposedException) { break; }
-            catch { await Task.Delay(100, token).ConfigureAwait(false); continue; }
+            catch (Exception ex)
+            {
+                Callable.From(() => GD.PrintErr($"[BiomeMCP] Accept error: {ex.Message}")).CallDeferred();
+                await Task.Delay(100, token).ConfigureAwait(false);
+                continue;
+            }
 
             try { client.NoDelay = true; } catch { }
             _ = HandleClientAsync(client, token);

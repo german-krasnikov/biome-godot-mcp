@@ -5,9 +5,13 @@ Checks:
 2. plugin.cfg parses and has required fields
 3. Wire.cs has no Unity/Godot references (pure System.Net)
 4. No `using UnityEngine` or `using UnityEditor` anywhere
-5. PingCommand returns pong
-6. PortFileManager uses ~/.godot-biome-mcp/ports/
-7. ConnectionHandler uses CallDeferred for Godot API
+5. PortFileManager uses ~/.godot-biome-mcp/ports/
+6. ConnectionHandler uses CallDeferred for Godot API
+7. Dead code (ICommand, PingCommand) is removed
+8. CommandRouter does not duplicate ping (handled in ConnectionHandler fast-path)
+9. GetSceneTreeCommand escapes id in JSON output
+10. BiomeMCPPlugin uses DefaultPort constant instead of magic number
+11. ConnectionHandler logs accept errors
 """
 import configparser
 from pathlib import Path
@@ -26,8 +30,6 @@ EXPECTED_FILES = [
     PLUGIN_ROOT / "Wire.cs",
     PLUGIN_ROOT / "JsonHelper.cs",
     PLUGIN_ROOT / "PortFileManager.cs",
-    COMMANDS_DIR / "ICommand.cs",
-    COMMANDS_DIR / "PingCommand.cs",
     COMMANDS_DIR / "EditorCommand.cs",
     COMMANDS_DIR / "GetSceneTreeCommand.cs",
 ]
@@ -125,12 +127,33 @@ class TestJsonHelper:
         assert "using Unity" not in self._read()
 
 
-class TestPingCommand:
-    def _read(self) -> str:
-        return (COMMANDS_DIR / "PingCommand.cs").read_text(encoding="utf-8")
+class TestDeadCodeRemoved:
+    def test_icommand_deleted(self):
+        """ICommand is unused — CommandRouter uses a static switch, not the interface."""
+        assert not (COMMANDS_DIR / "ICommand.cs").exists(), "ICommand.cs is dead code"
 
-    def test_returns_pong(self):
-        assert "pong" in self._read()
+    def test_ping_command_deleted(self):
+        """PingCommand is unused — ping is fast-pathed in ConnectionHandler."""
+        assert not (COMMANDS_DIR / "PingCommand.cs").exists(), "PingCommand.cs is dead code"
+
+
+class TestCommandRouter:
+    def _read(self) -> str:
+        return (PLUGIN_ROOT / "CommandRouter.cs").read_text(encoding="utf-8")
+
+    def test_no_ping_case(self):
+        """Ping is handled fast-path in ConnectionHandler; no duplicate in CommandRouter."""
+        assert '"ping"' not in self._read()
+
+
+class TestGetSceneTreeCommand:
+    def _read(self) -> str:
+        return (COMMANDS_DIR / "GetSceneTreeCommand.cs").read_text(encoding="utf-8")
+
+    def test_escapes_id(self):
+        """id in JSON output must go through EscapeString to prevent injection."""
+        content = self._read()
+        assert "EscapeString(id)" in content or "EscapeJson(id)" in content
 
 
 class TestPortFileManager:
@@ -176,6 +199,10 @@ class TestConnectionHandler:
     def test_has_tcp_listener(self):
         assert "TcpListener" in self._read()
 
+    def test_logs_accept_errors(self):
+        """Accept errors must be logged via PrintErr so they're visible in Godot output."""
+        assert "PrintErr" in self._read()
+
 
 class TestBiomeMCPPlugin:
     def _read(self) -> str:
@@ -195,3 +222,7 @@ class TestBiomeMCPPlugin:
 
     def test_uses_godot(self):
         assert "using Godot" in self._read()
+
+    def test_has_default_port_const(self):
+        """9600 must be a named constant, not a magic number."""
+        assert "DefaultPort" in self._read()
