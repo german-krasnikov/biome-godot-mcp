@@ -2,7 +2,7 @@ using System;
 using System.Text;
 using Godot;
 
-/// <summary>Returns the edited scene tree as a nested JSON object. Runs on Godot main thread.</summary>
+/// <summary>Returns the edited scene tree as compact text. Runs on Godot main thread.</summary>
 public static class GetSceneTreeCommand
 {
     public static string Handle(string json)
@@ -13,8 +13,10 @@ public static class GetSceneTreeCommand
             var root = EditorInterface.Singleton.GetEditedSceneRoot();
             if (root == null)
                 return JsonHelper.Error(id, "No scene open");
-            var tree = SerializeNode(root);
-            return $"{{\"id\":\"{JsonHelper.EscapeString(id)}\",\"ok\":true,\"data\":{tree}}}";
+            int maxDepth = JsonHelper.ExtractInt(json, "depth", 3);
+            var sb = new StringBuilder();
+            WalkNode(root, sb, 0, maxDepth);
+            return JsonHelper.Ok(id, sb.ToString().TrimEnd());
         }
         catch (Exception ex)
         {
@@ -22,20 +24,17 @@ public static class GetSceneTreeCommand
         }
     }
 
-    private static string SerializeNode(Node node)
+    private static void WalkNode(Node node, StringBuilder sb, int depth, int maxDepth)
     {
-        var name = JsonHelper.EscapeString(node.Name);
-        var type = JsonHelper.EscapeString(node.GetClass());
-        var sb   = new StringBuilder();
-        sb.Append($"{{\"name\":\"{name}\",\"type\":\"{type}\",\"children\":[");
-        bool first = true;
+        var indent = new string(' ', depth * 2);
+        var name   = node.Name.ToString();
+        var type   = node.GetClass();
+        var hidden = node is CanvasItem ci && !ci.Visible ? " !hidden"
+                   : node is Node3D n3d && !n3d.Visible  ? " !hidden"
+                   : string.Empty;
+        sb.Append($"{indent}{name} [{type}]{hidden}\n");
+        if (depth >= maxDepth) return;
         foreach (Node child in node.GetChildren())
-        {
-            if (!first) sb.Append(',');
-            sb.Append(SerializeNode(child));
-            first = false;
-        }
-        sb.Append("]}");
-        return sb.ToString();
+            WalkNode(child, sb, depth + 1, maxDepth);
     }
 }

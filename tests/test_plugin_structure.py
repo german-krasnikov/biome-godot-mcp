@@ -1,4 +1,4 @@
-"""TDD tests for P1.2 Godot C# Editor Plugin structure.
+"""TDD tests for P1.2 + P1.3 Godot C# Editor Plugin structure.
 
 Checks:
 1. All expected .cs files exist
@@ -12,6 +12,12 @@ Checks:
 9. GetSceneTreeCommand escapes id in JSON output
 10. BiomeMCPPlugin uses DefaultPort constant instead of magic number
 11. ConnectionHandler logs accept errors
+--- P1.3 additions ---
+12. SceneCommands.cs: get_scene_tree with depth, find_nodes
+13. NodeCommands.cs: get_node_properties, set_property, create_node, delete_node
+14. ConsoleCommands.cs: get_console, console_mark, get_console_since
+15. ScreenshotCommands.cs: screenshot
+16. CommandRouter handles all new commands
 """
 import configparser
 from pathlib import Path
@@ -32,6 +38,11 @@ EXPECTED_FILES = [
     PLUGIN_ROOT / "PortFileManager.cs",
     COMMANDS_DIR / "EditorCommand.cs",
     COMMANDS_DIR / "GetSceneTreeCommand.cs",
+    # P1.3 new command files
+    COMMANDS_DIR / "SceneCommands.cs",
+    COMMANDS_DIR / "NodeCommands.cs",
+    COMMANDS_DIR / "ConsoleCommands.cs",
+    COMMANDS_DIR / "ScreenshotCommands.cs",
 ]
 
 
@@ -151,9 +162,10 @@ class TestGetSceneTreeCommand:
         return (COMMANDS_DIR / "GetSceneTreeCommand.cs").read_text(encoding="utf-8")
 
     def test_escapes_id(self):
-        """id in JSON output must go through EscapeString to prevent injection."""
+        """id in JSON output must go through EscapeString or JsonHelper.Ok (which escapes internally)."""
         content = self._read()
-        assert "EscapeString(id)" in content or "EscapeJson(id)" in content
+        assert ("EscapeString(id)" in content or "EscapeJson(id)" in content
+                or "JsonHelper.Ok(id" in content)
 
 
 class TestPortFileManager:
@@ -226,3 +238,135 @@ class TestBiomeMCPPlugin:
     def test_has_default_port_const(self):
         """9600 must be a named constant, not a magic number."""
         assert "DefaultPort" in self._read()
+
+
+# =============================================================================
+# P1.3: New command files
+# =============================================================================
+
+class TestSceneCommands:
+    def _read(self) -> str:
+        return (COMMANDS_DIR / "SceneCommands.cs").read_text(encoding="utf-8")
+
+    def test_has_find_nodes_handler(self):
+        assert "find_nodes" in self._read()
+
+    def test_has_depth_parameter(self):
+        assert "depth" in self._read().lower()
+
+    def test_no_unity_references(self):
+        content = self._read()
+        assert "using UnityEngine" not in content
+        assert "using UnityEditor" not in content
+
+    def test_uses_find_children(self):
+        assert "FindChildren" in self._read()
+
+    def test_uses_editor_interface(self):
+        assert "EditorInterface" in self._read()
+
+
+class TestNodeCommands:
+    def _read(self) -> str:
+        return (COMMANDS_DIR / "NodeCommands.cs").read_text(encoding="utf-8")
+
+    def test_has_get_node_properties(self):
+        assert "get_node_properties" in self._read()
+
+    def test_has_set_property(self):
+        assert "set_property" in self._read()
+
+    def test_has_create_node(self):
+        assert "create_node" in self._read()
+
+    def test_has_delete_node(self):
+        assert "delete_node" in self._read()
+
+    def test_uses_get_property_list(self):
+        assert "GetPropertyList" in self._read()
+
+    def test_uses_queue_free(self):
+        assert "QueueFree" in self._read()
+
+    def test_no_unity_references(self):
+        content = self._read()
+        assert "using UnityEngine" not in content
+        assert "using UnityEditor" not in content
+
+
+class TestConsoleCommands:
+    def _read(self) -> str:
+        return (COMMANDS_DIR / "ConsoleCommands.cs").read_text(encoding="utf-8")
+
+    def test_has_get_console(self):
+        assert "get_console" in self._read()
+
+    def test_has_console_mark(self):
+        assert "console_mark" in self._read()
+
+    def test_has_get_console_since(self):
+        assert "get_console_since" in self._read()
+
+    def test_has_log_buffer(self):
+        """Must maintain a static log buffer."""
+        content = self._read()
+        assert "List<" in content or "Queue<" in content or "entries" in content.lower()
+
+    def test_no_unity_references(self):
+        content = self._read()
+        assert "using UnityEngine" not in content
+        assert "using UnityEditor" not in content
+
+
+class TestScreenshotCommands:
+    def _read(self) -> str:
+        return (COMMANDS_DIR / "ScreenshotCommands.cs").read_text(encoding="utf-8")
+
+    def test_has_screenshot_handler(self):
+        assert "screenshot" in self._read()
+
+    def test_uses_editor_viewport(self):
+        content = self._read()
+        # Either EditorViewport3D or SubViewport or RenderingServer
+        assert "Viewport" in content or "RenderingServer" in content
+
+    def test_returns_base64(self):
+        content = self._read()
+        assert "Base64" in content or "base64" in content.lower() or "Convert.ToBase64" in content
+
+    def test_no_unity_references(self):
+        content = self._read()
+        assert "using UnityEngine" not in content
+        assert "using UnityEditor" not in content
+
+
+class TestCommandRouterP13:
+    def _read(self) -> str:
+        return (PLUGIN_ROOT / "CommandRouter.cs").read_text(encoding="utf-8")
+
+    def test_handles_find_nodes(self):
+        assert "find_nodes" in self._read()
+
+    def test_handles_get_node_properties(self):
+        assert "get_node_properties" in self._read()
+
+    def test_handles_set_property(self):
+        assert "set_property" in self._read()
+
+    def test_handles_create_node(self):
+        assert "create_node" in self._read()
+
+    def test_handles_delete_node(self):
+        assert "delete_node" in self._read()
+
+    def test_handles_get_console(self):
+        assert "get_console" in self._read()
+
+    def test_handles_console_mark(self):
+        assert "console_mark" in self._read()
+
+    def test_handles_get_console_since(self):
+        assert "get_console_since" in self._read()
+
+    def test_handles_screenshot(self):
+        assert "screenshot" in self._read()
