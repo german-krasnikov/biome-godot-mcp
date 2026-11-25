@@ -44,6 +44,10 @@ public static class CommandRouter
                 "set_material_property" => MaterialCommands.Handle(json),
                 // Playtest DSL
                 "run_playtest"          => PlaytestCommands.Handle(json),
+                // GUT testing
+                "run_tests"      => TestCommands.Handle(json),
+                "get_test_run"   => TestCommands.Handle(json),
+                "run_tests_wait" => TestCommands.Handle(json),
                 _ => ExtensionRegistry.TryDispatch(cmd, json, id, out var ext) ? ext : JsonHelper.Error(id, $"Unknown command: {cmd}"),
             };
         }

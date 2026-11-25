@@ -2,7 +2,7 @@
 from mcp.server.fastmcp import FastMCP
 
 from .bridge import GodotBridge
-from .tools import assets, batch, console, materials, objects, playtest, scene, screenshot, signals
+from .tools import assets, batch, console, materials, objects, playtest, scene, screenshot, signals, testing
 
 mcp = FastMCP("godot-biome-mcp")
 _bridge = GodotBridge()
@@ -17,6 +17,7 @@ signals.register(_bridge)
 playtest.register(_bridge)
 assets.register(_bridge)
 materials.register(_bridge)
+testing.register(_bridge)
 
 
 # --- Tool registrations ---
@@ -151,6 +152,24 @@ async def get_material(path: str) -> str:
 async def set_material_property(path: str, property: str, value: str) -> str:
     """Set a property on a material resource and save it."""
     return await materials.set_material_property(path=path, property=property, value=value)
+
+
+@mcp.tool()
+async def run_tests(filter: str = None, path: str = None) -> str:
+    """Run GUT tests. Returns run_id for use with get_test_run."""
+    return await testing.run_tests(filter=filter, path=path)
+
+
+@mcp.tool()
+async def get_test_run(run_id: str) -> str:
+    """Get results for a previously started test run."""
+    return await testing.get_test_run(run_id=run_id)
+
+
+@mcp.tool()
+async def run_tests_wait(filter: str = None, path: str = None, timeout: float = 120) -> str:
+    """Run GUT tests and wait for results. Returns pass/fail summary."""
+    return await testing.run_tests_wait(filter=filter, path=path, timeout=timeout)
 
 
 def main() -> None:
