@@ -34,6 +34,14 @@ public static class CommandRouter
                 "list_signals"           => SignalCommands.Handle(json),
                 "wire_signal"            => SignalCommands.Handle(json),
                 "get_signal_connections" => SignalCommands.Handle(json),
+                // Asset commands
+                "list_assets"     => AssetCommands.Handle(json),
+                "get_asset_info"  => AssetCommands.Handle(json),
+                "create_resource" => AssetCommands.Handle(json),
+                "import_asset"    => AssetCommands.Handle(json),
+                // Material commands
+                "get_material"          => MaterialCommands.Handle(json),
+                "set_material_property" => MaterialCommands.Handle(json),
                 _ => ExtensionRegistry.TryDispatch(cmd, json, id, out var ext) ? ext : JsonHelper.Error(id, $"Unknown command: {cmd}"),
             };
         }

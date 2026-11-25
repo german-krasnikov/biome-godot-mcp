@@ -2,7 +2,7 @@
 from mcp.server.fastmcp import FastMCP
 
 from .bridge import GodotBridge
-from .tools import batch, console, objects, scene, screenshot, signals
+from .tools import assets, batch, console, materials, objects, scene, screenshot, signals
 
 mcp = FastMCP("godot-biome-mcp")
 _bridge = GodotBridge()
@@ -14,6 +14,8 @@ console.register(_bridge)
 screenshot.register(_bridge)
 batch.register(_bridge)
 signals.register(_bridge)
+assets.register(_bridge)
+materials.register(_bridge)
 
 
 # --- Tool registrations ---
@@ -102,6 +104,42 @@ async def wire_signal(path: str, signal: str, target_path: str, target_method: s
 async def get_signal_connections(path: str, signal: str) -> str:
     """Get all connections for the named signal on the node at path."""
     return await signals.get_signal_connections(path=path, signal=signal)
+
+
+@mcp.tool()
+async def list_assets(path: str = "res://", filter: str = None) -> str:
+    """List assets in a folder, optionally filtered by extension."""
+    return await assets.list_assets(path=path, filter=filter)
+
+
+@mcp.tool()
+async def get_asset_info(path: str) -> str:
+    """Get type and dependency info for an asset."""
+    return await assets.get_asset_info(path=path)
+
+
+@mcp.tool()
+async def create_resource(type: str, path: str, properties: dict = None) -> str:
+    """Create a new .tres resource of the given Godot type."""
+    return await assets.create_resource(type=type, path=path, properties=properties)
+
+
+@mcp.tool()
+async def import_asset(path: str) -> str:
+    """Trigger an asset filesystem scan to import or re-import a file."""
+    return await assets.import_asset(path=path)
+
+
+@mcp.tool()
+async def get_material(path: str) -> str:
+    """Get properties of the material at the given resource path."""
+    return await materials.get_material(path=path)
+
+
+@mcp.tool()
+async def set_material_property(path: str, property: str, value: str) -> str:
+    """Set a property on a material resource and save it."""
+    return await materials.set_material_property(path=path, property=property, value=value)
 
 
 def main() -> None:
