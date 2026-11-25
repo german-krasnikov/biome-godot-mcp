@@ -30,7 +30,6 @@ public static class SceneCommands
 
         var pattern    = JsonHelper.ExtractString(json, "pattern");
         var typeFilter = JsonHelper.ExtractString(json, "type_filter");
-        int depth      = JsonHelper.ExtractInt(json, "depth", 0); // 0 = unlimited
 
         if (string.IsNullOrEmpty(pattern))
             return JsonHelper.Error(id, "pattern is required");

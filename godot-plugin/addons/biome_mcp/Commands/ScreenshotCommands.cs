@@ -1,7 +1,8 @@
 using System;
 using Godot;
 
-/// <summary>Viewport screenshot command. Runs on Godot main thread.</summary>
+/// <summary>Viewport screenshot command. 3D viewport only (GetEditorViewport3D).
+/// Runs on Godot main thread.</summary>
 public static class ScreenshotCommands
 {
     public static string Handle(string json)

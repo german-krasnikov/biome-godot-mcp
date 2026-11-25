@@ -56,9 +56,17 @@ public static class NodeCommands
         var node = NodeHelper.FindByPath(path);
         if (node == null) return JsonHelper.Error(id, $"Node not found: {path}");
 
-        var current  = node.Get(prop);
-        var newValue = ParseVariant(value, current.VariantType);
-        node.Set(prop, newValue);
+        var oldVal   = node.Get(prop);
+        var newValue = ParseVariant(value, oldVal.VariantType);
+        var ur       = PluginContext.GetUndoRedo();
+        if (ur != null)
+        {
+            ur.CreateAction($"BiomeMCP: Set {prop}");
+            ur.AddDoProperty(node, prop, newValue);
+            ur.AddUndoProperty(node, prop, oldVal);
+            ur.CommitAction();
+        }
+        else node.Set(prop, newValue);
         return JsonHelper.Ok(id, $"{prop} = {FormatVariant(newValue)}");
     }
 
@@ -76,17 +84,35 @@ public static class NodeCommands
         if (!ClassDB.CanInstantiate(type)) return JsonHelper.Error(id, $"Cannot instantiate type: {type}");
         var newNode = (Node)ClassDB.Instantiate(type).AsGodotObject();
         newNode.Name = string.IsNullOrEmpty(name) ? type : name;
-        parentNode.AddChild(newNode);
-        newNode.Owner = root;
+
+        var ur = PluginContext.GetUndoRedo();
+        if (ur != null)
+        {
+            ur.CreateAction($"BiomeMCP: Create {newNode.Name}");
+            ur.AddDoMethod(parentNode, Node.MethodName.AddChild, newNode);
+            ur.AddDoProperty(newNode, Node.PropertyName.Owner, Variant.From(root));
+            ur.AddUndoMethod(parentNode, Node.MethodName.RemoveChild, newNode);
+            ur.CommitAction();
+        }
+        else { parentNode.AddChild(newNode); newNode.Owner = root; }
         return JsonHelper.Ok(id, $"created: {NodeHelper.GetScenePath(newNode)} [{type}]");
     }
 
     private static string DeleteNode(string id, string json)
     {
-        var path = JsonHelper.ExtractString(json, "path");
-        var node = NodeHelper.FindByPath(path);
+        var path   = JsonHelper.ExtractString(json, "path");
+        var node   = NodeHelper.FindByPath(path);
         if (node == null) return JsonHelper.Error(id, $"Node not found: {path}");
-        node.QueueFree();
+        var parent = node.GetParent();
+        var ur     = PluginContext.GetUndoRedo();
+        if (ur != null)
+        {
+            ur.CreateAction($"BiomeMCP: Delete {path}");
+            ur.AddDoMethod(parent, Node.MethodName.RemoveChild, node);
+            ur.AddUndoMethod(parent, Node.MethodName.AddChild, node);
+            ur.CommitAction();
+        }
+        else node.QueueFree();
         return JsonHelper.Ok(id, $"deleted: {path}");
     }
 

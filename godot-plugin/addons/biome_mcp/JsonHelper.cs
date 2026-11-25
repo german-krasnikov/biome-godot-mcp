@@ -81,6 +81,41 @@ public static class JsonHelper
             System.Globalization.CultureInfo.InvariantCulture, out var result) ? result : defaultValue;
     }
 
+    /// <summary>Extract a JSON array of strings for <paramref name="key"/>.</summary>
+    public static string[] ExtractStringArray(string json, string key)
+    {
+        var needle = $"\"{key}\":[";
+        int start = json.IndexOf(needle, System.StringComparison.Ordinal);
+        if (start < 0) return System.Array.Empty<string>();
+        start += needle.Length;
+        int end = json.IndexOf(']', start);
+        if (end < 0) return System.Array.Empty<string>();
+        var inner = json.Substring(start, end - start);
+        var result = new System.Collections.Generic.List<string>();
+        int i = 0;
+        while (i < inner.Length)
+        {
+            if (inner[i] == '"')
+            {
+                var sb = new StringBuilder();
+                i++;
+                while (i < inner.Length && inner[i] != '"')
+                {
+                    if (inner[i] == '\\' && i + 1 < inner.Length)
+                    {
+                        i++;
+                        sb.Append(inner[i] switch { '"' => '"', '\\' => '\\', 'n' => '\n', _ => inner[i] });
+                    }
+                    else sb.Append(inner[i]);
+                    i++;
+                }
+                result.Add(sb.ToString());
+            }
+            i++;
+        }
+        return result.ToArray();
+    }
+
     private static string EscapeJson(string s)
     {
         if (string.IsNullOrEmpty(s)) return s;
