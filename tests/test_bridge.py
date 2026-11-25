@@ -227,22 +227,24 @@ class TestGodotBridgeSend:
         bridge._writer = writer
         bridge._state = BridgeState.CONNECTED
 
-        call_count = 0
-        original_send_with_retry = bridge._send_with_retry
+        call_order: list[str] = []
 
-        async def counting_send(*args, **kwargs):
-            nonlocal call_count
-            call_count += 1
-            # Simulate a quick response
-            return {"id": args[2], "ok": True, "data": "pong"}
+        async def ordered_send(cmd, payload, msg_id, *args, **kwargs):
+            call_order.append(f"start-{msg_id}")
+            await asyncio.sleep(0)  # yield so second task can try to run
+            call_order.append(f"end-{msg_id}")
+            return {"id": msg_id, "ok": True, "data": "pong"}
 
-        bridge._send_with_retry = counting_send
+        bridge._send_with_retry = ordered_send
 
         await asyncio.gather(
             bridge.send("ping", {}),
             bridge.send("ping", {}),
         )
-        assert call_count == 2
+        # Both calls executed
+        assert len([e for e in call_order if e.startswith("start-")]) == 2
+        # Serial: first call fully completed before second started
+        assert call_order.index("end-0001") < call_order.index("start-0002")
 
     async def test_send_raises_connection_error_after_max_retries(self):
         """After MAX_RETRIES failures, ConnectionError is raised."""
@@ -306,3 +308,22 @@ class TestNoDomainReloadInCode:
     def test_bridge_code_has_no_reload_gate(self):
         code = self._get_code_lines()
         assert "_reload_gate" not in code
+
+    def test_bridge_init_has_no_manual_framing(self):
+        """_read_response must delegate to frame_read_with_timeout, no raw readexactly(4)."""
+        src = Path(__file__).parent.parent / "server" / "src" / "godot_mcp" / "bridge" / "__init__.py"
+        code = src.read_text(encoding="utf-8")
+        assert "readexactly(4)" not in code, "Manual 4-byte framing found — use frame_read_with_timeout"
+        assert 'struct.unpack("!I"' not in code, "Manual struct.unpack framing found — use frame_read_with_timeout"
+
+    def test_bridge_init_under_300_lines(self):
+        """bridge/__init__.py must stay under 300 lines (heartbeat + send pipeline extracted)."""
+        src = Path(__file__).parent.parent / "server" / "src" / "godot_mcp" / "bridge" / "__init__.py"
+        lines = src.read_text(encoding="utf-8").splitlines()
+        assert len(lines) < 300, f"bridge/__init__.py has {len(lines)} lines (limit: 300)"
+
+    def test_no_state_fact_dict(self):
+        """_STATE_FACT dict must not exist — use BridgeState.value directly."""
+        src = Path(__file__).parent.parent / "server" / "src" / "godot_mcp" / "bridge" / "__init__.py"
+        code = src.read_text(encoding="utf-8")
+        assert "_STATE_FACT" not in code, "_STATE_FACT dict still present — use self._state.value"
