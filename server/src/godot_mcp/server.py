@@ -3,6 +3,8 @@ from mcp.server.fastmcp import FastMCP
 
 from .bridge import GodotBridge
 from .tools import assets, batch, compile, console, editor, materials, objects, playtest, scene, screenshot, signals, testing, verify
+from .tools import meta, help_tool
+from . import resources
 
 mcp = FastMCP("godot-biome-mcp")
 _bridge = GodotBridge()
@@ -21,6 +23,7 @@ testing.register(_bridge)
 compile.register(_bridge)
 verify.register(_bridge)
 editor.register(_bridge)
+resources.register(_bridge)
 
 
 # --- Tool registrations ---
@@ -209,6 +212,42 @@ async def get_editor_mode() -> str:
 async def get_project_path() -> str:
     """Get the absolute path of the currently open Godot project."""
     return await editor.get_project_path()
+
+
+@mcp.tool()
+async def set_effort(level: int) -> str:
+    """Set effort level 1-5 to control how many tools are visible. Lower = fewer tools."""
+    return await meta.set_effort(level)
+
+
+@mcp.tool()
+async def get_effort() -> str:
+    """Get the current effort level (1-5)."""
+    return await meta.get_effort()
+
+
+@mcp.tool()
+async def godot_help(tool_name: str = None) -> str:
+    """Get documentation for a tool, or list all available tools when tool_name is omitted."""
+    return await help_tool.help(tool_name=tool_name)
+
+
+@mcp.resource("godot://scene_tree")
+async def _scene_tree_resource() -> str:
+    """Current scene tree as text."""
+    return await resources.scene_tree_resource()
+
+
+@mcp.resource("godot://project_info")
+async def _project_info_resource() -> str:
+    """Project path and editor mode."""
+    return await resources.project_info_resource()
+
+
+@mcp.resource("godot://audit_log")
+async def _audit_log_resource() -> str:
+    """Last 200 MCP tool calls."""
+    return await resources.audit_log_resource()
 
 
 def main() -> None:
