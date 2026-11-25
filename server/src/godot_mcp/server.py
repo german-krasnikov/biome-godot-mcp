@@ -2,7 +2,7 @@
 from mcp.server.fastmcp import FastMCP
 
 from .bridge import GodotBridge
-from .tools import assets, batch, console, materials, objects, scene, screenshot, signals
+from .tools import assets, batch, console, materials, objects, playtest, scene, screenshot, signals
 
 mcp = FastMCP("godot-biome-mcp")
 _bridge = GodotBridge()
@@ -14,6 +14,7 @@ console.register(_bridge)
 screenshot.register(_bridge)
 batch.register(_bridge)
 signals.register(_bridge)
+playtest.register(_bridge)
 assets.register(_bridge)
 materials.register(_bridge)
 
@@ -128,6 +129,16 @@ async def create_resource(type: str, path: str, properties: dict = None) -> str:
 async def import_asset(path: str) -> str:
     """Trigger an asset filesystem scan to import or re-import a file."""
     return await assets.import_asset(path=path)
+
+
+@mcp.tool()
+async def run_playtest(
+    script: str = None, path: str = None, timeout: float = 30, abort_on_fail: bool = True
+) -> str:
+    """Run a Playtest DSL script against the current Godot scene."""
+    return await playtest.run_playtest(
+        script=script, path=path, timeout=timeout, abort_on_fail=abort_on_fail
+    )
 
 
 @mcp.tool()
