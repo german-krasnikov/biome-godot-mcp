@@ -2,7 +2,7 @@
 from mcp.server.fastmcp import FastMCP
 
 from .bridge import GodotBridge
-from .tools import assets, batch, compile, console, materials, objects, playtest, scene, screenshot, signals, testing, verify
+from .tools import assets, batch, compile, console, editor, materials, objects, playtest, scene, screenshot, signals, testing, verify
 
 mcp = FastMCP("godot-biome-mcp")
 _bridge = GodotBridge()
@@ -20,6 +20,7 @@ materials.register(_bridge)
 testing.register(_bridge)
 compile.register(_bridge)
 verify.register(_bridge)
+editor.register(_bridge)
 
 
 # --- Tool registrations ---
@@ -196,6 +197,18 @@ async def verify_after_change() -> str:
 async def validate_references() -> str:
     """Scan scene and resource files for broken ExtResource references."""
     return await verify.validate_references()
+
+
+@mcp.tool()
+async def get_editor_mode() -> str:
+    """Get the current editor display mode: 'headless' or 'gui'."""
+    return await editor.get_editor_mode()
+
+
+@mcp.tool()
+async def get_project_path() -> str:
+    """Get the absolute path of the currently open Godot project."""
+    return await editor.get_project_path()
 
 
 def main() -> None:
