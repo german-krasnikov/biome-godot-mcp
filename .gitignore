@@ -7,3 +7,5 @@ __pycache__/
 dist/
 build/
 .venv/
+# Godot plugin build artifacts
+godot-plugin/.godot/
