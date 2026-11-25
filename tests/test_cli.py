@@ -1,0 +1,109 @@
+"""TDD tests for P1.4 CLI entry point.
+
+Verifies:
+1. version command prints version
+2. doctor command calls run_checks and prints results
+3. port command reads from port file
+4. unknown command returns non-zero exit
+5. main() is callable
+"""
+import sys
+from io import StringIO
+from pathlib import Path
+from unittest.mock import MagicMock, patch
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).parent.parent / "server" / "src"))
+
+
+class TestCliMain:
+    def test_main_is_callable(self):
+        from godot_mcp.cli import main
+        assert callable(main)
+
+    def test_version_command_prints_version(self, capsys):
+        from godot_mcp import cli
+        with pytest.raises(SystemExit) as exc_info:
+            cli.main(["version"])
+        assert exc_info.value.code == 0
+        captured = capsys.readouterr()
+        assert "0.1.0" in captured.out or "godot" in captured.out.lower()
+
+    def test_no_args_shows_help_or_exits(self, capsys):
+        from godot_mcp import cli
+        with pytest.raises(SystemExit):
+            cli.main([])
+
+    def test_doctor_command_runs_checks(self, capsys):
+        from godot_mcp import cli
+        from godot_mcp.doctor import CheckResult
+
+        fake_results = [
+            CheckResult("python version", True, "3.11"),
+            CheckResult("tcp connection", False, "Connection refused"),
+        ]
+        with patch("godot_mcp.doctor.run_checks", return_value=fake_results):
+            with pytest.raises(SystemExit) as exc:
+                cli.main(["doctor"])
+        # exit code reflects failures: 1 when any check fails
+        assert exc.value.code in (0, 1)
+        captured = capsys.readouterr()
+        assert "python version" in captured.out or "tcp" in captured.out.lower()
+
+    def test_doctor_exit_0_when_all_pass(self, capsys):
+        from godot_mcp import cli
+        from godot_mcp.doctor import CheckResult
+
+        fake_results = [
+            CheckResult("python version", True, "3.11"),
+            CheckResult("tcp connection", True, "pong"),
+        ]
+        with patch("godot_mcp.doctor.run_checks", return_value=fake_results):
+            with pytest.raises(SystemExit) as exc:
+                cli.main(["doctor"])
+        assert exc.value.code == 0
+
+    def test_doctor_exit_1_when_any_fail(self, capsys):
+        from godot_mcp import cli
+        from godot_mcp.doctor import CheckResult
+
+        fake_results = [
+            CheckResult("python version", True, "3.11"),
+            CheckResult("tcp connection", False, "refused"),
+        ]
+        with patch("godot_mcp.doctor.run_checks", return_value=fake_results):
+            with pytest.raises(SystemExit) as exc:
+                cli.main(["doctor"])
+        assert exc.value.code == 1
+
+    def test_port_command_prints_port(self, capsys, tmp_path):
+        from godot_mcp import cli
+
+        port_file = tmp_path / "9600.port"
+        port_file.write_text("99999\n/fake/project\n")
+
+        with patch("godot_mcp.bridge.lockfile.ports_dir", return_value=tmp_path):
+            with pytest.raises(SystemExit) as exc:
+                cli.main(["port"])
+        assert exc.value.code == 0
+        captured = capsys.readouterr()
+        assert "9600" in captured.out
+
+    def test_port_command_no_port_file(self, capsys, tmp_path):
+        """port command exits non-zero when no port file found."""
+        from godot_mcp import cli
+
+        with patch("godot_mcp.bridge.lockfile.ports_dir", return_value=tmp_path):
+            with pytest.raises(SystemExit) as exc:
+                cli.main(["port"])
+        assert exc.value.code != 0
+
+    def test_list_command_prints_tools(self, capsys):
+        from godot_mcp import cli
+        with pytest.raises(SystemExit) as exc:
+            cli.main(["list"])
+        assert exc.value.code == 0
+        captured = capsys.readouterr()
+        # Should list known tools
+        assert any(t in captured.out for t in ("get_scene_tree", "screenshot", "batch"))

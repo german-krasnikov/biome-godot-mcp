@@ -15,6 +15,10 @@ build-backend = "hatchling.build"
 [tool.hatch.build.targets.wheel]
 packages = ["src/godot_mcp"]
 
+[project.scripts]
+godot-biome-mcp = "godot_mcp.cli:main"
+gbiome = "godot_mcp.cli:main"
+
 [tool.pytest.ini_options]
 testpaths = ["../tests"]
 asyncio_mode = "auto"
