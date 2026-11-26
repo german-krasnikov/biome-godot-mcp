@@ -1,8 +1,13 @@
 SURFACE tools
 # Godot Biome MCP tool catalog — single source of truth.
 # Format: TOOL name CATEGORY EFFECT "summary"
+#           FORWARD                    # tool is forwarded to C# via TCP
+#           HANDLER ClassName          # C# handler class for dispatch
+#           MODULE  module_name        # Python module (relative to tools/)
+#           FUNC    func_name          # optional: Python function name override
+#           CMD     cmd_name           # optional: C# cmd override (default = tool name)
 #           LEVEL n | ALWAYS
-#           ARG name type [DEFAULT value|'value'] "description"
+#           ARG name type [AS internal] [DEFAULT value|'value'] "description"
 #         END
 # LEVEL ALWAYS = visible at all effort levels regardless of slider.
 # LEVEL 1-4    = minimum effort level to expose the tool.
@@ -11,17 +16,26 @@ SURFACE tools
 # ── Scene ────────────────────────────────────────────────────────────────────
 
 TOOL get_scene_tree SCENE RO "Get the scene tree with optional depth limit."
+  FORWARD
+  HANDLER GetSceneTreeCommand
+  MODULE scene
   LEVEL 1
   ARG depth int DEFAULT 3 "Max depth"
 END
 
 TOOL find_nodes SCENE RO "Find nodes matching a glob pattern and optional type filter."
+  FORWARD
+  HANDLER SceneCommands
+  MODULE scene
   LEVEL 2
   ARG pattern str "Glob pattern (e.g. Enemy*)"
   ARG type_filter str DEFAULT '' "Node type filter"
 END
 
 TOOL instance_scene SCENE RW "Instance a PackedScene as child of a node."
+  FORWARD
+  HANDLER SceneManagementCommands
+  MODULE scene_ops
   LEVEL 2
   ARG scene_path str "res:// path to the .tscn file"
   ARG parent str "Scene path of the parent node"
@@ -29,22 +43,34 @@ TOOL instance_scene SCENE RW "Instance a PackedScene as child of a node."
 END
 
 TOOL open_scene SCENE RW "Open a .tscn file in the editor."
+  FORWARD
+  HANDLER SceneManagementCommands
+  MODULE scene_ops
   LEVEL 2
   ARG path str "res:// path to the scene file"
 END
 
 TOOL save_scene SCENE RW "Save the current scene."
+  FORWARD
+  HANDLER SceneManagementCommands
+  MODULE scene_ops
   LEVEL 2
 END
 
 # ── Objects ───────────────────────────────────────────────────────────────────
 
 TOOL get_node_properties OBJECTS RO "Get all properties of a node at the given scene path."
+  FORWARD
+  HANDLER NodeCommands
+  MODULE objects
   LEVEL 2
   ARG path str "Scene path like /root/Enemy"
 END
 
 TOOL set_property OBJECTS RW "Set a property on a node."
+  FORWARD
+  HANDLER NodeCommands
+  MODULE objects
   LEVEL 1
   ARG path str "Scene path"
   ARG prop str "Property name"
@@ -52,36 +78,54 @@ TOOL set_property OBJECTS RW "Set a property on a node."
 END
 
 TOOL create_node OBJECTS RW "Create a new node under parent path."
+  FORWARD
+  HANDLER NodeCommands
+  MODULE objects
   LEVEL 2
-  ARG node_type str "Godot node type (e.g. Node3D)"
+  ARG node_type str AS type "Godot node type (e.g. Node3D)"
   ARG parent str "Parent scene path"
   ARG name str "Node name"
 END
 
 TOOL delete_node OBJECTS RW "Delete (QueueFree) the node at the given scene path."
+  FORWARD
+  HANDLER NodeCommands
+  MODULE objects
   LEVEL 2
   ARG path str "Scene path to delete"
 END
 
 TOOL rename_node OBJECTS RW "Rename a node in the scene tree."
+  FORWARD
+  HANDLER NodeManipulationCommands
+  MODULE nodes
   LEVEL 2
   ARG path str "Scene path of the node"
   ARG new_name str "New name for the node"
 END
 
 TOOL reparent_node OBJECTS RW "Move a node to a new parent in the scene tree."
+  FORWARD
+  HANDLER NodeManipulationCommands
+  MODULE nodes
   LEVEL 2
   ARG path str "Scene path of the node"
   ARG new_parent str "Scene path of the new parent"
 END
 
 TOOL duplicate_node OBJECTS RW "Duplicate a node, optionally renaming the copy."
+  FORWARD
+  HANDLER NodeManipulationCommands
+  MODULE nodes
   LEVEL 3
   ARG path str "Scene path of the node to duplicate"
   ARG new_name str DEFAULT '' "Name for the duplicate (empty = auto)"
 END
 
 TOOL call_method OBJECTS RW "Call a method on a node. args is comma-separated values."
+  FORWARD
+  HANDLER NodeCommands
+  MODULE objects
   LEVEL 3
   ARG path str "Scene path of the node"
   ARG method str "Method name to call"
@@ -89,11 +133,17 @@ TOOL call_method OBJECTS RW "Call a method on a node. args is comma-separated va
 END
 
 TOOL describe_node OBJECTS RO "Get detailed info about a node: type, groups, metadata, script, children count."
+  FORWARD
+  HANDLER InspectCommands
+  MODULE objects
   LEVEL 2
   ARG path str "Scene path like /root/Enemy"
 END
 
 TOOL move_node_transform OBJECTS RW "Set position/rotation/scale on a 2D or 3D node."
+  FORWARD
+  HANDLER TransformCommands
+  MODULE transform
   LEVEL 3
   ARG path str "Scene path of the node"
   ARG position str DEFAULT '' "Comma-separated position (e.g. 1,2,3)"
@@ -102,12 +152,18 @@ TOOL move_node_transform OBJECTS RW "Set position/rotation/scale on a 2D or 3D n
 END
 
 TOOL get_spatial_context OBJECTS RO "Get spatial info: global position and nearby siblings within radius."
+  FORWARD
+  HANDLER TransformCommands
+  MODULE transform
   LEVEL 3
   ARG path str "Scene path of the node"
   ARG radius float DEFAULT 10.0 "Search radius for nearby siblings"
 END
 
 TOOL inspect OBJECTS RO "Batch inspect: get properties of N nodes in one call."
+  FORWARD
+  HANDLER InspectCommands
+  MODULE inspect_tool
   LEVEL 2
   ARG paths str "Comma-separated scene paths"
 END
@@ -115,16 +171,23 @@ END
 # ── Console ───────────────────────────────────────────────────────────────────
 
 TOOL get_console CONSOLE RO "Get the last N console log entries from Godot."
+  FORWARD
+  HANDLER ConsoleCommands
+  MODULE console
   LEVEL 1
   ARG count int DEFAULT 50 "Number of entries"
 END
 
 TOOL console_mark CONSOLE RW "Create a console watermark. Returns mark_id."
+  MODULE console
   LEVEL 5
   ARG label str DEFAULT '' "Optional label"
 END
 
 TOOL get_console_since CONSOLE RO "Get console entries after a watermark."
+  FORWARD
+  HANDLER ConsoleCommands
+  MODULE console
   LEVEL 5
   ARG mark_id str "Mark ID from console_mark"
   ARG count int DEFAULT 500 "Max entries"
@@ -133,12 +196,22 @@ END
 # ── Screenshot ────────────────────────────────────────────────────────────────
 
 TOOL godot_screenshot SCREENSHOT RO "Capture the editor viewport as base64 PNG."
+  FORWARD
+  HANDLER ScreenshotCommands
+  MODULE screenshot
+  FUNC screenshot
+  CMD screenshot
   LEVEL 1
 END
 
 # ── Batch ─────────────────────────────────────────────────────────────────────
 
 TOOL godot_batch BATCH RW "Execute multiple commands in one round-trip."
+  FORWARD
+  HANDLER BatchCommand
+  MODULE batch
+  FUNC batch
+  CMD batch
   LEVEL 1
   ARG ops list "List of operation dicts"
 END
@@ -146,11 +219,17 @@ END
 # ── Signals ───────────────────────────────────────────────────────────────────
 
 TOOL list_signals SIGNALS RO "List all signals defined on the node at path."
+  FORWARD
+  HANDLER SignalCommands
+  MODULE signals
   LEVEL 3
   ARG path str "Scene path"
 END
 
 TOOL wire_signal SIGNALS RW "Connect a signal on a node to a method on another node."
+  FORWARD
+  HANDLER SignalCommands
+  MODULE signals
   LEVEL 3
   ARG path str "Source node path"
   ARG signal str "Signal name"
@@ -159,12 +238,18 @@ TOOL wire_signal SIGNALS RW "Connect a signal on a node to a method on another n
 END
 
 TOOL get_signal_connections SIGNALS RO "Get all connections for the named signal on the node at path."
+  FORWARD
+  HANDLER SignalCommands
+  MODULE signals
   LEVEL 3
   ARG path str "Scene path"
   ARG signal str "Signal name"
 END
 
 TOOL disconnect_signal SIGNALS RW "Disconnect a signal from a target node method."
+  FORWARD
+  HANDLER SignalCommands
+  MODULE signals
   LEVEL 3
   ARG path str "Source node path"
   ARG signal_name str "Signal name"
@@ -175,17 +260,26 @@ END
 # ── Assets ────────────────────────────────────────────────────────────────────
 
 TOOL list_assets ASSETS RO "List assets in a folder, optionally filtered by extension."
+  FORWARD
+  HANDLER AssetCommands
+  MODULE assets
   LEVEL 3
   ARG path str DEFAULT 'res://' "Folder path"
   ARG ext str DEFAULT None "Extension filter (e.g. .tscn)"
 END
 
 TOOL get_asset_info ASSETS RO "Get type and dependency info for an asset."
+  FORWARD
+  HANDLER AssetCommands
+  MODULE assets
   LEVEL 3
   ARG path str "Asset path (e.g. res://scenes/main.tscn)"
 END
 
 TOOL create_resource ASSETS RW "Create a new .tres resource of the given Godot type."
+  FORWARD
+  HANDLER AssetCommands
+  MODULE assets
   LEVEL 4
   ARG resource_type str "Godot resource class (e.g. ShaderMaterial)"
   ARG path str "res:// save path"
@@ -193,6 +287,9 @@ TOOL create_resource ASSETS RW "Create a new .tres resource of the given Godot t
 END
 
 TOOL import_asset ASSETS RW "Trigger an asset filesystem scan to import or re-import a file."
+  FORWARD
+  HANDLER AssetCommands
+  MODULE assets
   LEVEL 4
   ARG path str "Asset path"
 END
@@ -200,11 +297,17 @@ END
 # ── Materials ─────────────────────────────────────────────────────────────────
 
 TOOL get_material MATERIALS RO "Get properties of the material at the given resource path."
+  FORWARD
+  HANDLER MaterialCommands
+  MODULE materials
   LEVEL 4
   ARG path str "Resource path (e.g. res://materials/my.tres)"
 END
 
 TOOL set_material_property MATERIALS RW "Set a property on a material resource and save it."
+  FORWARD
+  HANDLER MaterialCommands
+  MODULE materials
   LEVEL 4
   ARG path str "Resource path"
   ARG prop str "Property name"
@@ -214,6 +317,9 @@ END
 # ── Playtest ──────────────────────────────────────────────────────────────────
 
 TOOL run_playtest PLAYTEST RW "Run a Playtest DSL script against the current Godot scene."
+  FORWARD
+  HANDLER PlaytestCommands
+  MODULE playtest
   LEVEL 2
   ARG script str DEFAULT None "DSL script string"
   ARG path str DEFAULT None "Path to .playtest file"
@@ -224,17 +330,26 @@ END
 # ── Testing ───────────────────────────────────────────────────────────────────
 
 TOOL run_tests TESTING RW "Run GUT tests. Returns run_id for use with get_test_run."
+  FORWARD
+  HANDLER TestCommands
+  MODULE testing
   LEVEL 4
   ARG name_filter str DEFAULT None "Test name filter"
   ARG path str DEFAULT None "Test path"
 END
 
 TOOL get_test_run TESTING RO "Get results for a previously started test run."
+  FORWARD
+  HANDLER TestCommands
+  MODULE testing
   LEVEL 4
   ARG run_id str "Run ID from run_tests"
 END
 
 TOOL run_tests_wait TESTING RW "Run GUT tests and wait for results. Returns pass/fail summary."
+  FORWARD
+  HANDLER TestCommands
+  MODULE testing
   LEVEL 4
   ARG name_filter str DEFAULT None "Test name filter"
   ARG path str DEFAULT None "Test path"
@@ -244,44 +359,68 @@ END
 # ── Compile ───────────────────────────────────────────────────────────────────
 
 TOOL get_script_errors COMPILE RO "Get GDScript parse errors for a specific file or the whole project."
+  FORWARD
+  HANDLER CompileCommands
+  MODULE compile
   LEVEL 4
   ARG path str DEFAULT '' "File path (empty = whole project)"
 END
 
 TOOL is_compiling COMPILE RO "Check if the editor filesystem is currently scanning."
+  FORWARD
+  HANDLER CompileCommands
+  MODULE compile
   LEVEL 4
 END
 
 # ── Verify ────────────────────────────────────────────────────────────────────
 
 TOOL verify_after_change VERIFY RO "Verify the project after a mutation: script errors + compile status."
+  FORWARD
+  HANDLER VerifyCommands
+  MODULE verify
   LEVEL 4
 END
 
 TOOL validate_references VERIFY RO "Scan scene and resource files for broken ExtResource references."
+  FORWARD
+  HANDLER VerifyCommands
+  MODULE verify
   LEVEL 4
 END
 
 # ── Scripts ───────────────────────────────────────────────────────────────────
 
 TOOL read_script SCRIPTS RO "Read the contents of a GDScript or C# file."
+  FORWARD
+  HANDLER ScriptCommands
+  MODULE scripts
   LEVEL 2
   ARG path str "res:// path to the script file"
 END
 
 TOOL write_script SCRIPTS RW "Write/create a script file. Path must start with res://."
+  FORWARD
+  HANDLER ScriptCommands
+  MODULE scripts
   LEVEL 2
   ARG path str "res:// path for the script file"
   ARG content str "Script source code"
 END
 
 TOOL attach_script SCRIPTS RW "Attach a script to a node."
+  FORWARD
+  HANDLER ScriptCommands
+  MODULE scripts
   LEVEL 2
   ARG node_path str "Scene path of the node"
   ARG script_path str "res:// path to the script"
 END
 
 TOOL validate_script SCRIPTS RO "Validate a GDScript file and report parse errors."
+  FORWARD
+  HANDLER ScriptCommands
+  MODULE scripts
   LEVEL 3
   ARG path str "res:// path to the GDScript file"
 END
@@ -289,35 +428,59 @@ END
 # ── Editor ────────────────────────────────────────────────────────────────────
 
 TOOL get_editor_mode EDITOR RO "Get the current editor display mode: 'headless' or 'gui'."
+  FORWARD
+  HANDLER HeadlessCommands
+  MODULE editor
   LEVEL 4
 END
 
 TOOL get_project_path EDITOR RO "Get the absolute path of the currently open Godot project."
+  FORWARD
+  HANDLER HeadlessCommands
+  MODULE editor
   LEVEL 4
 END
 
 TOOL play_scene EDITOR RW "Start Play Mode. Empty scene_path plays the current scene."
+  FORWARD
+  HANDLER PlayCommands
+  MODULE play
   LEVEL 2
   ARG scene_path str DEFAULT '' "res:// path to scene (empty = current scene)"
 END
 
 TOOL stop_scene EDITOR RW "Stop Play Mode."
+  FORWARD
+  HANDLER PlayCommands
+  MODULE play
   LEVEL 2
 END
 
 TOOL get_play_state EDITOR RO "Check if Play Mode is running. Returns 'playing' or 'stopped'."
+  FORWARD
+  HANDLER PlayCommands
+  MODULE play
   LEVEL 2
 END
 
 TOOL undo_last EDITOR RW "Undo the last editor action."
+  FORWARD
+  HANDLER HeadlessCommands
+  MODULE editor
   LEVEL 3
 END
 
 TOOL get_selection EDITOR RO "Get the currently selected nodes in the editor."
+  FORWARD
+  HANDLER SelectionCommands
+  MODULE selection
   LEVEL 3
 END
 
 TOOL select_node EDITOR RW "Select a node in the editor's SceneTree."
+  FORWARD
+  HANDLER SelectionCommands
+  MODULE selection
   LEVEL 3
   ARG path str "Scene path of the node to select"
 END
@@ -325,6 +488,9 @@ END
 # ── Reflection ────────────────────────────────────────────────────────────────
 
 TOOL describe_class EDITOR RO "List properties, methods, and signals of a Godot class via ClassDB."
+  FORWARD
+  HANDLER ReflectionCommands
+  MODULE reflection
   LEVEL 3
   ARG class_name str "Godot class name (e.g. Node2D)"
 END
@@ -332,16 +498,25 @@ END
 # ── Filesystem ────────────────────────────────────────────────────────────────
 
 TOOL read_file EDITOR RO "Read any file from res://. Path must start with res://."
+  FORWARD
+  HANDLER FilesystemCommands
+  MODULE filesystem
   LEVEL 3
   ARG path str "res:// path to the file"
 END
 
 TOOL list_dir EDITOR RO "List directory contents with file type indicators."
+  FORWARD
+  HANDLER FilesystemCommands
+  MODULE filesystem
   LEVEL 3
   ARG path str "res:// path to the directory"
 END
 
 TOOL search_files EDITOR RO "Search for files matching a glob pattern in the project."
+  FORWARD
+  HANDLER FilesystemCommands
+  MODULE filesystem
   LEVEL 3
   ARG pattern str "Glob pattern (e.g. *.gd, *.tscn)"
   ARG path str DEFAULT 'res://' "Root directory to search in"
@@ -350,11 +525,17 @@ END
 # ── Project Settings ──────────────────────────────────────────────────────────
 
 TOOL get_project_setting EDITOR RO "Read a ProjectSettings value by key."
+  FORWARD
+  HANDLER SettingsCommands
+  MODULE settings
   LEVEL 3
   ARG key str "Setting key (e.g. display/window/size/viewport_width)"
 END
 
 TOOL set_project_setting EDITOR RW "Set a ProjectSettings value and save the project."
+  FORWARD
+  HANDLER SettingsCommands
+  MODULE settings
   LEVEL 3
   ARG key str "Setting key"
   ARG value str "New value as string"
@@ -363,15 +544,19 @@ END
 # ── Meta ──────────────────────────────────────────────────────────────────────
 
 TOOL set_effort META RW "Set effort level 1-5 to control how many tools are visible. Lower = fewer tools."
+  MODULE meta
   LEVEL ALWAYS
   ARG level int "Effort level (1-5)"
 END
 
 TOOL get_effort META RO "Get the current effort level (1-5)."
+  MODULE meta
   LEVEL ALWAYS
 END
 
 TOOL godot_help META RO "Get documentation for a tool, or list all available tools when tool_name is omitted."
+  MODULE help_tool
+  FUNC help
   LEVEL ALWAYS
   ARG tool_name str DEFAULT None "Tool name (omit for full list)"
 END

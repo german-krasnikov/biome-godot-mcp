@@ -1,7 +1,8 @@
 """Simple line-oriented parser for the SURFACE tools .biome format.
 
-Handles: SURFACE / TOOL / LEVEL / ARG / END / # comments.
+Handles: SURFACE / TOOL / FORWARD / HANDLER / MODULE / FUNC / CMD / LEVEL / ARG / END / # comments.
 Default values: bare tokens (3, True, None) or single-quoted strings ('res://').
+ARG supports optional AS <internal_name> for kwarg remapping.
 """
 import ast
 from pathlib import Path
@@ -25,6 +26,21 @@ def parse_biome(filepath: Path | str) -> list[dict]:
         if line.startswith("TOOL "):
             current = _parse_tool_line(line)
             tools.append(current)
+
+        elif line == "FORWARD" and current is not None:
+            current["forward"] = True
+
+        elif line.startswith("HANDLER ") and current is not None:
+            current["handler"] = line.split(None, 1)[1].strip()
+
+        elif line.startswith("MODULE ") and current is not None:
+            current["module"] = line.split(None, 1)[1].strip()
+
+        elif line.startswith("FUNC ") and current is not None:
+            current["func"] = line.split(None, 1)[1].strip()
+
+        elif line.startswith("CMD ") and current is not None:
+            current["cmd"] = line.split(None, 1)[1].strip()
 
         elif line.startswith("LEVEL ") and current is not None:
             token = line.split(None, 1)[1].strip()
@@ -54,11 +70,16 @@ def _parse_tool_line(line: str) -> dict:
         "summary": summary,
         "args": [],
         "level": None,
+        "forward": False,
+        "handler": None,
+        "module": None,
+        "func": None,
+        "cmd": None,
     }
 
 
 def _parse_arg_line(line: str) -> dict | None:
-    """Parse: ARG name type [DEFAULT value|'value'] "description" """
+    """Parse: ARG name type [AS internal] [DEFAULT value|'value'] "description" """
     # Description = text between the LAST pair of double-quotes
     q_close = line.rfind('"')
     q_open = line.rfind('"', 0, q_close)
@@ -73,14 +94,23 @@ def _parse_arg_line(line: str) -> dict | None:
 
     name = tokens[1]
     type_ = tokens[2]
+    internal_name = None
     default = _NO_DEFAULT
 
-    if len(tokens) > 3 and tokens[3] == "DEFAULT":
-        default = _parse_default(" ".join(tokens[4:]))
+    idx = 3
+    if idx < len(tokens) and tokens[idx] == "AS":
+        idx += 1
+        if idx < len(tokens):
+            internal_name = tokens[idx]
+            idx += 1
+
+    if idx < len(tokens) and tokens[idx] == "DEFAULT":
+        default = _parse_default(" ".join(tokens[idx + 1:]))
 
     return {
         "name": name,
         "type": type_,
+        "internal_name": internal_name,
         "default": default,
         "description": desc,
         "required": default is _NO_DEFAULT,
