@@ -37,6 +37,22 @@ class TestGetEditorMode:
         assert result == "headless"
 
 
+class TestUndoLast:
+    async def test_sends_undo_last_cmd(self):
+        from godot_mcp.tools import editor as m
+        bridge = _make_bridge({"ok": True, "data": "undone"})
+        m.register(bridge)
+        await m.undo_last()
+        assert bridge.send.call_args[0][0] == "undo_last"
+
+    async def test_returns_data(self):
+        from godot_mcp.tools import editor as m
+        bridge = _make_bridge({"ok": True, "data": "undone"})
+        m.register(bridge)
+        result = await m.undo_last()
+        assert result == "undone"
+
+
 class TestGetProjectPath:
     async def test_sends_get_project_path_cmd(self):
         from godot_mcp.tools import editor as m

@@ -17,3 +17,9 @@ async def get_project_path() -> str:
     """Get the absolute path of the currently open Godot project."""
     result = await _bridge.send("get_project_path", {})
     return result.get("data", "")
+
+
+async def undo_last() -> str:
+    """Undo the last editor action."""
+    result = await _bridge.send("undo_last", {})
+    return result.get("data", "")

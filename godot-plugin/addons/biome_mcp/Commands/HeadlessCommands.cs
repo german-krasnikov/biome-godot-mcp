@@ -12,8 +12,9 @@ public static class HeadlessCommands
         {
             return cmd switch
             {
-                "get_editor_mode"   => GetEditorMode(id),
-                "get_project_path"  => GetProjectPath(id),
+                "get_editor_mode"  => GetEditorMode(id),
+                "get_project_path" => GetProjectPath(id),
+                "undo_last"        => UndoLast(id),
                 _ => JsonHelper.Error(id, $"Unknown headless cmd: {cmd}"),
             };
         }
@@ -34,5 +35,15 @@ public static class HeadlessCommands
     {
         var path = ProjectSettings.GlobalizePath("res://");
         return JsonHelper.Ok(id, path);
+    }
+
+    private static string UndoLast(string id)
+    {
+        var urm = PluginContext.GetUndoRedo();
+        if (urm == null) return JsonHelper.Error(id, "UndoRedo not available");
+        var ur = urm.GetHistoryUndoRedo(0);
+        if (!ur.HasUndo()) return JsonHelper.Error(id, "nothing to undo");
+        ur.Undo();
+        return JsonHelper.Ok(id, "undone");
     }
 }

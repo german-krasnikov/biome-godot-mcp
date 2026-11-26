@@ -17,12 +17,28 @@ public static class CommandRouter
                 "editor"              => EditorCommand.Handle(json),
                 "get_scene_tree"      => GetSceneTreeCommand.Handle(json),
                 // Scene commands
-                "find_nodes"          => SceneCommands.Handle(json),
+                "find_nodes"      => SceneCommands.Handle(json),
+                "instance_scene"  => SceneManagementCommands.Handle(json),
+                "open_scene"      => SceneManagementCommands.Handle(json),
+                "save_scene"      => SceneManagementCommands.Handle(json),
                 // Node commands
                 "get_node_properties" => NodeCommands.Handle(json),
                 "set_property"        => NodeCommands.Handle(json),
                 "create_node"         => NodeCommands.Handle(json),
                 "delete_node"         => NodeCommands.Handle(json),
+                "call_method"         => NodeCommands.Handle(json),
+                "rename_node"         => NodeManipulationCommands.Handle(json),
+                "reparent_node"       => NodeManipulationCommands.Handle(json),
+                "duplicate_node"      => NodeManipulationCommands.Handle(json),
+                // Script commands
+                "read_script"     => ScriptCommands.Handle(json),
+                "write_script"    => ScriptCommands.Handle(json),
+                "attach_script"   => ScriptCommands.Handle(json),
+                "validate_script" => ScriptCommands.Handle(json),
+                // Play mode
+                "play_scene"     => PlayCommands.Handle(json),
+                "stop_scene"     => PlayCommands.Handle(json),
+                "get_play_state" => PlayCommands.Handle(json),
                 // Console commands (console_mark is pure Python — no TCP route)
                 "get_console"         => ConsoleCommands.Handle(json),
                 "get_console_since"   => ConsoleCommands.Handle(json),
@@ -33,6 +49,7 @@ public static class CommandRouter
                 // Signal commands
                 "list_signals"           => SignalCommands.Handle(json),
                 "wire_signal"            => SignalCommands.Handle(json),
+                "disconnect_signal"      => SignalCommands.Handle(json),
                 "get_signal_connections" => SignalCommands.Handle(json),
                 // Asset commands
                 "list_assets"     => AssetCommands.Handle(json),
@@ -57,6 +74,16 @@ public static class CommandRouter
                 // Headless / editor mode
                 "get_editor_mode"  => HeadlessCommands.Handle(json),
                 "get_project_path" => HeadlessCommands.Handle(json),
+                "undo_last"        => HeadlessCommands.Handle(json),
+                // Reflection
+                "describe_class"   => ReflectionCommands.Handle(json),
+                // Filesystem
+                "read_file"        => FilesystemCommands.Handle(json),
+                "list_dir"         => FilesystemCommands.Handle(json),
+                "search_files"     => FilesystemCommands.Handle(json),
+                // Project settings
+                "get_project_setting" => SettingsCommands.Handle(json),
+                "set_project_setting" => SettingsCommands.Handle(json),
                 _ => ExtensionRegistry.TryDispatch(cmd, json, id, out var ext) ? ext : JsonHelper.Error(id, $"Unknown command: {cmd}"),
             };
         }

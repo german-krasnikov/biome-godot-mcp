@@ -24,6 +24,17 @@ async def wire_signal(path: str, signal: str, target_path: str, target_method: s
     return result.get("data", "")
 
 
+async def disconnect_signal(path: str, signal_name: str, target_path: str, target_method: str) -> str:
+    """Disconnect a signal from a target node method."""
+    result = await _bridge.send("disconnect_signal", {
+        "path": path,
+        "signal_name": signal_name,
+        "target_path": target_path,
+        "target_method": target_method,
+    })
+    return result.get("data", "")
+
+
 async def get_signal_connections(path: str, signal: str) -> str:
     """Get all connections for the named signal on the node at path."""
     result = await _bridge.send("get_signal_connections", {"path": path, "signal": signal})

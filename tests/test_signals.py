@@ -94,6 +94,48 @@ class TestWireSignal:
 # get_signal_connections
 # =============================================================================
 
+class TestDisconnectSignal:
+    async def test_sends_disconnect_signal_cmd(self):
+        from godot_mcp.tools import signals as m
+        bridge = _make_bridge({"ok": True, "data": "disconnected"})
+        m.register(bridge)
+        await m.disconnect_signal(
+            path="/root/Button",
+            signal_name="pressed",
+            target_path="/root/GameManager",
+            target_method="on_button_pressed",
+        )
+        assert bridge.send.call_args[0][0] == "disconnect_signal"
+
+    async def test_forwards_all_args(self):
+        from godot_mcp.tools import signals as m
+        bridge = _make_bridge({"ok": True, "data": "disconnected"})
+        m.register(bridge)
+        await m.disconnect_signal(
+            path="/root/Button",
+            signal_name="pressed",
+            target_path="/root/GameManager",
+            target_method="on_button_pressed",
+        )
+        a = bridge.send.call_args[0][1]
+        assert a["path"] == "/root/Button"
+        assert a["signal_name"] == "pressed"
+        assert a["target_path"] == "/root/GameManager"
+        assert a["target_method"] == "on_button_pressed"
+
+    async def test_returns_data(self):
+        from godot_mcp.tools import signals as m
+        bridge = _make_bridge({"ok": True, "data": "disconnected: pressed → on_button_pressed"})
+        m.register(bridge)
+        result = await m.disconnect_signal(
+            path="/root/Button",
+            signal_name="pressed",
+            target_path="/root/GameManager",
+            target_method="on_button_pressed",
+        )
+        assert "disconnected" in result
+
+
 class TestGetSignalConnections:
     async def test_sends_get_signal_connections_cmd(self):
         from godot_mcp.tools import signals as m
