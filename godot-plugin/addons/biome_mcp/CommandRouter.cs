@@ -75,6 +75,15 @@ public static class CommandRouter
                 "get_editor_mode"  => HeadlessCommands.Handle(json),
                 "get_project_path" => HeadlessCommands.Handle(json),
                 "undo_last"        => HeadlessCommands.Handle(json),
+                // Selection
+                "get_selection" => SelectionCommands.Handle(json),
+                "select_node"   => SelectionCommands.Handle(json),
+                // Transform
+                "move_node_transform" => TransformCommands.Handle(json),
+                "get_spatial_context" => TransformCommands.Handle(json),
+                // Inspect / describe
+                "inspect"       => InspectCommands.Handle(json),
+                "describe_node" => InspectCommands.Handle(json),
                 // Reflection
                 "describe_class"   => ReflectionCommands.Handle(json),
                 // Filesystem

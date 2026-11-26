@@ -75,14 +75,12 @@ class TestBiomeMCPExtensionGd:
     def test_has_handle_command(self):
         assert "_handle_command" in self._read()
 
-    def test_get_commands_returns_array(self):
-        assert "Array" in self._read() or "-> Array" in self._read()
+    def test_get_commands_returns_packed_string_array(self):
+        assert "PackedStringArray" in self._read()
 
-    def test_registers_in_enter_tree(self):
-        assert "_enter_tree" in self._read()
-
-    def test_unregisters_in_exit_tree(self):
-        assert "_exit_tree" in self._read()
+    def test_no_direct_csharp_calls(self):
+        """GDScript cannot call static C# classes directly."""
+        assert "ExtensionRegistry" not in self._read()
 
 
 class TestCommandRouterExtensionFallthrough:

@@ -35,3 +35,9 @@ async def call_method(path: str, method: str, args: str = "") -> str:
     """Call a method on a node. args is a comma-separated string of values."""
     result = await _bridge.send("call_method", {"path": path, "method": method, "args": args})
     return result.get("data", "")
+
+
+async def describe_node(path: str) -> str:
+    """Get detailed info about a node: type, groups, metadata, script, children count."""
+    result = await _bridge.send("describe_node", {"path": path})
+    return result.get("data", "")

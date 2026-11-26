@@ -14,7 +14,7 @@ CHECK_SCRIPT = DSL_DIR / "check.py"
 TOOLS_DIR = ROOT / "server" / "src" / "godot_mcp" / "tools"
 PYTHON = sys.executable
 
-EXPECTED_TOOLS = 55  # updated after adding 11 P1 batch-2 tools
+EXPECTED_TOOLS = 61  # updated after adding 6 P2 batch-1 tools
 
 
 def _load_module(path: Path, name: str):

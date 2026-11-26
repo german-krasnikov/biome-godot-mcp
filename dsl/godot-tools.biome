@@ -88,6 +88,30 @@ TOOL call_method OBJECTS RW "Call a method on a node. args is comma-separated va
   ARG args str DEFAULT '' "Comma-separated arguments (empty = no args)"
 END
 
+TOOL describe_node OBJECTS RO "Get detailed info about a node: type, groups, metadata, script, children count."
+  LEVEL 2
+  ARG path str "Scene path like /root/Enemy"
+END
+
+TOOL move_node_transform OBJECTS RW "Set position/rotation/scale on a 2D or 3D node."
+  LEVEL 3
+  ARG path str "Scene path of the node"
+  ARG position str DEFAULT '' "Comma-separated position (e.g. 1,2,3)"
+  ARG rotation str DEFAULT '' "Comma-separated rotation in degrees"
+  ARG scale str DEFAULT '' "Comma-separated scale"
+END
+
+TOOL get_spatial_context OBJECTS RO "Get spatial info: global position and nearby siblings within radius."
+  LEVEL 3
+  ARG path str "Scene path of the node"
+  ARG radius float DEFAULT 10.0 "Search radius for nearby siblings"
+END
+
+TOOL inspect OBJECTS RO "Batch inspect: get properties of N nodes in one call."
+  LEVEL 2
+  ARG paths str "Comma-separated scene paths"
+END
+
 # ── Console ───────────────────────────────────────────────────────────────────
 
 TOOL get_console CONSOLE RO "Get the last N console log entries from Godot."
@@ -287,6 +311,15 @@ END
 
 TOOL undo_last EDITOR RW "Undo the last editor action."
   LEVEL 3
+END
+
+TOOL get_selection EDITOR RO "Get the currently selected nodes in the editor."
+  LEVEL 3
+END
+
+TOOL select_node EDITOR RW "Select a node in the editor's SceneTree."
+  LEVEL 3
+  ARG path str "Scene path of the node to select"
 END
 
 # ── Reflection ────────────────────────────────────────────────────────────────
