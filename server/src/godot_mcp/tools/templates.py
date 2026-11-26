@@ -12,6 +12,8 @@ def register(bridge) -> None:
 
 async def apply_template(name: str, params: str = "") -> str:
     """Apply a scene template from dsl/templates/. params: comma-sep key=value pairs."""
+    if ".." in name or "/" in name or "\\" in name:
+        return "error: invalid template name"
     template_file = _TEMPLATES_DIR / f"{name}.json"
     if not template_file.exists():
         return f"err: template not found: {name} (looked in {_TEMPLATES_DIR})"

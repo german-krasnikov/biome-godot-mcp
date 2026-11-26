@@ -105,9 +105,8 @@ public static class SyncCommands
         {
             Callable.From(() =>
             {
-                var cfgPath = "res://addons/biome_mcp/plugin.cfg";
-                EditorInterface.Singleton.SetPluginEnabled(cfgPath, false);
-                EditorInterface.Singleton.SetPluginEnabled(cfgPath, true);
+                EditorInterface.Singleton.SetPluginEnabled("biome_mcp", false);
+                EditorInterface.Singleton.SetPluginEnabled("biome_mcp", true);
             }).CallDeferred();
             return "plugin toggled (DLL reload requires editor restart if reflection failed)";
         }

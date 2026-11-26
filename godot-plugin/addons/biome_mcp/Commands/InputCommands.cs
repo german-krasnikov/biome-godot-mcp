@@ -28,7 +28,7 @@ public static class InputCommands
             return JsonHelper.Error(id, "not in play mode");
 
         var action   = JsonHelper.ExtractString(json, "action");
-        var pressed  = json.Contains("\"pressed\":true",  System.StringComparison.Ordinal);
+        var pressed  = JsonHelper.ExtractBool(json, "pressed", false);
         var strength = (float)JsonHelper.ExtractDouble(json, "strength", 1.0);
 
         if (string.IsNullOrEmpty(action))

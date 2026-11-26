@@ -84,6 +84,19 @@ public static class JsonHelper
             System.Globalization.CultureInfo.InvariantCulture, out var result) ? result : defaultValue;
     }
 
+    /// <summary>Extract a boolean value for <paramref name="key"/> from a JSON object (handles optional whitespace after colon).</summary>
+    public static bool ExtractBool(string json, string key, bool defaultValue = false)
+    {
+        var needle = $"\"{key}\":";
+        int start = json.IndexOf(needle, System.StringComparison.Ordinal);
+        if (start < 0) return defaultValue;
+        start += needle.Length;
+        while (start < json.Length && json[start] == ' ') start++;
+        if (start + 4 <= json.Length && json.Substring(start, 4) == "true") return true;
+        if (start + 5 <= json.Length && json.Substring(start, 5) == "false") return false;
+        return defaultValue;
+    }
+
     /// <summary>Extract a JSON array of strings for <paramref name="key"/>.</summary>
     public static string[] ExtractStringArray(string json, string key)
     {

@@ -63,7 +63,16 @@ public static class ParticleCommands
     private static string SetParam(string id, Node node, string param, string value)
     {
         if (string.IsNullOrEmpty(param)) return JsonHelper.Error(id, "param is required for set");
-        node.Set(param, value);
+        var oldVal = node.Get(param);
+        var ur = PluginContext.GetUndoRedo();
+        if (ur != null)
+        {
+            ur.CreateAction($"BiomeMCP: Set particle {param}");
+            ur.AddDoProperty(node, param, Variant.From(value));
+            ur.AddUndoProperty(node, param, oldVal);
+            ur.CommitAction();
+        }
+        else node.Set(param, value);
         return JsonHelper.Ok(id, $"{param} = {value}");
     }
 
@@ -75,7 +84,16 @@ public static class ParticleCommands
 
     private static string StopParticles(string id, Node node)
     {
-        node.Set("emitting", false);
+        var oldVal = node.Get("emitting");
+        var ur = PluginContext.GetUndoRedo();
+        if (ur != null)
+        {
+            ur.CreateAction("BiomeMCP: Stop particles");
+            ur.AddDoProperty(node, "emitting", Variant.From(false));
+            ur.AddUndoProperty(node, "emitting", oldVal);
+            ur.CommitAction();
+        }
+        else node.Set("emitting", false);
         return JsonHelper.Ok(id, "stopped");
     }
 }

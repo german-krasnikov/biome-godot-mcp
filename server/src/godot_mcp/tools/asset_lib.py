@@ -1,5 +1,6 @@
 """Godot Asset Library tools: search and install assets."""
 import json
+import pathlib
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -35,7 +36,7 @@ async def asset_lib_search(query: str, category: str = "") -> str:
 
 async def asset_lib_install(asset_id: str, path: str = "res://addons/") -> str:
     """Download and install an asset from the Asset Library into the project."""
-    url = f"{_API_BASE}/asset/{asset_id}"
+    url = f"{_API_BASE}/asset/{urllib.parse.quote(str(asset_id), safe='')}"
     try:
         req = urllib.request.Request(url, headers={"User-Agent": "godot-biome-mcp/1.0"})
         with urllib.request.urlopen(req, timeout=10) as resp:
@@ -54,19 +55,29 @@ async def asset_lib_install(asset_id: str, path: str = "res://addons/") -> str:
 async def _download_and_extract(download_url: str, dest_path: str) -> str:
     """Download zip from URL and extract to dest_path."""
     import io
-    import zipfile
     import os
+    import zipfile
+
+    # Validate dest_path: reject absolute paths and .. traversal
+    fs_path = dest_path.replace("res://", "")
+    path_parts = pathlib.PurePosixPath(fs_path).parts
+    if pathlib.Path(fs_path).is_absolute() or ".." in path_parts:
+        return "error: invalid destination path"
 
     try:
         req = urllib.request.Request(download_url, headers={"User-Agent": "godot-biome-mcp/1.0"})
         with urllib.request.urlopen(req, timeout=30) as resp:
             data = resp.read()
 
-        # Strip res:// prefix for filesystem path
-        fs_path = dest_path.replace("res://", "")
         os.makedirs(fs_path, exist_ok=True)
+        dest_resolved = pathlib.Path(fs_path).resolve()
 
+        # Validate zip entries (ZipSlip protection)
         with zipfile.ZipFile(io.BytesIO(data)) as zf:
+            for member in zf.namelist():
+                target = (dest_resolved / member).resolve()
+                if not str(target).startswith(str(dest_resolved)):
+                    return f"error: zip path traversal blocked: {member}"
             zf.extractall(fs_path)
             names = zf.namelist()
 
