@@ -74,6 +74,15 @@ public static partial class CommandRouter
             "environment" => EnvironmentCommands.Handle(json),
             "rescan_filesystem" => AssetCommands.Handle(json),
             "fingerprint" => FingerprintCommands.Handle(json),
+            "scan_scene" => ScanCommands.Handle(json),
+            "render_probe" => RenderCommands.Handle(json),
+            "debug_draw" => RenderCommands.Handle(json),
+            "simulate_input" => InputCommands.Handle(json),
+            "export_project" => ExportCommands.Handle(json),
+            "ui_snapshot" => UICommands.Handle(json),
+            "batch_execute_atomic" => BatchCommand.Handle(json),
+            "runtime_get_property" => PlayCommands.Handle(json),
+            "get_project_statistics" => HeadlessCommands.Handle(json),
             _ => null,
         };
     }

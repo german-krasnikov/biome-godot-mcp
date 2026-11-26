@@ -17,3 +17,9 @@ async def validate_references() -> str:
     """Scan scene/resource files for broken ExtResource references."""
     result = await _bridge.send("validate_references", {})
     return result.get("data", "")
+
+
+async def scan_scene() -> str:
+    """Full scene audit: orphan nodes, missing scripts, naming conventions."""
+    result = await _bridge.send("scan_scene", {})
+    return result.get("data", "")

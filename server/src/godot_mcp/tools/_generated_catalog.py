@@ -752,4 +752,126 @@ TOOL_CATALOG: dict = {
             {'name': 'depth', 'type': 'int', 'default': 5, 'description': 'Max depth to traverse for hashing', 'required': False}
         ],
     },
+    'scan_scene': {
+        'name': 'scan_scene',
+        'category': 'VERIFY',
+        'effect': 'RO',
+        'summary': 'Full scene audit: orphan nodes, missing scripts, naming conventions.',
+        'level': 4,
+        'args': [],
+    },
+    'render_probe': {
+        'name': 'render_probe',
+        'category': 'RENDER',
+        'effect': 'RO',
+        'summary': 'Explain why a 3D node is visible/invisible: check layers and parent chain.',
+        'level': 4,
+        'args': [
+            {'name': 'path', 'type': 'str', 'default': None, 'description': 'Scene path to the Node3D', 'required': True}
+        ],
+    },
+    'debug_draw': {
+        'name': 'debug_draw',
+        'category': 'RENDER',
+        'effect': 'RW',
+        'summary': 'Toggle editor debug draw mode (wireframe, overdraw, etc.).',
+        'level': 4,
+        'args': [
+            {'name': 'mode', 'type': 'str', 'default': '', 'description': 'Draw mode: wireframe, unshaded, overdraw, or empty to reset', 'required': False}
+        ],
+    },
+    'script_patch': {
+        'name': 'script_patch',
+        'category': 'SCRIPTS',
+        'effect': 'RW',
+        'summary': 'Surgical edit: replace a line range in a script file.',
+        'level': 3,
+        'args': [
+            {'name': 'path', 'type': 'str', 'default': None, 'description': 'res:// path to the script file', 'required': True},
+            {'name': 'start_line', 'type': 'int', 'default': None, 'description': 'First line to replace (1-based)', 'required': True},
+            {'name': 'end_line', 'type': 'int', 'default': None, 'description': 'Last line to replace (inclusive)', 'required': True},
+            {'name': 'content', 'type': 'str', 'default': None, 'description': 'Replacement content', 'required': True}
+        ],
+    },
+    'compare_screenshots': {
+        'name': 'compare_screenshots',
+        'category': 'SCREENSHOT',
+        'effect': 'RO',
+        'summary': 'Diff two base64 PNG screenshots and return similarity info.',
+        'level': 4,
+        'args': [
+            {'name': 'before', 'type': 'str', 'default': None, 'description': 'Base64-encoded PNG before', 'required': True},
+            {'name': 'after', 'type': 'str', 'default': None, 'description': 'Base64-encoded PNG after', 'required': True}
+        ],
+    },
+    'simulate_input': {
+        'name': 'simulate_input',
+        'category': 'EDITOR',
+        'effect': 'RW',
+        'summary': 'Simulate an input action in Play Mode.',
+        'level': 4,
+        'args': [
+            {'name': 'action', 'type': 'str', 'default': None, 'description': 'Input action name (as defined in project)', 'required': True},
+            {'name': 'pressed', 'type': 'bool', 'default': True, 'description': 'True to press, False to release', 'required': False},
+            {'name': 'strength', 'type': 'float', 'default': 1.0, 'description': 'Analog strength (0.0-1.0)', 'required': False}
+        ],
+    },
+    'export_project': {
+        'name': 'export_project',
+        'category': 'EDITOR',
+        'effect': 'RW',
+        'summary': 'List export presets or trigger a project export.',
+        'level': 4,
+        'args': [
+            {'name': 'preset', 'type': 'str', 'default': '', 'description': 'Export preset name (empty = list presets)', 'required': False},
+            {'name': 'path', 'type': 'str', 'default': '', 'description': 'Export output path', 'required': False}
+        ],
+    },
+    'doctor_extended': {
+        'name': 'doctor_extended',
+        'category': 'EDITOR',
+        'effect': 'RO',
+        'summary': 'Extended diagnostics: scene size, asset count, project settings, perf.',
+        'level': 4,
+        'args': [],
+    },
+    'ui_snapshot': {
+        'name': 'ui_snapshot',
+        'category': 'EDITOR',
+        'effect': 'RO',
+        'summary': 'Get Control hierarchy as text with rect info.',
+        'level': 3,
+        'args': [
+            {'name': 'path', 'type': 'str', 'default': '', 'description': 'Scene path of root Control node (empty = whole scene)', 'required': False}
+        ],
+    },
+    'batch_execute_atomic': {
+        'name': 'batch_execute_atomic',
+        'category': 'BATCH',
+        'effect': 'RW',
+        'summary': 'Execute multiple commands atomically; undo all on first error.',
+        'level': 3,
+        'args': [
+            {'name': 'ops', 'type': 'str', 'default': None, 'description': 'Comma-separated commands or JSON array', 'required': True}
+        ],
+    },
+    'runtime_get_property': {
+        'name': 'runtime_get_property',
+        'category': 'EDITOR',
+        'effect': 'RO',
+        'summary': 'Read a node property value during Play Mode.',
+        'level': 4,
+        'args': [
+            {'name': 'path', 'type': 'str', 'default': None, 'description': 'Scene path of the node', 'required': True},
+            {'name': 'prop', 'type': 'str', 'default': None, 'description': 'Property name to read', 'required': True}
+        ],
+    },
+    'get_project_statistics': {
+        'name': 'get_project_statistics',
+        'category': 'EDITOR',
+        'effect': 'RO',
+        'summary': 'Quick project stats: node count, script count, scene count.',
+        'level': 3,
+        'args': [],
+    },
 }

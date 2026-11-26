@@ -29,3 +29,9 @@ async def get_remote_tree(depth: int = 3) -> str:
     """Get the scene tree in Play Mode. Returns remote tree or error if not playing."""
     result = await _bridge.send("get_remote_tree", {"depth": depth})
     return result.get("data", "")
+
+
+async def runtime_get_property(path: str, prop: str) -> str:
+    """Read a node property value during Play Mode."""
+    result = await _bridge.send("runtime_get_property", {"path": path, "prop": prop})
+    return result.get("data", "")

@@ -29,3 +29,19 @@ async def attach_script(node_path: str, script_path: str) -> str:
     """Attach a script to a node."""
     result = await _bridge.send("attach_script", {"node_path": node_path, "script_path": script_path})
     return result.get("data", "")
+
+
+async def script_patch(path: str, start_line: int, end_line: int, content: str) -> str:
+    """Surgical edit: replace a line range in a script file. Path must start with res://."""
+    if not path.startswith("res://"):
+        return "err: path must start with res://"
+    read_result = await _bridge.send("read_script", {"path": path})
+    original = read_result.get("data", "")
+    lines = original.splitlines()
+    # Convert to 0-based indices; clamp to valid range
+    s = max(0, start_line - 1)
+    e = min(len(lines), end_line)
+    new_lines = lines[:s] + [content] + lines[e:]
+    new_content = "\n".join(new_lines)
+    write_result = await _bridge.send("write_script", {"path": path, "content": new_content})
+    return write_result.get("data", "") or "ok"
