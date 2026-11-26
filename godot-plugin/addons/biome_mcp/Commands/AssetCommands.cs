@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Text;
 using Godot;
 using Godot.Collections;
@@ -6,6 +7,20 @@ using Godot.Collections;
 /// <summary>Asset filesystem commands: list, inspect, create, and import.</summary>
 public static class AssetCommands
 {
+    private static readonly HashSet<string> _allowedResourceTypes = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "Resource", "PackedScene", "ShaderMaterial", "StandardMaterial3D",
+        "ORMMaterial3D", "Environment", "AudioStreamWAV", "AudioStreamOggVorbis",
+        "Gradient", "GradientTexture2D", "Curve", "Animation",
+        "AnimationLibrary", "Theme", "StyleBoxFlat", "StyleBoxTexture",
+        "Font", "FontVariation", "LabelSettings",
+    };
+
+    private static readonly HashSet<string> _blockedProperties = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "script", "source_code", "resource_path",
+    };
+
     public static string Handle(string json)
     {
         var id  = JsonHelper.ExtractString(json, "id");
@@ -38,12 +53,13 @@ public static class AssetCommands
         if (dir == null) return JsonHelper.Error(id, $"Path not found: {path}");
 
         var sb = new StringBuilder();
-        CollectFiles(dir, filter, sb);
+        CollectFiles(dir, filter, sb, 0);
         return JsonHelper.Ok(id, sb.Length > 0 ? sb.ToString() : "(no assets)");
     }
 
-    private static void CollectFiles(EditorFileSystemDirectory dir, string filter, StringBuilder sb)
+    private static void CollectFiles(EditorFileSystemDirectory dir, string filter, StringBuilder sb, int depth)
     {
+        if (depth > 10) return;
         for (int i = 0; i < dir.GetFileCount(); i++)
         {
             var filePath = dir.GetFilePath(i);
@@ -53,7 +69,7 @@ public static class AssetCommands
             sb.Append(filePath);
         }
         for (int i = 0; i < dir.GetSubdirCount(); i++)
-            CollectFiles(dir.GetSubdir(i), filter, sb);
+            CollectFiles(dir.GetSubdir(i), filter, sb, depth + 1);
     }
 
     private static string GetAssetInfo(string id, string json)
@@ -89,6 +105,10 @@ public static class AssetCommands
         var path = JsonHelper.ExtractString(json, "path");
         if (string.IsNullOrEmpty(type)) type = "Resource";
         if (string.IsNullOrEmpty(path)) return JsonHelper.Error(id, "path is required");
+        if (!path.StartsWith("res://", StringComparison.Ordinal))
+            return JsonHelper.Error(id, "path must begin with res://");
+        if (!_allowedResourceTypes.Contains(type))
+            return JsonHelper.Error(id, $"resource type not allowed: {type}");
 
         Resource resource;
         if (ClassDB.CanInstantiate(type))
@@ -112,13 +132,17 @@ public static class AssetCommands
         var propsVar = root["properties"];
         if (propsVar.VariantType != Variant.Type.Dictionary) return;
         foreach (var key in propsVar.AsGodotDictionary().Keys)
-            resource.Set(key.AsString(), propsVar.AsGodotDictionary()[key]);
+        {
+            var propName = key.AsString();
+            if (_blockedProperties.Contains(propName)) continue;
+            resource.Set(propName, propsVar.AsGodotDictionary()[key]);
+        }
     }
 
     private static string ImportAsset(string id, string json)
     {
         var path = JsonHelper.ExtractString(json, "path");
         EditorInterface.Singleton.GetResourceFilesystem().Scan();
-        return JsonHelper.Ok(id, $"scan triggered: {(string.IsNullOrEmpty(path) ? "res://" : path)}");
+        return JsonHelper.Ok(id, $"full scan triggered (Godot does not support per-file rescan): {(string.IsNullOrEmpty(path) ? "res://" : path)}");
     }
 }

@@ -45,7 +45,7 @@ public static class CompileCommands
     }
 
     private static string IsCompiling(string id) =>
-        JsonHelper.Ok(id, IsCompilingNow() ? "true" : "false");
+        JsonHelper.Ok(id, IsCompilingNow() ? "scanning" : "idle");
 
     private static void CheckScript(string path, StringBuilder sb)
     {

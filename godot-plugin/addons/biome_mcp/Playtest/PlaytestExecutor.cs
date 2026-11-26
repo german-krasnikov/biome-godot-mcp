@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
-using System.Threading;
 using Godot;
 
 /// <summary>Executes parsed Playtest DSL steps against the current Godot Editor scene.</summary>
@@ -28,6 +27,13 @@ public static class PlaytestExecutor
                     break;
 
                 case StepKind.Assert:
+                    if (string.IsNullOrEmpty(step.AssertProp))
+                    {
+                        failed++;
+                        sb.Append($"\nFAIL parse error: ASSERT requires |property");
+                        if (abortOnFail) stopped = true;
+                        break;
+                    }
                     var (ok, msg) = RunAssert(step, aliases);
                     if (ok)
                     {
@@ -43,7 +49,7 @@ public static class PlaytestExecutor
                     break;
 
                 case StepKind.Wait:
-                    Thread.Sleep((int)(step.WaitSeconds * 1000));
+                    WaitSeconds(step.WaitSeconds);
                     sb.Append($"\nWAIT {step.WaitSeconds}s");
                     break;
 
@@ -55,6 +61,21 @@ public static class PlaytestExecutor
         }
 
         return $"{(failed == 0 ? "PASS" : "FAIL")} passed={passed} failed={failed}{sb}";
+    }
+
+    private static void WaitSeconds(double seconds)
+    {
+        var tree = Engine.GetMainLoop() as SceneTree;
+        if (tree != null)
+        {
+            var timer = tree.CreateTimer(seconds);
+            while (!timer.IsQueuedForDeletion() && timer.TimeLeft > 0)
+                OS.DelayMsec(16);
+        }
+        else
+        {
+            OS.DelayMsec((int)(seconds * 1000));
+        }
     }
 
     private static (bool ok, string message) RunAssert(PlaytestStep step, Dictionary<string, string> aliases)

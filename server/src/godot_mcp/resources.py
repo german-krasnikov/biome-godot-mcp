@@ -32,12 +32,16 @@ _audit_log = AuditLog()
 
 async def scene_tree_resource() -> str:
     """Current scene tree as text (depth 5)."""
+    if _bridge is None:
+        return "error: bridge not registered"
     result = await _bridge.send("get_scene_tree", {"depth": 5})
     return result.get("data", "")
 
 
 async def project_info_resource() -> str:
     """Project path and editor mode."""
+    if _bridge is None:
+        return "error: bridge not registered"
     result = await _bridge.send("get_project_path", {})
     return result.get("data", "")
 

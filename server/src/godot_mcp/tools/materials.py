@@ -13,11 +13,11 @@ async def get_material(path: str) -> str:
     return result.get("data", "")
 
 
-async def set_material_property(path: str, property: str, value: str) -> str:
+async def set_material_property(path: str, prop: str, value: str) -> str:
     """Set a property on the material at path, then save."""
     result = await _bridge.send("set_material_property", {
         "path": path,
-        "property": property,
+        "property": prop,
         "value": value,
     })
     return result.get("data", "")

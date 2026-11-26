@@ -40,7 +40,7 @@ class TestRunTests:
         from godot_mcp.tools import testing as m
         bridge = _make_bridge({"ok": True, "data": "run1"})
         m.register(bridge)
-        await m.run_tests(filter="test_player")
+        await m.run_tests(name_filter="test_player")
         assert bridge.send.call_args[0][1]["filter"] == "test_player"
 
     async def test_forwards_path(self):
@@ -115,7 +115,7 @@ class TestRunTestsWait:
         from godot_mcp.tools import testing as m
         bridge = _make_bridge({"ok": True, "data": ""})
         m.register(bridge)
-        await m.run_tests_wait(filter="test_enemy")
+        await m.run_tests_wait(name_filter="test_enemy")
         assert bridge.send.call_args[0][1]["filter"] == "test_enemy"
 
     async def test_forwards_path(self):
