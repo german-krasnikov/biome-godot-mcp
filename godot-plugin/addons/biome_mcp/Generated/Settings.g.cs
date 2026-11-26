@@ -8,6 +8,7 @@ public static class SettingsSchema
     public const int PortMax = 65535;
     public const string DefaultSecurityLevel = "AllowAll";
     public const bool DefaultMutationMode = true;
+    public const bool DefaultUseEmoji = true;
     public static readonly string[] SecurityLevelValues = { "Standard", "AllowAll", "Strict" };
 
     public static readonly string[] PresetNames = { "Minimal", "Full", "NoVisuals" };

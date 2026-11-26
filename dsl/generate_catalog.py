@@ -255,7 +255,7 @@ def generate_action_reads_cs(tools: list) -> str:
 
 
 def generate_tool_roster_cs(tools: list) -> str:
-    """Generate ToolRoster.g.cs: All string array + PythonOnly HashSet."""
+    """Generate ToolRoster.g.cs: All, PythonOnly, Rows with category."""
     all_names = [t["name"] for t in tools]
     python_only = [t["name"] for t in tools if not t.get("forward")]
 
@@ -267,6 +267,12 @@ def generate_tool_roster_cs(tools: list) -> str:
     lines.append("    public static readonly string[] All = new[]\n    {\n")
     for name in all_names:
         lines.append(f'        "{name}",\n')
+    lines.append("    };\n\n")
+
+    # Rows with category (like Unity)
+    lines.append("    internal static readonly (string Category, string Name)[] Rows =\n    {\n")
+    for t in sorted(tools, key=lambda x: (x["category"], x["name"])):
+        lines.append(f'        ("{t["category"]}", "{t["name"]}"),\n')
     lines.append("    };\n\n")
 
     # PythonOnly set

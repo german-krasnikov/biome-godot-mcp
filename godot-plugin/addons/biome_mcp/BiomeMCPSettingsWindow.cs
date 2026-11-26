@@ -1,8 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 
-/// <summary>Settings dock: port, security level, mutation mode, per-tool toggles and presets.</summary>
+/// <summary>Settings window with tabs: General, Tools (grouped by category), Presets.</summary>
 [Tool]
 public partial class BiomeMCPSettingsWindow : VBoxContainer
 {
@@ -14,12 +15,25 @@ public partial class BiomeMCPSettingsWindow : VBoxContainer
 
     private readonly Dictionary<string, CheckBox> _toolChecks = new();
 
-    public override void _Ready() => BuildUI();
+    public override void _EnterTree()
+    {
+        Name = $"{BiomeLabel.DisplayName} Settings";
+        BuildUI();
+    }
 
     private void BuildUI()
     {
-        AddChild(new Label { Text = "BiomeMCP Settings" });
-        AddChild(new HSeparator());
+        var tabs = new TabContainer { SizeFlagsVertical = SizeFlags.ExpandFill };
+
+        tabs.AddChild(BuildGeneralTab());
+        tabs.AddChild(BuildToolsTab());
+
+        AddChild(tabs);
+    }
+
+    private Control BuildGeneralTab()
+    {
+        var page = new VBoxContainer { Name = "General" };
 
         // Port
         var portRow = new HBoxContainer();
@@ -33,7 +47,7 @@ public partial class BiomeMCPSettingsWindow : VBoxContainer
         };
         portSpin.ValueChanged += v => BiomeMCPSettings.SetPort((int)v);
         portRow.AddChild(portSpin);
-        AddChild(portRow);
+        page.AddChild(portRow);
 
         // Security level
         var secRow = new HBoxContainer();
@@ -46,7 +60,7 @@ public partial class BiomeMCPSettingsWindow : VBoxContainer
         secOpt.ItemSelected += i =>
             BiomeMCPSettings.SetSecurityLevel(SettingsSchema.SecurityLevelValues[(int)i]);
         secRow.AddChild(secOpt);
-        AddChild(secRow);
+        page.AddChild(secRow);
 
         // Mutation mode
         var mutCb = new CheckBox
@@ -55,12 +69,25 @@ public partial class BiomeMCPSettingsWindow : VBoxContainer
             ButtonPressed = BiomeMCPSettings.GetMutationMode(),
         };
         mutCb.Toggled += v => BiomeMCPSettings.SetMutationMode(v);
-        AddChild(mutCb);
+        page.AddChild(mutCb);
 
-        AddChild(new HSeparator());
+        // Emoji label
+        var emojiCb = new CheckBox
+        {
+            Text          = "Use emoji label",
+            ButtonPressed = BiomeLabel.UseEmoji,
+        };
+        emojiCb.Toggled += v => BiomeLabel.UseEmoji = v;
+        page.AddChild(emojiCb);
 
-        // Presets
-        AddChild(new Label { Text = "Presets:" });
+        return page;
+    }
+
+    private Control BuildToolsTab()
+    {
+        var page = new VBoxContainer { Name = "Tools" };
+
+        // Presets row
         var presetRow = new HBoxContainer();
         foreach (var name in SettingsSchema.PresetNames)
         {
@@ -69,31 +96,46 @@ public partial class BiomeMCPSettingsWindow : VBoxContainer
             btn.Pressed += () => ApplyPreset(captured);
             presetRow.AddChild(btn);
         }
-        AddChild(presetRow);
+        page.AddChild(presetRow);
+        page.AddChild(new HSeparator());
 
-        AddChild(new HSeparator());
+        // Tools grouped by category
+        var scroll = new ScrollContainer { SizeFlagsVertical = SizeFlags.ExpandFill };
+        var list   = new VBoxContainer();
+        scroll.AddChild(list);
 
-        // Tool list (bridge-side tools only)
-        AddChild(new Label { Text = "Tools:" });
-        var scroll   = new ScrollContainer { CustomMinimumSize = new Vector2(0, 180) };
-        var toolList = new VBoxContainer();
-        scroll.AddChild(toolList);
+        var categories = ToolRoster.Rows
+            .Where(r => !ToolRoster.PythonOnly.Contains(r.Name))
+            .GroupBy(r => r.Category)
+            .OrderBy(g => g.Key);
 
-        foreach (var tool in ToolRoster.All)
+        foreach (var group in categories)
         {
-            if (ToolRoster.PythonOnly.Contains(tool)) continue;
-            var cb = new CheckBox
+            var header = new Label
             {
-                Text          = tool,
-                ButtonPressed = BiomeMCPSettings.IsToolEnabled(tool),
+                Text = group.Key,
+                ThemeTypeVariation = "HeaderSmall",
             };
-            var captured = tool;
-            cb.Toggled += v => BiomeMCPSettings.SetToolEnabled(captured, v);
-            _toolChecks[tool] = cb;
-            toolList.AddChild(cb);
+            list.AddChild(header);
+
+            foreach (var (_, toolName) in group)
+            {
+                var cb = new CheckBox
+                {
+                    Text          = toolName,
+                    ButtonPressed = BiomeMCPSettings.IsToolEnabled(toolName),
+                };
+                var cap = toolName;
+                cb.Toggled += v => BiomeMCPSettings.SetToolEnabled(cap, v);
+                _toolChecks[toolName] = cb;
+                list.AddChild(cb);
+            }
+
+            list.AddChild(new HSeparator());
         }
 
-        AddChild(scroll);
+        page.AddChild(scroll);
+        return page;
     }
 
     private void ApplyPreset(string preset)
@@ -104,7 +146,7 @@ public partial class BiomeMCPSettingsWindow : VBoxContainer
             {
                 "Minimal"   => false,
                 "NoVisuals" => !VisualTools.Contains(tool),
-                _           => true,   // Full
+                _           => true,
             };
             BiomeMCPSettings.SetToolEnabled(tool, enabled);
             cb.SetPressedNoSignal(enabled);
