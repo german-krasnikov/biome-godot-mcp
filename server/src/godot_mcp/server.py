@@ -53,9 +53,9 @@ async def set_property(path: str, prop: str, value: str) -> str:
 
 
 @mcp.tool()
-async def create_node(type: str, parent: str, name: str) -> str:
+async def create_node(node_type: str, parent: str, name: str) -> str:
     """Create a new node under parent path."""
-    return await objects.create_node(type=type, parent=parent, name=name)
+    return await objects.create_node(type=node_type, parent=parent, name=name)
 
 
 @mcp.tool()
@@ -115,9 +115,9 @@ async def get_signal_connections(path: str, signal: str) -> str:
 
 
 @mcp.tool()
-async def list_assets(path: str = "res://", filter: str = None) -> str:
+async def list_assets(path: str = "res://", ext: str = None) -> str:
     """List assets in a folder, optionally filtered by extension."""
-    return await assets.list_assets(path=path, filter=filter)
+    return await assets.list_assets(path=path, ext=ext)
 
 
 @mcp.tool()
@@ -127,9 +127,9 @@ async def get_asset_info(path: str) -> str:
 
 
 @mcp.tool()
-async def create_resource(type: str, path: str, properties: dict = None) -> str:
+async def create_resource(resource_type: str, path: str, properties: dict = None) -> str:
     """Create a new .tres resource of the given Godot type."""
-    return await assets.create_resource(type=type, path=path, properties=properties)
+    return await assets.create_resource(resource_type=resource_type, path=path, properties=properties)
 
 
 @mcp.tool()
@@ -155,15 +155,15 @@ async def get_material(path: str) -> str:
 
 
 @mcp.tool()
-async def set_material_property(path: str, property: str, value: str) -> str:
+async def set_material_property(path: str, prop: str, value: str) -> str:
     """Set a property on a material resource and save it."""
-    return await materials.set_material_property(path=path, property=property, value=value)
+    return await materials.set_material_property(path=path, prop=prop, value=value)
 
 
 @mcp.tool()
-async def run_tests(filter: str = None, path: str = None) -> str:
+async def run_tests(name_filter: str = None, path: str = None) -> str:
     """Run GUT tests. Returns run_id for use with get_test_run."""
-    return await testing.run_tests(filter=filter, path=path)
+    return await testing.run_tests(name_filter=name_filter, path=path)
 
 
 @mcp.tool()
@@ -173,9 +173,9 @@ async def get_test_run(run_id: str) -> str:
 
 
 @mcp.tool()
-async def run_tests_wait(filter: str = None, path: str = None, timeout: float = 120) -> str:
+async def run_tests_wait(name_filter: str = None, path: str = None, timeout: float = 120) -> str:
     """Run GUT tests and wait for results. Returns pass/fail summary."""
-    return await testing.run_tests_wait(filter=filter, path=path, timeout=timeout)
+    return await testing.run_tests_wait(name_filter=name_filter, path=path, timeout=timeout)
 
 
 @mcp.tool()

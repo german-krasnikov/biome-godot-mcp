@@ -55,12 +55,18 @@ public static class SignalCommands
         var targetPath   = JsonHelper.ExtractString(json, "target_path");
         var targetMethod = JsonHelper.ExtractString(json, "target_method");
 
+        if (string.IsNullOrEmpty(signalName)) return JsonHelper.Error(id, "signal is required");
+        if (string.IsNullOrEmpty(targetMethod)) return JsonHelper.Error(id, "target_method is required");
+
         var source = NodeHelper.FindByPath(path);
         if (source == null) return JsonHelper.Error(id, $"Node not found: {path}");
         var target = NodeHelper.FindByPath(targetPath);
         if (target == null) return JsonHelper.Error(id, $"Target not found: {targetPath}");
 
         var callable = new Callable(target, targetMethod);
+        if (source.IsConnected(signalName, callable))
+            return JsonHelper.Error(id, $"already connected: {signalName} → {targetPath}::{targetMethod}");
+
         var ur = PluginContext.GetUndoRedo();
         if (ur != null)
         {

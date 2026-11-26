@@ -47,7 +47,7 @@ class TestListAssets:
         from godot_mcp.tools import assets as m
         bridge = _make_bridge({"ok": True, "data": "res://scene.tscn"})
         m.register(bridge)
-        await m.list_assets(path="res://", filter=".tscn")
+        await m.list_assets(path="res://", ext=".tscn")
         assert bridge.send.call_args[0][1]["filter"] == ".tscn"
 
     async def test_returns_data(self):
@@ -94,14 +94,14 @@ class TestCreateResource:
         from godot_mcp.tools import assets as m
         bridge = _make_bridge({"ok": True, "data": "created: res://mat.tres"})
         m.register(bridge)
-        await m.create_resource(type="Resource", path="res://mat.tres")
+        await m.create_resource(resource_type="Resource", path="res://mat.tres")
         assert bridge.send.call_args[0][0] == "create_resource"
 
     async def test_forwards_type_and_path(self):
         from godot_mcp.tools import assets as m
         bridge = _make_bridge({"ok": True, "data": ""})
         m.register(bridge)
-        await m.create_resource(type="Resource", path="res://mat.tres")
+        await m.create_resource(resource_type="Resource", path="res://mat.tres")
         a = bridge.send.call_args[0][1]
         assert a["type"] == "Resource"
         assert a["path"] == "res://mat.tres"
@@ -110,7 +110,7 @@ class TestCreateResource:
         from godot_mcp.tools import assets as m
         bridge = _make_bridge({"ok": True, "data": ""})
         m.register(bridge)
-        await m.create_resource(type="Resource", path="res://r.tres", properties={"speed": "10"})
+        await m.create_resource(resource_type="Resource", path="res://r.tres", properties={"speed": "10"})
         a = bridge.send.call_args[0][1]
         assert a["properties"] == {"speed": "10"}
 
@@ -118,7 +118,7 @@ class TestCreateResource:
         from godot_mcp.tools import assets as m
         bridge = _make_bridge({"ok": True, "data": "created: res://mat.tres"})
         m.register(bridge)
-        result = await m.create_resource(type="Resource", path="res://mat.tres")
+        result = await m.create_resource(resource_type="Resource", path="res://mat.tres")
         assert "created" in result
 
 

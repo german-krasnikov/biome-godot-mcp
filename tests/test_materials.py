@@ -53,14 +53,14 @@ class TestSetMaterialProperty:
         from godot_mcp.tools import materials as m
         bridge = _make_bridge({"ok": True, "data": "albedo_color = (1, 0, 0, 1)"})
         m.register(bridge)
-        await m.set_material_property(path="res://mat.tres", property="albedo_color", value="1,0,0,1")
+        await m.set_material_property(path="res://mat.tres", prop="albedo_color", value="1,0,0,1")
         assert bridge.send.call_args[0][0] == "set_material_property"
 
     async def test_forwards_path_property_value(self):
         from godot_mcp.tools import materials as m
         bridge = _make_bridge({"ok": True, "data": ""})
         m.register(bridge)
-        await m.set_material_property(path="res://mat.tres", property="albedo_color", value="1,0,0,1")
+        await m.set_material_property(path="res://mat.tres", prop="albedo_color", value="1,0,0,1")
         a = bridge.send.call_args[0][1]
         assert a["path"] == "res://mat.tres"
         assert a["property"] == "albedo_color"
@@ -70,14 +70,14 @@ class TestSetMaterialProperty:
         from godot_mcp.tools import materials as m
         bridge = _make_bridge({"ok": True, "data": "albedo_color = (1, 0, 0, 1)"})
         m.register(bridge)
-        result = await m.set_material_property(path="res://mat.tres", property="albedo_color", value="1,0,0,1")
+        result = await m.set_material_property(path="res://mat.tres", prop="albedo_color", value="1,0,0,1")
         assert "albedo_color" in result
 
     async def test_different_property(self):
         from godot_mcp.tools import materials as m
         bridge = _make_bridge({"ok": True, "data": "metallic = 0.8"})
         m.register(bridge)
-        await m.set_material_property(path="res://mat.tres", property="metallic", value="0.8")
+        await m.set_material_property(path="res://mat.tres", prop="metallic", value="0.8")
         a = bridge.send.call_args[0][1]
         assert a["property"] == "metallic"
         assert a["value"] == "0.8"

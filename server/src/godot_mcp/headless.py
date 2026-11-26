@@ -8,4 +8,7 @@ def run_headless(project_path: str, script: str = None, timeout: int = 300) -> s
     if script:
         cmd.extend(["--script", script])
     result = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
-    return result.stdout + result.stderr
+    output = result.stdout + result.stderr
+    if result.returncode != 0:
+        return f"error (exit {result.returncode}): {output}"
+    return output

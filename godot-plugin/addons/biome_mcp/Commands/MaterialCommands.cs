@@ -69,8 +69,9 @@ public static class MaterialCommands
         }
         else mat.Set(property, newValue);
 
+        // Save persists the do-action value; Undo reverts in-memory but not on disk
         ResourceSaver.Save(mat, path);
-        return JsonHelper.Ok(id, $"{property} = {FormatVariant(newValue)}");
+        return JsonHelper.Ok(id, $"{property} = {FormatVariant(newValue)} (saved to disk)");
     }
 
     private static Variant ParseVariant(string value, Variant.Type type) => type switch
