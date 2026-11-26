@@ -1,0 +1,25 @@
+"""Play mode tools: play_scene, stop_scene."""
+_bridge = None
+
+
+def register(bridge) -> None:
+    global _bridge
+    _bridge = bridge
+
+
+async def play_scene(scene_path: str = "") -> str:
+    """Start Play Mode. Empty scene_path plays the current scene."""
+    result = await _bridge.send("play_scene", {"scene_path": scene_path})
+    return result.get("data", "")
+
+
+async def stop_scene() -> str:
+    """Stop Play Mode."""
+    result = await _bridge.send("stop_scene", {})
+    return result.get("data", "")
+
+
+async def get_play_state() -> str:
+    """Check if Play Mode is running. Returns 'playing' or 'stopped'."""
+    result = await _bridge.send("get_play_state", {})
+    return result.get("data", "")

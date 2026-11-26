@@ -21,6 +21,22 @@ TOOL find_nodes SCENE RO "Find nodes matching a glob pattern and optional type f
   ARG type_filter str DEFAULT '' "Node type filter"
 END
 
+TOOL instance_scene SCENE RW "Instance a PackedScene as child of a node."
+  LEVEL 2
+  ARG scene_path str "res:// path to the .tscn file"
+  ARG parent str "Scene path of the parent node"
+  ARG name str DEFAULT '' "Name for the new instance (empty = auto)"
+END
+
+TOOL open_scene SCENE RW "Open a .tscn file in the editor."
+  LEVEL 2
+  ARG path str "res:// path to the scene file"
+END
+
+TOOL save_scene SCENE RW "Save the current scene."
+  LEVEL 2
+END
+
 # ── Objects ───────────────────────────────────────────────────────────────────
 
 TOOL get_node_properties OBJECTS RO "Get all properties of a node at the given scene path."
@@ -45,6 +61,31 @@ END
 TOOL delete_node OBJECTS RW "Delete (QueueFree) the node at the given scene path."
   LEVEL 2
   ARG path str "Scene path to delete"
+END
+
+TOOL rename_node OBJECTS RW "Rename a node in the scene tree."
+  LEVEL 2
+  ARG path str "Scene path of the node"
+  ARG new_name str "New name for the node"
+END
+
+TOOL reparent_node OBJECTS RW "Move a node to a new parent in the scene tree."
+  LEVEL 2
+  ARG path str "Scene path of the node"
+  ARG new_parent str "Scene path of the new parent"
+END
+
+TOOL duplicate_node OBJECTS RW "Duplicate a node, optionally renaming the copy."
+  LEVEL 3
+  ARG path str "Scene path of the node to duplicate"
+  ARG new_name str DEFAULT '' "Name for the duplicate (empty = auto)"
+END
+
+TOOL call_method OBJECTS RW "Call a method on a node. args is comma-separated values."
+  LEVEL 3
+  ARG path str "Scene path of the node"
+  ARG method str "Method name to call"
+  ARG args str DEFAULT '' "Comma-separated arguments (empty = no args)"
 END
 
 # ── Console ───────────────────────────────────────────────────────────────────
@@ -97,6 +138,14 @@ TOOL get_signal_connections SIGNALS RO "Get all connections for the named signal
   LEVEL 3
   ARG path str "Scene path"
   ARG signal str "Signal name"
+END
+
+TOOL disconnect_signal SIGNALS RW "Disconnect a signal from a target node method."
+  LEVEL 3
+  ARG path str "Source node path"
+  ARG signal_name str "Signal name"
+  ARG target_path str "Target node path"
+  ARG target_method str "Method name on target"
 END
 
 # ── Assets ────────────────────────────────────────────────────────────────────
@@ -189,6 +238,30 @@ TOOL validate_references VERIFY RO "Scan scene and resource files for broken Ext
   LEVEL 4
 END
 
+# ── Scripts ───────────────────────────────────────────────────────────────────
+
+TOOL read_script SCRIPTS RO "Read the contents of a GDScript or C# file."
+  LEVEL 2
+  ARG path str "res:// path to the script file"
+END
+
+TOOL write_script SCRIPTS RW "Write/create a script file. Path must start with res://."
+  LEVEL 2
+  ARG path str "res:// path for the script file"
+  ARG content str "Script source code"
+END
+
+TOOL attach_script SCRIPTS RW "Attach a script to a node."
+  LEVEL 2
+  ARG node_path str "Scene path of the node"
+  ARG script_path str "res:// path to the script"
+END
+
+TOOL validate_script SCRIPTS RO "Validate a GDScript file and report parse errors."
+  LEVEL 3
+  ARG path str "res:// path to the GDScript file"
+END
+
 # ── Editor ────────────────────────────────────────────────────────────────────
 
 TOOL get_editor_mode EDITOR RO "Get the current editor display mode: 'headless' or 'gui'."
@@ -197,6 +270,61 @@ END
 
 TOOL get_project_path EDITOR RO "Get the absolute path of the currently open Godot project."
   LEVEL 4
+END
+
+TOOL play_scene EDITOR RW "Start Play Mode. Empty scene_path plays the current scene."
+  LEVEL 2
+  ARG scene_path str DEFAULT '' "res:// path to scene (empty = current scene)"
+END
+
+TOOL stop_scene EDITOR RW "Stop Play Mode."
+  LEVEL 2
+END
+
+TOOL get_play_state EDITOR RO "Check if Play Mode is running. Returns 'playing' or 'stopped'."
+  LEVEL 2
+END
+
+TOOL undo_last EDITOR RW "Undo the last editor action."
+  LEVEL 3
+END
+
+# ── Reflection ────────────────────────────────────────────────────────────────
+
+TOOL describe_class EDITOR RO "List properties, methods, and signals of a Godot class via ClassDB."
+  LEVEL 3
+  ARG class_name str "Godot class name (e.g. Node2D)"
+END
+
+# ── Filesystem ────────────────────────────────────────────────────────────────
+
+TOOL read_file EDITOR RO "Read any file from res://. Path must start with res://."
+  LEVEL 3
+  ARG path str "res:// path to the file"
+END
+
+TOOL list_dir EDITOR RO "List directory contents with file type indicators."
+  LEVEL 3
+  ARG path str "res:// path to the directory"
+END
+
+TOOL search_files EDITOR RO "Search for files matching a glob pattern in the project."
+  LEVEL 3
+  ARG pattern str "Glob pattern (e.g. *.gd, *.tscn)"
+  ARG path str DEFAULT 'res://' "Root directory to search in"
+END
+
+# ── Project Settings ──────────────────────────────────────────────────────────
+
+TOOL get_project_setting EDITOR RO "Read a ProjectSettings value by key."
+  LEVEL 3
+  ARG key str "Setting key (e.g. display/window/size/viewport_width)"
+END
+
+TOOL set_project_setting EDITOR RW "Set a ProjectSettings value and save the project."
+  LEVEL 3
+  ARG key str "Setting key"
+  ARG value str "New value as string"
 END
 
 # ── Meta ──────────────────────────────────────────────────────────────────────

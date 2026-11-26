@@ -19,6 +19,7 @@ public static class NodeCommands
                 "set_property"        => SetProperty(id, json),
                 "create_node"         => CreateNode(id, json),
                 "delete_node"         => DeleteNode(id, json),
+                "call_method"         => CallMethod(id, json),
                 _                     => JsonHelper.Error(id, $"Unknown node cmd: {cmd}"),
             };
         }
@@ -114,6 +115,30 @@ public static class NodeCommands
         }
         else node.QueueFree();
         return JsonHelper.Ok(id, $"deleted: {path}");
+    }
+
+    private static string CallMethod(string id, string json)
+    {
+        var path   = JsonHelper.ExtractString(json, "path");
+        var method = JsonHelper.ExtractString(json, "method");
+        var args   = JsonHelper.ExtractString(json, "args");
+        var node   = NodeHelper.FindByPath(path);
+        if (node == null) return JsonHelper.Error(id, $"Node not found: {path}");
+
+        Variant result;
+        if (string.IsNullOrWhiteSpace(args))
+        {
+            result = node.Call(method);
+        }
+        else
+        {
+            var parts   = args.Split(',');
+            var varArgs = new Variant[parts.Length];
+            for (int i = 0; i < parts.Length; i++)
+                varArgs[i] = Variant.From(parts[i].Trim());
+            result = node.Call(method, varArgs);
+        }
+        return JsonHelper.Ok(id, result.ToString() ?? "null");
     }
 
     private static Variant ParseVariant(string value, Variant.Type type)

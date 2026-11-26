@@ -2,9 +2,9 @@
 # Source: dsl/godot-tools.biome
 
 _LEVEL_1 = ['get_scene_tree', 'set_property', 'get_console', 'godot_screenshot', 'godot_batch']
-_LEVEL_2 = ['get_scene_tree', 'find_nodes', 'get_node_properties', 'set_property', 'create_node', 'delete_node', 'get_console', 'godot_screenshot', 'godot_batch', 'run_playtest']
-_LEVEL_3 = ['get_scene_tree', 'find_nodes', 'get_node_properties', 'set_property', 'create_node', 'delete_node', 'get_console', 'godot_screenshot', 'godot_batch', 'list_signals', 'wire_signal', 'get_signal_connections', 'list_assets', 'get_asset_info', 'run_playtest']
-_LEVEL_4 = ['get_scene_tree', 'find_nodes', 'get_node_properties', 'set_property', 'create_node', 'delete_node', 'get_console', 'godot_screenshot', 'godot_batch', 'list_signals', 'wire_signal', 'get_signal_connections', 'list_assets', 'get_asset_info', 'create_resource', 'import_asset', 'get_material', 'set_material_property', 'run_playtest', 'run_tests', 'get_test_run', 'run_tests_wait', 'get_script_errors', 'is_compiling', 'verify_after_change', 'validate_references', 'get_editor_mode', 'get_project_path']
+_LEVEL_2 = ['get_scene_tree', 'find_nodes', 'instance_scene', 'open_scene', 'save_scene', 'get_node_properties', 'set_property', 'create_node', 'delete_node', 'rename_node', 'reparent_node', 'get_console', 'godot_screenshot', 'godot_batch', 'run_playtest', 'read_script', 'write_script', 'attach_script', 'play_scene', 'stop_scene', 'get_play_state']
+_LEVEL_3 = ['get_scene_tree', 'find_nodes', 'instance_scene', 'open_scene', 'save_scene', 'get_node_properties', 'set_property', 'create_node', 'delete_node', 'rename_node', 'reparent_node', 'duplicate_node', 'call_method', 'get_console', 'godot_screenshot', 'godot_batch', 'list_signals', 'wire_signal', 'get_signal_connections', 'disconnect_signal', 'list_assets', 'get_asset_info', 'run_playtest', 'read_script', 'write_script', 'attach_script', 'validate_script', 'play_scene', 'stop_scene', 'get_play_state', 'undo_last', 'describe_class', 'read_file', 'list_dir', 'search_files', 'get_project_setting', 'set_project_setting']
+_LEVEL_4 = ['get_scene_tree', 'find_nodes', 'instance_scene', 'open_scene', 'save_scene', 'get_node_properties', 'set_property', 'create_node', 'delete_node', 'rename_node', 'reparent_node', 'duplicate_node', 'call_method', 'get_console', 'godot_screenshot', 'godot_batch', 'list_signals', 'wire_signal', 'get_signal_connections', 'disconnect_signal', 'list_assets', 'get_asset_info', 'create_resource', 'import_asset', 'get_material', 'set_material_property', 'run_playtest', 'run_tests', 'get_test_run', 'run_tests_wait', 'get_script_errors', 'is_compiling', 'verify_after_change', 'validate_references', 'read_script', 'write_script', 'attach_script', 'validate_script', 'get_editor_mode', 'get_project_path', 'play_scene', 'stop_scene', 'get_play_state', 'undo_last', 'describe_class', 'read_file', 'list_dir', 'search_files', 'get_project_setting', 'set_project_setting']
 
 EFFORT_LEVELS: dict = {
     1: _LEVEL_1,
@@ -14,4 +14,4 @@ EFFORT_LEVELS: dict = {
     5: None,
 }
 
-ALWAYS_VISIBLE: set = {'set_effort', 'godot_help', 'get_effort'}
+ALWAYS_VISIBLE: set = {'godot_help', 'get_effort', 'set_effort'}

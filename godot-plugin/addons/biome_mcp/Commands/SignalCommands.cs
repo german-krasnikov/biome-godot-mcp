@@ -15,6 +15,7 @@ public static class SignalCommands
             {
                 "list_signals"           => ListSignals(id, json),
                 "wire_signal"            => WireSignal(id, json),
+                "disconnect_signal"      => DisconnectSignal(id, json),
                 "get_signal_connections" => GetSignalConnections(id, json),
                 _                        => JsonHelper.Error(id, $"Unknown signal cmd: {cmd}"),
             };
@@ -80,6 +81,40 @@ public static class SignalCommands
             source.Connect(signalName, callable);
         }
         return JsonHelper.Ok(id, $"connected: {signalName} → {targetPath}::{targetMethod}");
+    }
+
+    private static string DisconnectSignal(string id, string json)
+    {
+        var path         = JsonHelper.ExtractString(json, "path");
+        var signalName   = JsonHelper.ExtractString(json, "signal_name");
+        var targetPath   = JsonHelper.ExtractString(json, "target_path");
+        var targetMethod = JsonHelper.ExtractString(json, "target_method");
+
+        if (string.IsNullOrEmpty(signalName)) return JsonHelper.Error(id, "signal_name is required");
+        if (string.IsNullOrEmpty(targetMethod)) return JsonHelper.Error(id, "target_method is required");
+
+        var source = NodeHelper.FindByPath(path);
+        if (source == null) return JsonHelper.Error(id, $"Node not found: {path}");
+        var target = NodeHelper.FindByPath(targetPath);
+        if (target == null) return JsonHelper.Error(id, $"Target not found: {targetPath}");
+
+        var callable = new Callable(target, targetMethod);
+        if (!source.IsConnected(signalName, callable))
+            return JsonHelper.Error(id, $"not connected: {signalName} → {targetPath}::{targetMethod}");
+
+        var ur = PluginContext.GetUndoRedo();
+        if (ur != null)
+        {
+            ur.CreateAction($"BiomeMCP: Disconnect {signalName}");
+            ur.AddDoMethod(source, Node.MethodName.Disconnect, signalName, callable);
+            ur.AddUndoMethod(source, Node.MethodName.Connect, signalName, callable);
+            ur.CommitAction();
+        }
+        else
+        {
+            source.Disconnect(signalName, callable);
+        }
+        return JsonHelper.Ok(id, $"disconnected: {signalName} → {targetPath}::{targetMethod}");
     }
 
     private static string GetSignalConnections(string id, string json)

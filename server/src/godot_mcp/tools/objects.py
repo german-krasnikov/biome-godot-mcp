@@ -29,3 +29,9 @@ async def delete_node(path: str) -> str:
     """Delete (QueueFree) the node at the given scene path."""
     result = await _bridge.send("delete_node", {"path": path})
     return result.get("data", "")
+
+
+async def call_method(path: str, method: str, args: str = "") -> str:
+    """Call a method on a node. args is a comma-separated string of values."""
+    result = await _bridge.send("call_method", {"path": path, "method": method, "args": args})
+    return result.get("data", "")

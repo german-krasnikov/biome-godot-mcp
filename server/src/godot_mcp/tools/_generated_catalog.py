@@ -23,6 +23,36 @@ TOOL_CATALOG: dict = {
             {'name': 'type_filter', 'type': 'str', 'default': '', 'description': 'Node type filter', 'required': False}
         ],
     },
+    'instance_scene': {
+        'name': 'instance_scene',
+        'category': 'SCENE',
+        'effect': 'RW',
+        'summary': 'Instance a PackedScene as child of a node.',
+        'level': 2,
+        'args': [
+            {'name': 'scene_path', 'type': 'str', 'default': None, 'description': 'res:// path to the .tscn file', 'required': True},
+            {'name': 'parent', 'type': 'str', 'default': None, 'description': 'Scene path of the parent node', 'required': True},
+            {'name': 'name', 'type': 'str', 'default': '', 'description': 'Name for the new instance (empty = auto)', 'required': False}
+        ],
+    },
+    'open_scene': {
+        'name': 'open_scene',
+        'category': 'SCENE',
+        'effect': 'RW',
+        'summary': 'Open a .tscn file in the editor.',
+        'level': 2,
+        'args': [
+            {'name': 'path', 'type': 'str', 'default': None, 'description': 'res:// path to the scene file', 'required': True}
+        ],
+    },
+    'save_scene': {
+        'name': 'save_scene',
+        'category': 'SCENE',
+        'effect': 'RW',
+        'summary': 'Save the current scene.',
+        'level': 2,
+        'args': [],
+    },
     'get_node_properties': {
         'name': 'get_node_properties',
         'category': 'OBJECTS',
@@ -65,6 +95,51 @@ TOOL_CATALOG: dict = {
         'level': 2,
         'args': [
             {'name': 'path', 'type': 'str', 'default': None, 'description': 'Scene path to delete', 'required': True}
+        ],
+    },
+    'rename_node': {
+        'name': 'rename_node',
+        'category': 'OBJECTS',
+        'effect': 'RW',
+        'summary': 'Rename a node in the scene tree.',
+        'level': 2,
+        'args': [
+            {'name': 'path', 'type': 'str', 'default': None, 'description': 'Scene path of the node', 'required': True},
+            {'name': 'new_name', 'type': 'str', 'default': None, 'description': 'New name for the node', 'required': True}
+        ],
+    },
+    'reparent_node': {
+        'name': 'reparent_node',
+        'category': 'OBJECTS',
+        'effect': 'RW',
+        'summary': 'Move a node to a new parent in the scene tree.',
+        'level': 2,
+        'args': [
+            {'name': 'path', 'type': 'str', 'default': None, 'description': 'Scene path of the node', 'required': True},
+            {'name': 'new_parent', 'type': 'str', 'default': None, 'description': 'Scene path of the new parent', 'required': True}
+        ],
+    },
+    'duplicate_node': {
+        'name': 'duplicate_node',
+        'category': 'OBJECTS',
+        'effect': 'RW',
+        'summary': 'Duplicate a node, optionally renaming the copy.',
+        'level': 3,
+        'args': [
+            {'name': 'path', 'type': 'str', 'default': None, 'description': 'Scene path of the node to duplicate', 'required': True},
+            {'name': 'new_name', 'type': 'str', 'default': '', 'description': 'Name for the duplicate (empty = auto)', 'required': False}
+        ],
+    },
+    'call_method': {
+        'name': 'call_method',
+        'category': 'OBJECTS',
+        'effect': 'RW',
+        'summary': 'Call a method on a node. args is comma-separated values.',
+        'level': 3,
+        'args': [
+            {'name': 'path', 'type': 'str', 'default': None, 'description': 'Scene path of the node', 'required': True},
+            {'name': 'method', 'type': 'str', 'default': None, 'description': 'Method name to call', 'required': True},
+            {'name': 'args', 'type': 'str', 'default': '', 'description': 'Comma-separated arguments (empty = no args)', 'required': False}
         ],
     },
     'get_console': {
@@ -148,6 +223,19 @@ TOOL_CATALOG: dict = {
         'args': [
             {'name': 'path', 'type': 'str', 'default': None, 'description': 'Scene path', 'required': True},
             {'name': 'signal', 'type': 'str', 'default': None, 'description': 'Signal name', 'required': True}
+        ],
+    },
+    'disconnect_signal': {
+        'name': 'disconnect_signal',
+        'category': 'SIGNALS',
+        'effect': 'RW',
+        'summary': 'Disconnect a signal from a target node method.',
+        'level': 3,
+        'args': [
+            {'name': 'path', 'type': 'str', 'default': None, 'description': 'Source node path', 'required': True},
+            {'name': 'signal_name', 'type': 'str', 'default': None, 'description': 'Signal name', 'required': True},
+            {'name': 'target_path', 'type': 'str', 'default': None, 'description': 'Target node path', 'required': True},
+            {'name': 'target_method', 'type': 'str', 'default': None, 'description': 'Method name on target', 'required': True}
         ],
     },
     'list_assets': {
@@ -295,6 +383,48 @@ TOOL_CATALOG: dict = {
         'level': 4,
         'args': [],
     },
+    'read_script': {
+        'name': 'read_script',
+        'category': 'SCRIPTS',
+        'effect': 'RO',
+        'summary': 'Read the contents of a GDScript or C# file.',
+        'level': 2,
+        'args': [
+            {'name': 'path', 'type': 'str', 'default': None, 'description': 'res:// path to the script file', 'required': True}
+        ],
+    },
+    'write_script': {
+        'name': 'write_script',
+        'category': 'SCRIPTS',
+        'effect': 'RW',
+        'summary': 'Write/create a script file. Path must start with res://.',
+        'level': 2,
+        'args': [
+            {'name': 'path', 'type': 'str', 'default': None, 'description': 'res:// path for the script file', 'required': True},
+            {'name': 'content', 'type': 'str', 'default': None, 'description': 'Script source code', 'required': True}
+        ],
+    },
+    'attach_script': {
+        'name': 'attach_script',
+        'category': 'SCRIPTS',
+        'effect': 'RW',
+        'summary': 'Attach a script to a node.',
+        'level': 2,
+        'args': [
+            {'name': 'node_path', 'type': 'str', 'default': None, 'description': 'Scene path of the node', 'required': True},
+            {'name': 'script_path', 'type': 'str', 'default': None, 'description': 'res:// path to the script', 'required': True}
+        ],
+    },
+    'validate_script': {
+        'name': 'validate_script',
+        'category': 'SCRIPTS',
+        'effect': 'RO',
+        'summary': 'Validate a GDScript file and report parse errors.',
+        'level': 3,
+        'args': [
+            {'name': 'path', 'type': 'str', 'default': None, 'description': 'res:// path to the GDScript file', 'required': True}
+        ],
+    },
     'get_editor_mode': {
         'name': 'get_editor_mode',
         'category': 'EDITOR',
@@ -310,6 +440,102 @@ TOOL_CATALOG: dict = {
         'summary': 'Get the absolute path of the currently open Godot project.',
         'level': 4,
         'args': [],
+    },
+    'play_scene': {
+        'name': 'play_scene',
+        'category': 'EDITOR',
+        'effect': 'RW',
+        'summary': 'Start Play Mode. Empty scene_path plays the current scene.',
+        'level': 2,
+        'args': [
+            {'name': 'scene_path', 'type': 'str', 'default': '', 'description': 'res:// path to scene (empty = current scene)', 'required': False}
+        ],
+    },
+    'stop_scene': {
+        'name': 'stop_scene',
+        'category': 'EDITOR',
+        'effect': 'RW',
+        'summary': 'Stop Play Mode.',
+        'level': 2,
+        'args': [],
+    },
+    'get_play_state': {
+        'name': 'get_play_state',
+        'category': 'EDITOR',
+        'effect': 'RO',
+        'summary': "Check if Play Mode is running. Returns 'playing' or 'stopped'.",
+        'level': 2,
+        'args': [],
+    },
+    'undo_last': {
+        'name': 'undo_last',
+        'category': 'EDITOR',
+        'effect': 'RW',
+        'summary': 'Undo the last editor action.',
+        'level': 3,
+        'args': [],
+    },
+    'describe_class': {
+        'name': 'describe_class',
+        'category': 'EDITOR',
+        'effect': 'RO',
+        'summary': 'List properties, methods, and signals of a Godot class via ClassDB.',
+        'level': 3,
+        'args': [
+            {'name': 'class_name', 'type': 'str', 'default': None, 'description': 'Godot class name (e.g. Node2D)', 'required': True}
+        ],
+    },
+    'read_file': {
+        'name': 'read_file',
+        'category': 'EDITOR',
+        'effect': 'RO',
+        'summary': 'Read any file from res://. Path must start with res://.',
+        'level': 3,
+        'args': [
+            {'name': 'path', 'type': 'str', 'default': None, 'description': 'res:// path to the file', 'required': True}
+        ],
+    },
+    'list_dir': {
+        'name': 'list_dir',
+        'category': 'EDITOR',
+        'effect': 'RO',
+        'summary': 'List directory contents with file type indicators.',
+        'level': 3,
+        'args': [
+            {'name': 'path', 'type': 'str', 'default': None, 'description': 'res:// path to the directory', 'required': True}
+        ],
+    },
+    'search_files': {
+        'name': 'search_files',
+        'category': 'EDITOR',
+        'effect': 'RO',
+        'summary': 'Search for files matching a glob pattern in the project.',
+        'level': 3,
+        'args': [
+            {'name': 'pattern', 'type': 'str', 'default': None, 'description': 'Glob pattern (e.g. *.gd, *.tscn)', 'required': True},
+            {'name': 'path', 'type': 'str', 'default': 'res://', 'description': 'Root directory to search in', 'required': False}
+        ],
+    },
+    'get_project_setting': {
+        'name': 'get_project_setting',
+        'category': 'EDITOR',
+        'effect': 'RO',
+        'summary': 'Read a ProjectSettings value by key.',
+        'level': 3,
+        'args': [
+            {'name': 'key', 'type': 'str', 'default': None, 'description': 'Setting key (e.g. display/window/size/viewport_width)', 'required': True}
+        ],
+    },
+    'set_project_setting': {
+        'name': 'set_project_setting',
+        'category': 'EDITOR',
+        'effect': 'RW',
+        'summary': 'Set a ProjectSettings value and save the project.',
+        'level': 3,
+        'args': [
+            {'name': 'key', 'type': 'str', 'default': None, 'description': 'Setting key', 'required': True},
+            {'name': 'value', 'type': 'str', 'default': None, 'description': 'New value as string', 'required': True}
+        ],
     },
     'set_effort': {
         'name': 'set_effort',
