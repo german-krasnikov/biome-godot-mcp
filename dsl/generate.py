@@ -1,4 +1,4 @@
-"""Codegen: parse godot-tools.biome → generated Python + C# files.
+"""Codegen: parse godot-tools.biome + protocol.biome → generated Python + C# files.
 
 Outputs:
   tools/_generated_catalog.py        — TOOL_CATALOG dict
@@ -9,7 +9,12 @@ Outputs:
   tools/_generated_tags.py           — TOOL_TAGS dict
   tools/_generated_reads.py          — ACTION_READS dict
   tools/_generated_expect.py         — EXPECT_RULES dict
+  tools/_generated_protocol.py       — wire protocol constants
   godot-plugin/.../Generated/CommandRouter.g.cs — DispatchGenerated switch
+  godot-plugin/.../Generated/Protocol.g.cs      — ProtocolConstants class
+  godot-plugin/.../Generated/ToolMeta.g.cs      — IsMutating / BlastRadius
+  godot-plugin/.../Generated/ActionReads.g.cs   — IsRead switch
+  godot-plugin/.../Generated/ToolRoster.g.cs    — All / PythonOnly
 
 Usage:
     python dsl/generate.py [--biome PATH] [--out-dir PATH]
@@ -24,12 +29,15 @@ import parser as biome_parser  # noqa: E402
 from generate_catalog import (  # noqa: E402
     generate_catalog, generate_effort_levels,
     generate_help, generate_router, generate_server,
+    generate_tool_meta_cs, generate_action_reads_cs, generate_tool_roster_cs,
 )
 from generate_safety import (  # noqa: E402
     generate_blast, generate_expect, generate_reads, generate_tags,
 )
+from generate_protocol import generate_protocol_py, generate_protocol_cs  # noqa: E402
 
 _DEFAULT_BIOME = Path(__file__).parent / "godot-tools.biome"
+_DEFAULT_PROTOCOL_BIOME = Path(__file__).parent / "protocol.biome"
 _DEFAULT_OUT = Path(__file__).parent.parent / "server" / "src" / "godot_mcp" / "tools"
 _DEFAULT_ROUTER_OUT = (
     Path(__file__).parent.parent
@@ -45,8 +53,13 @@ def _check_file(path: Path, expected: str) -> str | None:
     return None
 
 
-def check_mode(biome: Path, out_dir: Path, router_out: Path) -> int:
+def check_mode(biome: Path, out_dir: Path, router_out: Path,
+               protocol_biome: Path | None = None) -> int:
     tools = biome_parser.parse_biome(biome)
+    if protocol_biome is None:
+        protocol_biome = biome.parent / "protocol.biome"
+    consts = biome_parser.parse_protocol(protocol_biome)
+
     checks = [
         (out_dir / "_generated_catalog.py", generate_catalog(tools)),
         (out_dir / "_generated_help.py", generate_help(tools)),
@@ -56,7 +69,12 @@ def check_mode(biome: Path, out_dir: Path, router_out: Path) -> int:
         (out_dir / "_generated_tags.py", generate_tags(tools)),
         (out_dir / "_generated_reads.py", generate_reads(tools)),
         (out_dir / "_generated_expect.py", generate_expect(tools)),
+        (out_dir / "_generated_protocol.py", generate_protocol_py(consts)),
         (router_out / "CommandRouter.g.cs", generate_router(tools)),
+        (router_out / "Protocol.g.cs", generate_protocol_cs(consts)),
+        (router_out / "ToolMeta.g.cs", generate_tool_meta_cs(tools)),
+        (router_out / "ActionReads.g.cs", generate_action_reads_cs(tools)),
+        (router_out / "ToolRoster.g.cs", generate_tool_roster_cs(tools)),
     ]
     issues = [_check_file(p, c) for p, c in checks if _check_file(p, c)]
     if issues:
@@ -71,25 +89,29 @@ def check_mode(biome: Path, out_dir: Path, router_out: Path) -> int:
 def main() -> None:
     ap = argparse.ArgumentParser(description="Generate tool catalog from .biome file")
     ap.add_argument("--biome", default=str(_DEFAULT_BIOME))
+    ap.add_argument("--protocol-biome", default=str(_DEFAULT_PROTOCOL_BIOME))
     ap.add_argument("--out-dir", default=str(_DEFAULT_OUT))
     ap.add_argument("--router-out", default=str(_DEFAULT_ROUTER_OUT))
     ap.add_argument("--check", action="store_true")
     args = ap.parse_args()
 
     biome = Path(args.biome)
+    protocol_biome = Path(args.protocol_biome)
     out = Path(args.out_dir)
     router_out = Path(args.router_out)
 
     if args.check:
-        sys.exit(check_mode(biome, out, router_out))
+        sys.exit(check_mode(biome, out, router_out, protocol_biome))
 
     out.mkdir(parents=True, exist_ok=True)
     router_out.mkdir(parents=True, exist_ok=True)
 
     tools = biome_parser.parse_biome(biome)
+    consts = biome_parser.parse_protocol(protocol_biome)
     print(f"Parsed {len(tools)} tools from {biome}")
+    print(f"Parsed {len(consts)} protocol constants from {protocol_biome}")
 
-    files = [
+    py_files = [
         ("_generated_catalog.py", generate_catalog(tools)),
         ("_generated_help.py", generate_help(tools)),
         ("_generated_effort_levels.py", generate_effort_levels(tools)),
@@ -98,13 +120,22 @@ def main() -> None:
         ("_generated_tags.py", generate_tags(tools)),
         ("_generated_reads.py", generate_reads(tools)),
         ("_generated_expect.py", generate_expect(tools)),
+        ("_generated_protocol.py", generate_protocol_py(consts)),
     ]
-    for name, content in files:
+    for name, content in py_files:
         (out / name).write_text(content)
         print(f"  → {out / name}")
 
-    (router_out / "CommandRouter.g.cs").write_text(generate_router(tools))
-    print(f"  → {router_out / 'CommandRouter.g.cs'}")
+    cs_files = [
+        ("CommandRouter.g.cs", generate_router(tools)),
+        ("Protocol.g.cs", generate_protocol_cs(consts)),
+        ("ToolMeta.g.cs", generate_tool_meta_cs(tools)),
+        ("ActionReads.g.cs", generate_action_reads_cs(tools)),
+        ("ToolRoster.g.cs", generate_tool_roster_cs(tools)),
+    ]
+    for name, content in cs_files:
+        (router_out / name).write_text(content)
+        print(f"  → {router_out / name}")
     print("Done.")
 
 

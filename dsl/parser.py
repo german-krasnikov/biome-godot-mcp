@@ -153,3 +153,39 @@ def _parse_default(raw: str):
         return ast.literal_eval(raw)
     except (ValueError, SyntaxError):
         return raw
+
+
+def parse_protocol(filepath: Path | str) -> list[dict]:
+    """Parse a SURFACE protocol .biome file; return list of CONST dicts.
+
+    Each dict: {"name": str, "value": int|float|str, "type": "int"|"float"|"str"}
+    """
+    consts: list[dict] = []
+    for raw in Path(filepath).read_text().splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or line.startswith("SURFACE") or line == "END":
+            continue
+        if line.startswith("CONST "):
+            parts = line.split(None, 2)
+            if len(parts) < 3:
+                continue
+            name, raw_val = parts[1], parts[2]
+            value, type_ = _parse_const_value(raw_val)
+            consts.append({"name": name, "value": value, "type": type_})
+    return consts
+
+
+def _parse_const_value(raw: str) -> tuple:
+    """Parse a CONST value; return (value, type_str)."""
+    raw = raw.strip()
+    if raw.startswith('"') and raw.endswith('"'):
+        return raw[1:-1], "str"
+    if "." in raw:
+        try:
+            return float(raw), "float"
+        except ValueError:
+            pass
+    try:
+        return int(raw), "int"
+    except ValueError:
+        return raw, "str"

@@ -1,7 +1,9 @@
 """Godot MCP server constants."""
 import os
 
-DEFAULT_PORT: int = int(os.environ.get("GODOT_MCP_PORT", "9600"))
+from .tools._generated_protocol import DEFAULT_PORT as _DEFAULT_PORT
+
+DEFAULT_PORT: int = int(os.environ.get("GODOT_MCP_PORT", str(_DEFAULT_PORT)))
 DEFAULT_HOST: str = os.environ.get("GODOT_MCP_HOST", "127.0.0.1")
 ENGINE: str = "godot"
 SESSION_TIMEOUT: float = float(os.environ.get("GODOT_MCP_SESSION_TIMEOUT", "120.0"))
