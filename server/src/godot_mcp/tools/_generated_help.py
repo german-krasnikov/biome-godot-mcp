@@ -650,4 +650,10 @@ TOOL_DOCS: dict = {
         'example': 'get_groups()',
         'related': [],
     },
+    'sync_godot': {
+        'summary': 'Build C# project and reload assembly — Godot equivalent of sync_unity.',
+        'args': {'timeout': 'Build timeout in seconds (default 60.0)'},
+        'example': 'sync_godot(timeout=1.0)',
+        'related': [],
+    },
 }

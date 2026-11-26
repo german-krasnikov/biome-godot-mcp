@@ -1130,4 +1130,14 @@ TOOL_CATALOG: dict = {
         'level': 3,
         'args': [],
     },
+    'sync_godot': {
+        'name': 'sync_godot',
+        'category': 'EDITOR',
+        'effect': 'RW',
+        'summary': 'Build C# project and reload assembly — Godot equivalent of sync_unity.',
+        'level': 'ALWAYS',
+        'args': [
+            {'name': 'timeout', 'type': 'float', 'default': 60.0, 'description': 'Build timeout in seconds', 'required': False}
+        ],
+    },
 }

@@ -957,3 +957,13 @@ TOOL get_groups OBJECTS RO "List all node groups in the scene and which nodes be
   MODULE scene
   LEVEL 3
 END
+
+# ── Sync ─────────────────────────────────────────────────────────────────────
+
+TOOL sync_godot EDITOR RW "Build C# project and reload assembly — Godot equivalent of sync_unity."
+  FORWARD
+  HANDLER SyncCommands
+  MODULE sync
+  LEVEL ALWAYS
+  ARG timeout float DEFAULT 60.0 "Build timeout in seconds"
+END
