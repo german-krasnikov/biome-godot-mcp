@@ -210,3 +210,70 @@ def generate_router(tools: list) -> str:
     lines.append("}\n")
 
     return "".join(lines)
+
+
+def generate_tool_meta_cs(tools: list) -> str:
+    """Generate ToolMeta.g.cs: IsMutating + BlastRadius switches."""
+    mutating = [t for t in tools if t["effect"] == "RW"]
+
+    lines = [_CS_HEADER]
+    lines.append("public static class ToolMeta\n{\n")
+
+    # IsMutating
+    lines.append("    public static bool IsMutating(string cmd) => cmd switch\n    {\n")
+    for t in mutating:
+        cmd = t.get("cmd") or t["name"]
+        lines.append(f'        "{cmd}" => true,\n')
+    lines.append("        _ => false,\n    };\n\n")
+
+    # BlastRadius
+    lines.append("    public static int BlastRadius(string cmd) => cmd switch\n    {\n")
+    for t in tools:
+        if t["blast"] is not None:
+            cmd = t.get("cmd") or t["name"]
+            lines.append(f'        "{cmd}" => {t["blast"]},\n')
+    lines.append("        _ => 0,\n    };\n")
+
+    lines.append("}\n")
+    return "".join(lines)
+
+
+def generate_action_reads_cs(tools: list) -> str:
+    """Generate ActionReads.g.cs: IsRead(cmd, action) switch."""
+    tools_with_reads = [t for t in tools if t["reads"]]
+
+    lines = [_CS_HEADER]
+    lines.append("public static class ActionReads\n{\n")
+    lines.append("    public static bool IsRead(string cmd, string action) => cmd switch\n    {\n")
+    for t in tools_with_reads:
+        cmd = t.get("cmd") or t["name"]
+        read_actions = " or ".join(f'"{r}"' for r in sorted(t["reads"]))
+        lines.append(f'        "{cmd}" => action is {read_actions},\n')
+    lines.append("        _ => false,\n    };\n")
+    lines.append("}\n")
+    return "".join(lines)
+
+
+def generate_tool_roster_cs(tools: list) -> str:
+    """Generate ToolRoster.g.cs: All string array + PythonOnly HashSet."""
+    all_names = [t["name"] for t in tools]
+    python_only = [t["name"] for t in tools if not t.get("forward")]
+
+    lines = [_CS_HEADER]
+    lines.append("using System.Collections.Generic;\n\n")
+    lines.append("public static class ToolRoster\n{\n")
+
+    # All tools array
+    lines.append("    public static readonly string[] All = new[]\n    {\n")
+    for name in all_names:
+        lines.append(f'        "{name}",\n')
+    lines.append("    };\n\n")
+
+    # PythonOnly set
+    lines.append("    public static readonly HashSet<string> PythonOnly = new()\n    {\n")
+    for name in python_only:
+        lines.append(f'        "{name}",\n')
+    lines.append("    };\n")
+
+    lines.append("}\n")
+    return "".join(lines)

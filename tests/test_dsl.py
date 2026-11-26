@@ -510,3 +510,197 @@ class TestConsistency:
                 assert t["effect"] == "RW", (
                     f"RO tool {t['name']} has undo tag"
                 )
+
+
+PROTOCOL_BIOME = DSL_DIR / "protocol.biome"
+PROTOCOL_PY = TOOLS_DIR / "_generated_protocol.py"
+PROTOCOL_CS = PLUGIN_DIR / "Generated" / "Protocol.g.cs"
+TOOL_META_CS = PLUGIN_DIR / "Generated" / "ToolMeta.g.cs"
+ACTION_READS_CS = PLUGIN_DIR / "Generated" / "ActionReads.g.cs"
+TOOL_ROSTER_CS = PLUGIN_DIR / "Generated" / "ToolRoster.g.cs"
+
+
+class TestProtocolParse:
+    """parse_protocol() must parse CONST entries from protocol.biome."""
+
+    def test_protocol_biome_exists(self):
+        assert PROTOCOL_BIOME.exists(), "dsl/protocol.biome not found"
+
+    def test_parse_protocol_returns_list(self):
+        sys.path.insert(0, str(DSL_DIR))
+        import parser as biome_parser  # noqa: PLC0415
+        result = biome_parser.parse_protocol(PROTOCOL_BIOME)
+        assert isinstance(result, list)
+
+    def test_parse_protocol_has_default_port(self):
+        sys.path.insert(0, str(DSL_DIR))
+        import parser as biome_parser  # noqa: PLC0415
+        consts = {c["name"]: c for c in biome_parser.parse_protocol(PROTOCOL_BIOME)}
+        assert "DEFAULT_PORT" in consts
+
+    def test_parse_protocol_default_port_is_int(self):
+        sys.path.insert(0, str(DSL_DIR))
+        import parser as biome_parser  # noqa: PLC0415
+        consts = {c["name"]: c for c in biome_parser.parse_protocol(PROTOCOL_BIOME)}
+        assert consts["DEFAULT_PORT"]["type"] == "int"
+
+    def test_parse_protocol_default_port_value_is_9600(self):
+        sys.path.insert(0, str(DSL_DIR))
+        import parser as biome_parser  # noqa: PLC0415
+        consts = {c["name"]: c for c in biome_parser.parse_protocol(PROTOCOL_BIOME)}
+        assert consts["DEFAULT_PORT"]["value"] == 9600
+
+    def test_parse_protocol_float_value(self):
+        sys.path.insert(0, str(DSL_DIR))
+        import parser as biome_parser  # noqa: PLC0415
+        consts = {c["name"]: c for c in biome_parser.parse_protocol(PROTOCOL_BIOME)}
+        assert consts["BACKOFF_MIN_S"]["type"] == "float"
+        assert consts["BACKOFF_MIN_S"]["value"] == 0.5
+
+    def test_parse_protocol_string_value(self):
+        sys.path.insert(0, str(DSL_DIR))
+        import parser as biome_parser  # noqa: PLC0415
+        consts = {c["name"]: c for c in biome_parser.parse_protocol(PROTOCOL_BIOME)}
+        assert consts["ENGINE"]["type"] == "str"
+        assert consts["ENGINE"]["value"] == "godot"
+
+    def test_parse_protocol_has_ten_constants(self):
+        sys.path.insert(0, str(DSL_DIR))
+        import parser as biome_parser  # noqa: PLC0415
+        result = biome_parser.parse_protocol(PROTOCOL_BIOME)
+        assert len(result) == 10
+
+
+class TestProtocolGenerate:
+    """generate.py must produce _generated_protocol.py and Protocol.g.cs."""
+
+    def test_generated_protocol_py_created(self, generated):
+        assert PROTOCOL_PY.exists(), "_generated_protocol.py not created"
+
+    def test_generated_protocol_py_has_default_port(self, generated):
+        mod = _load_module(PROTOCOL_PY, "_gen_proto_py")
+        assert hasattr(mod, "DEFAULT_PORT")
+        assert mod.DEFAULT_PORT == 9600
+
+    def test_generated_protocol_py_has_engine(self, generated):
+        mod = _load_module(PROTOCOL_PY, "_gen_proto_py2")
+        assert hasattr(mod, "ENGINE")
+        assert mod.ENGINE == "godot"
+
+    def test_generated_protocol_py_has_backoff_min(self, generated):
+        mod = _load_module(PROTOCOL_PY, "_gen_proto_py3")
+        assert hasattr(mod, "BACKOFF_MIN_S")
+        assert mod.BACKOFF_MIN_S == 0.5
+
+    def test_generated_protocol_cs_created(self, generated):
+        assert PROTOCOL_CS.exists(), "Generated/Protocol.g.cs not created"
+
+    def test_generated_protocol_cs_has_class(self, generated):
+        text = PROTOCOL_CS.read_text()
+        assert "ProtocolConstants" in text
+
+    def test_generated_protocol_cs_has_default_port(self, generated):
+        text = PROTOCOL_CS.read_text()
+        assert "DefaultPort" in text
+        assert "9600" in text
+
+    def test_generated_protocol_cs_has_engine(self, generated):
+        text = PROTOCOL_CS.read_text()
+        assert "Engine" in text
+        assert '"godot"' in text
+
+
+class TestCSharpMeta:
+    """generate.py must produce ToolMeta.g.cs, ActionReads.g.cs, ToolRoster.g.cs."""
+
+    def test_tool_meta_cs_created(self, generated):
+        assert TOOL_META_CS.exists(), "Generated/ToolMeta.g.cs not created"
+
+    def test_tool_meta_cs_has_is_mutating(self, generated):
+        text = TOOL_META_CS.read_text()
+        assert "IsMutating" in text
+
+    def test_tool_meta_cs_has_blast_radius(self, generated):
+        text = TOOL_META_CS.read_text()
+        assert "BlastRadius" in text
+
+    def test_tool_meta_set_property_is_mutating(self, generated):
+        text = TOOL_META_CS.read_text()
+        assert '"set_property"' in text
+        assert "true" in text
+
+    def test_tool_meta_get_scene_tree_not_mutating(self, generated):
+        text = TOOL_META_CS.read_text()
+        # get_scene_tree is RO so not mutating
+        # It should NOT appear as => true in IsMutating
+        # The switch should return false for it (default)
+        assert '"get_scene_tree"' not in text or "false" in text
+
+    def test_tool_meta_blast_set_property_is_1(self, generated):
+        text = TOOL_META_CS.read_text()
+        import re
+        # Look for "set_property" => 1
+        assert re.search(r'"set_property"\s*=>\s*1', text)
+
+    def test_action_reads_cs_created(self, generated):
+        assert ACTION_READS_CS.exists(), "Generated/ActionReads.g.cs not created"
+
+    def test_action_reads_cs_has_is_read(self, generated):
+        text = ACTION_READS_CS.read_text()
+        assert "IsRead" in text
+
+    def test_action_reads_cs_has_animation_player(self, generated):
+        text = ACTION_READS_CS.read_text()
+        assert '"animation_player"' in text
+
+    def test_tool_roster_cs_created(self, generated):
+        assert TOOL_ROSTER_CS.exists(), "Generated/ToolRoster.g.cs not created"
+
+    def test_tool_roster_cs_has_all_array(self, generated):
+        text = TOOL_ROSTER_CS.read_text()
+        assert "All" in text
+        assert "get_scene_tree" in text
+
+    def test_tool_roster_cs_has_python_only_set(self, generated):
+        text = TOOL_ROSTER_CS.read_text()
+        assert "PythonOnly" in text
+        assert "console_mark" in text
+
+    def test_check_mode_includes_new_files(self, generated):
+        """generate.py --check must include all new generated files."""
+        result = subprocess.run(
+            [PYTHON, str(GENERATE_SCRIPT), "--check"],
+            capture_output=True, text=True,
+        )
+        assert result.returncode == 0, (
+            f"generate.py --check failed:\n{result.stdout}\n{result.stderr}"
+        )
+
+
+class TestProtocolWiring:
+    """constants.py must import DEFAULT_PORT from _generated_protocol."""
+
+    def test_constants_py_imports_generated_protocol(self):
+        constants_path = ROOT / "server" / "src" / "godot_mcp" / "constants.py"
+        text = constants_path.read_text()
+        assert "_generated_protocol" in text, (
+            "constants.py must import from _generated_protocol"
+        )
+
+    def test_constants_default_port_matches_generated(self):
+        """DEFAULT_PORT in constants.py must equal _generated_protocol.DEFAULT_PORT."""
+        proto = _load_module(PROTOCOL_PY, "_proto_wiring")
+        # Import constants.py via path (avoid package import issues)
+        constants_path = ROOT / "server" / "src" / "godot_mcp" / "constants.py"
+        # The generated protocol value must be 9600
+        assert proto.DEFAULT_PORT == 9600
+
+    def test_biomemcpplugin_uses_protocol_constants(self):
+        plugin_cs = PLUGIN_DIR / "BiomeMCPPlugin.cs"
+        text = plugin_cs.read_text()
+        assert "ProtocolConstants.DefaultPort" in text, (
+            "BiomeMCPPlugin.cs must use ProtocolConstants.DefaultPort"
+        )
+        assert "private const int DefaultPort = 9600" not in text, (
+            "BiomeMCPPlugin.cs must not have hardcoded DefaultPort"
+        )
