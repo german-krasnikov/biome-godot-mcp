@@ -351,3 +351,162 @@ class TestCheckMode:
         assert "ok" in result.stdout.lower() or "up-to-date" in result.stdout.lower(), (
             f"Expected ok/up-to-date in output:\n{result.stdout}"
         )
+
+
+class TestExtendedKeywords:
+    """Parser must handle TAG / BLAST / EXPECT / READ / ACTION keywords."""
+
+    def test_every_tool_has_tags_field(self, parsed_tools):
+        for t in parsed_tools:
+            assert "tags" in t, f"Tool {t['name']} missing tags field"
+            assert isinstance(t["tags"], list)
+
+    def test_every_tool_has_blast_field(self, parsed_tools):
+        for t in parsed_tools:
+            assert "blast" in t, f"Tool {t['name']} missing blast field"
+
+    def test_every_tool_has_expect_field(self, parsed_tools):
+        for t in parsed_tools:
+            assert "expect" in t, f"Tool {t['name']} missing expect field"
+
+    def test_every_tool_has_reads_field(self, parsed_tools):
+        for t in parsed_tools:
+            assert "reads" in t, f"Tool {t['name']} missing reads field"
+            assert isinstance(t["reads"], list)
+
+    def test_every_tool_has_actions_field(self, parsed_tools):
+        for t in parsed_tools:
+            assert "actions" in t, f"Tool {t['name']} missing actions field"
+            assert isinstance(t["actions"], list)
+
+    def test_set_property_has_blast_1(self, parsed_tools):
+        sp = next(t for t in parsed_tools if t["name"] == "set_property")
+        assert sp["blast"] == 1
+
+    def test_set_property_has_tag_undo(self, parsed_tools):
+        sp = next(t for t in parsed_tools if t["name"] == "set_property")
+        assert "undo" in sp["tags"]
+
+    def test_set_property_has_expect_ok(self, parsed_tools):
+        sp = next(t for t in parsed_tools if t["name"] == "set_property")
+        assert sp["expect"] == "ok"
+
+    def test_delete_node_has_blast_4(self, parsed_tools):
+        dn = next(t for t in parsed_tools if t["name"] == "delete_node")
+        assert dn["blast"] == 4
+
+    def test_export_project_has_blast_5(self, parsed_tools):
+        ep = next(t for t in parsed_tools if t["name"] == "export_project")
+        assert ep["blast"] == 5
+
+    def test_animation_player_has_actions(self, parsed_tools):
+        ap = next(t for t in parsed_tools if t["name"] == "animation_player")
+        assert "play" in ap["actions"]
+        assert "get" in ap["actions"]
+
+    def test_animation_player_has_read_get(self, parsed_tools):
+        ap = next(t for t in parsed_tools if t["name"] == "animation_player")
+        assert "get" in ap["reads"]
+
+    def test_ro_tools_have_no_blast(self, parsed_tools):
+        for t in parsed_tools:
+            if t["effect"] == "RO":
+                assert t["blast"] is None, f"RO tool {t['name']} should have no BLAST"
+
+
+class TestSafetyGenerate:
+    """generate.py must produce _generated_reads/blast/tags/expect.py files."""
+
+    def test_generated_reads_file_created(self, generated):
+        assert (TOOLS_DIR / "_generated_reads.py").exists()
+
+    def test_generated_blast_file_created(self, generated):
+        assert (TOOLS_DIR / "_generated_blast.py").exists()
+
+    def test_generated_tags_file_created(self, generated):
+        assert (TOOLS_DIR / "_generated_tags.py").exists()
+
+    def test_generated_expect_file_created(self, generated):
+        assert (TOOLS_DIR / "_generated_expect.py").exists()
+
+    def test_reads_has_action_reads_dict(self, generated):
+        mod = _load_module(TOOLS_DIR / "_generated_reads.py", "_gen_reads")
+        assert hasattr(mod, "ACTION_READS")
+        assert isinstance(mod.ACTION_READS, dict)
+
+    def test_blast_has_blast_radius_dict(self, generated):
+        mod = _load_module(TOOLS_DIR / "_generated_blast.py", "_gen_blast")
+        assert hasattr(mod, "BLAST_RADIUS")
+        assert isinstance(mod.BLAST_RADIUS, dict)
+
+    def test_tags_has_tool_tags_dict(self, generated):
+        mod = _load_module(TOOLS_DIR / "_generated_tags.py", "_gen_tags")
+        assert hasattr(mod, "TOOL_TAGS")
+        assert isinstance(mod.TOOL_TAGS, dict)
+
+    def test_expect_has_expect_rules_dict(self, generated):
+        mod = _load_module(TOOLS_DIR / "_generated_expect.py", "_gen_expect")
+        assert hasattr(mod, "EXPECT_RULES")
+        assert isinstance(mod.EXPECT_RULES, dict)
+
+    def test_blast_set_property_is_1(self, generated):
+        mod = _load_module(TOOLS_DIR / "_generated_blast.py", "_gen_blast2")
+        assert mod.BLAST_RADIUS["set_property"] == 1
+
+    def test_blast_delete_node_is_4(self, generated):
+        mod = _load_module(TOOLS_DIR / "_generated_blast.py", "_gen_blast3")
+        assert mod.BLAST_RADIUS["delete_node"] == 4
+
+    def test_tags_set_property_has_undo(self, generated):
+        mod = _load_module(TOOLS_DIR / "_generated_tags.py", "_gen_tags2")
+        assert "undo" in mod.TOOL_TAGS["set_property"]
+
+    def test_expect_set_property_is_ok(self, generated):
+        mod = _load_module(TOOLS_DIR / "_generated_expect.py", "_gen_expect2")
+        assert mod.EXPECT_RULES["set_property"] == "ok"
+
+    def test_reads_animation_player_has_get(self, generated):
+        mod = _load_module(TOOLS_DIR / "_generated_reads.py", "_gen_reads2")
+        assert "get" in mod.ACTION_READS["animation_player"]
+
+    def test_blast_only_has_rw_tools(self, generated):
+        """BLAST_RADIUS must only contain RW tools."""
+        sys.path.insert(0, str(DSL_DIR))
+        import parser as biome_parser  # noqa: PLC0415
+        tools = biome_parser.parse_biome(BIOME_FILE)
+        ro_names = {t["name"] for t in tools if t["effect"] == "RO"}
+        mod = _load_module(TOOLS_DIR / "_generated_blast.py", "_gen_blast4")
+        for name in mod.BLAST_RADIUS:
+            assert name not in ro_names, f"RO tool {name} in BLAST_RADIUS"
+
+
+class TestConsistency:
+    """Invariant checks across parse + codegen."""
+
+    def test_blast_only_on_rw_tools(self, parsed_tools):
+        for t in parsed_tools:
+            if t["blast"] is not None:
+                assert t["effect"] == "RW", (
+                    f"RO tool {t['name']} has BLAST {t['blast']}"
+                )
+
+    def test_read_actions_subset_of_actions(self, parsed_tools):
+        for t in parsed_tools:
+            for r in t["reads"]:
+                assert r in t["actions"], (
+                    f"Tool {t['name']}: READ {r!r} not in ACTION list {t['actions']}"
+                )
+
+    def test_multi_action_tools_have_reads(self, parsed_tools):
+        for t in parsed_tools:
+            if len(t["actions"]) > 1:
+                assert len(t["reads"]) > 0, (
+                    f"Multi-action tool {t['name']} has no READ"
+                )
+
+    def test_undo_tagged_tools_are_rw(self, parsed_tools):
+        for t in parsed_tools:
+            if "undo" in t["tags"]:
+                assert t["effect"] == "RW", (
+                    f"RO tool {t['name']} has undo tag"
+                )

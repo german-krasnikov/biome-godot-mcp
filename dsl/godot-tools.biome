@@ -7,6 +7,11 @@ SURFACE tools
 #           FUNC    func_name          # optional: Python function name override
 #           CMD     cmd_name           # optional: C# cmd override (default = tool name)
 #           LEVEL n | ALWAYS
+#           BLAST n                    # risk score 0-5 (RW tools only)
+#           EXPECT "pattern"           # success token for mutation verification
+#           TAG tag_name               # tags: undo, reflect_noerror, etc.
+#           READ action                # read-only actions in multi-action tools
+#           ACTION a1 a2 ...           # list of supported actions
 #           ARG name type [AS internal] [DEFAULT value|'value'] "description"
 #         END
 # LEVEL ALWAYS = visible at all effort levels regardless of slider.
@@ -37,6 +42,8 @@ TOOL instance_scene SCENE RW "Instance a PackedScene as child of a node."
   HANDLER SceneManagementCommands
   MODULE scene_ops
   LEVEL 2
+  BLAST 2
+  EXPECT "instanced:"
   ARG scene_path str "res:// path to the .tscn file"
   ARG parent str "Scene path of the parent node"
   ARG name str DEFAULT '' "Name for the new instance (empty = auto)"
@@ -47,6 +54,8 @@ TOOL open_scene SCENE RW "Open a .tscn file in the editor."
   HANDLER SceneManagementCommands
   MODULE scene_ops
   LEVEL 2
+  BLAST 1
+  EXPECT "ok"
   ARG path str "res:// path to the scene file"
 END
 
@@ -55,6 +64,8 @@ TOOL save_scene SCENE RW "Save the current scene."
   HANDLER SceneManagementCommands
   MODULE scene_ops
   LEVEL 2
+  BLAST 2
+  EXPECT "saved:"
 END
 
 # ── Objects ───────────────────────────────────────────────────────────────────
@@ -72,6 +83,9 @@ TOOL set_property OBJECTS RW "Set a property on a node."
   HANDLER NodeCommands
   MODULE objects
   LEVEL 1
+  BLAST 1
+  EXPECT "ok"
+  TAG undo
   ARG path str "Scene path"
   ARG prop str "Property name"
   ARG value str "New value"
@@ -82,6 +96,9 @@ TOOL create_node OBJECTS RW "Create a new node under parent path."
   HANDLER NodeCommands
   MODULE objects
   LEVEL 2
+  BLAST 2
+  EXPECT "created:"
+  TAG undo
   ARG node_type str AS type "Godot node type (e.g. Node3D)"
   ARG parent str "Parent scene path"
   ARG name str "Node name"
@@ -92,6 +109,9 @@ TOOL delete_node OBJECTS RW "Delete (QueueFree) the node at the given scene path
   HANDLER NodeCommands
   MODULE objects
   LEVEL 2
+  BLAST 4
+  EXPECT "deleted:"
+  TAG undo
   ARG path str "Scene path to delete"
 END
 
@@ -100,6 +120,9 @@ TOOL rename_node OBJECTS RW "Rename a node in the scene tree."
   HANDLER NodeManipulationCommands
   MODULE nodes
   LEVEL 2
+  BLAST 1
+  EXPECT "renamed:"
+  TAG undo
   ARG path str "Scene path of the node"
   ARG new_name str "New name for the node"
 END
@@ -109,6 +132,9 @@ TOOL reparent_node OBJECTS RW "Move a node to a new parent in the scene tree."
   HANDLER NodeManipulationCommands
   MODULE nodes
   LEVEL 2
+  BLAST 2
+  EXPECT "reparented:"
+  TAG undo
   ARG path str "Scene path of the node"
   ARG new_parent str "Scene path of the new parent"
 END
@@ -118,6 +144,9 @@ TOOL duplicate_node OBJECTS RW "Duplicate a node, optionally renaming the copy."
   HANDLER NodeManipulationCommands
   MODULE nodes
   LEVEL 3
+  BLAST 3
+  EXPECT "duplicated:"
+  TAG undo
   ARG path str "Scene path of the node to duplicate"
   ARG new_name str DEFAULT '' "Name for the duplicate (empty = auto)"
 END
@@ -127,6 +156,8 @@ TOOL call_method OBJECTS RW "Call a method on a node. args is comma-separated va
   HANDLER NodeCommands
   MODULE objects
   LEVEL 3
+  BLAST 3
+  EXPECT "ok"
   ARG path str "Scene path of the node"
   ARG method str "Method name to call"
   ARG args str DEFAULT '' "Comma-separated arguments (empty = no args)"
@@ -145,6 +176,9 @@ TOOL set_active OBJECTS RW "Enable or disable a node's processing via process_mo
   HANDLER NodeCommands
   MODULE objects
   LEVEL 2
+  BLAST 1
+  EXPECT "ok"
+  TAG undo
   ARG path str "Scene path of the node"
   ARG active bool "True to enable (Inherit), False to disable (Disabled)"
 END
@@ -154,6 +188,9 @@ TOOL move_node_transform OBJECTS RW "Set position/rotation/scale on a 2D or 3D n
   HANDLER TransformCommands
   MODULE transform
   LEVEL 3
+  BLAST 2
+  EXPECT "ok"
+  TAG undo
   ARG path str "Scene path of the node"
   ARG position str DEFAULT '' "Comma-separated position (e.g. 1,2,3)"
   ARG rotation str DEFAULT '' "Comma-separated rotation in degrees"
@@ -190,6 +227,8 @@ END
 TOOL console_mark CONSOLE RW "Create a console watermark. Returns mark_id."
   MODULE console
   LEVEL 5
+  BLAST 1
+  EXPECT "mark:"
   ARG label str DEFAULT '' "Optional label"
 END
 
@@ -207,6 +246,8 @@ TOOL console_clear CONSOLE RW "Clear the in-memory console log buffer."
   HANDLER ConsoleCommands
   MODULE console
   LEVEL 2
+  BLAST 1
+  EXPECT "ok"
 END
 
 # ── Screenshot ────────────────────────────────────────────────────────────────
@@ -236,6 +277,8 @@ TOOL godot_batch BATCH RW "Execute multiple commands in one round-trip."
   FUNC batch
   CMD batch
   LEVEL 1
+  BLAST 2
+  EXPECT "ok"
   ARG ops list "List of operation dicts"
 END
 
@@ -254,6 +297,9 @@ TOOL wire_signal SIGNALS RW "Connect a signal on a node to a method on another n
   HANDLER SignalCommands
   MODULE signals
   LEVEL 3
+  BLAST 2
+  EXPECT "connected:"
+  TAG undo
   ARG path str "Source node path"
   ARG signal str "Signal name"
   ARG target_path str "Target node path"
@@ -274,6 +320,9 @@ TOOL disconnect_signal SIGNALS RW "Disconnect a signal from a target node method
   HANDLER SignalCommands
   MODULE signals
   LEVEL 3
+  BLAST 4
+  EXPECT "disconnected:"
+  TAG undo
   ARG path str "Source node path"
   ARG signal_name str "Signal name"
   ARG target_path str "Target node path"
@@ -304,6 +353,8 @@ TOOL create_resource ASSETS RW "Create a new .tres resource of the given Godot t
   HANDLER AssetCommands
   MODULE assets
   LEVEL 4
+  BLAST 2
+  EXPECT "created:"
   ARG resource_type str "Godot resource class (e.g. ShaderMaterial)"
   ARG path str "res:// save path"
   ARG properties dict DEFAULT None "Optional property dict"
@@ -314,6 +365,8 @@ TOOL import_asset ASSETS RW "Trigger an asset filesystem scan to import or re-im
   HANDLER AssetCommands
   MODULE assets
   LEVEL 4
+  BLAST 2
+  EXPECT "ok"
   ARG path str "Asset path"
 END
 
@@ -332,6 +385,8 @@ TOOL set_material_property MATERIALS RW "Set a property on a material resource a
   HANDLER MaterialCommands
   MODULE materials
   LEVEL 4
+  BLAST 2
+  EXPECT "ok"
   ARG path str "Resource path"
   ARG prop str "Property name"
   ARG value str "New value"
@@ -344,6 +399,8 @@ TOOL run_playtest PLAYTEST RW "Run a Playtest DSL script against the current God
   HANDLER PlaytestCommands
   MODULE playtest
   LEVEL 2
+  BLAST 2
+  EXPECT "ok"
   ARG script str DEFAULT None "DSL script string"
   ARG path str DEFAULT None "Path to .playtest file"
   ARG timeout float DEFAULT 30 "Max seconds"
@@ -357,6 +414,8 @@ TOOL run_tests TESTING RW "Run GUT tests. Returns run_id for use with get_test_r
   HANDLER TestCommands
   MODULE testing
   LEVEL 4
+  BLAST 1
+  EXPECT "run_id:"
   ARG name_filter str DEFAULT None "Test name filter"
   ARG path str DEFAULT None "Test path"
 END
@@ -374,6 +433,8 @@ TOOL run_tests_wait TESTING RW "Run GUT tests and wait for results. Returns pass
   HANDLER TestCommands
   MODULE testing
   LEVEL 4
+  BLAST 1
+  EXPECT "ok"
   ARG name_filter str DEFAULT None "Test name filter"
   ARG path str DEFAULT None "Test path"
   ARG timeout float DEFAULT 120 "Max seconds"
@@ -433,6 +494,8 @@ TOOL write_script SCRIPTS RW "Write/create a script file. Path must start with r
   HANDLER ScriptCommands
   MODULE scripts
   LEVEL 2
+  BLAST 3
+  EXPECT "written:"
   ARG path str "res:// path for the script file"
   ARG content str "Script source code"
 END
@@ -442,6 +505,9 @@ TOOL attach_script SCRIPTS RW "Attach a script to a node."
   HANDLER ScriptCommands
   MODULE scripts
   LEVEL 2
+  BLAST 2
+  EXPECT "attached:"
+  TAG undo
   ARG node_path str "Scene path of the node"
   ARG script_path str "res:// path to the script"
 END
@@ -475,6 +541,8 @@ TOOL play_scene EDITOR RW "Start Play Mode. Empty scene_path plays the current s
   HANDLER PlayCommands
   MODULE play
   LEVEL 2
+  BLAST 2
+  EXPECT "ok"
   ARG scene_path str DEFAULT '' "res:// path to scene (empty = current scene)"
 END
 
@@ -483,6 +551,8 @@ TOOL stop_scene EDITOR RW "Stop Play Mode."
   HANDLER PlayCommands
   MODULE play
   LEVEL 2
+  BLAST 1
+  EXPECT "ok"
 END
 
 TOOL get_play_state EDITOR RO "Check if Play Mode is running. Returns 'playing' or 'stopped'."
@@ -513,6 +583,8 @@ TOOL undo_last EDITOR RW "Undo the last editor action."
   HANDLER HeadlessCommands
   MODULE editor
   LEVEL 3
+  BLAST 1
+  EXPECT "ok"
 END
 
 TOOL get_selection EDITOR RO "Get the currently selected nodes in the editor."
@@ -527,6 +599,8 @@ TOOL select_node EDITOR RW "Select a node in the editor's SceneTree."
   HANDLER SelectionCommands
   MODULE selection
   LEVEL 3
+  BLAST 1
+  EXPECT "ok"
   ARG path str "Scene path of the node to select"
 END
 
@@ -582,6 +656,8 @@ TOOL set_project_setting EDITOR RW "Set a ProjectSettings value and save the pro
   HANDLER SettingsCommands
   MODULE settings
   LEVEL 3
+  BLAST 2
+  EXPECT "ok"
   ARG key str "Setting key"
   ARG value str "New value as string"
 END
@@ -591,6 +667,8 @@ END
 TOOL set_effort META RW "Set effort level 1-5 to control how many tools are visible. Lower = fewer tools."
   MODULE meta
   LEVEL ALWAYS
+  BLAST 1
+  EXPECT "ok"
   ARG level int "Effort level (1-5)"
 END
 
@@ -613,6 +691,11 @@ TOOL animation_player MEDIA RW "Control AnimationPlayer: list clips, play, stop,
   HANDLER AnimationCommands
   MODULE animation
   LEVEL 3
+  BLAST 2
+  EXPECT "ok"
+  TAG undo
+  ACTION get play stop pause seek
+  READ get
   ARG path str "Scene path to AnimationPlayer node"
   ARG action str DEFAULT 'get' "Action: get, play, stop, pause, seek"
   ARG clip str DEFAULT '' "Animation clip name (for play/seek)"
@@ -624,6 +707,10 @@ TOOL particle_system MEDIA RW "Control GPUParticles2D/3D: get params, set param,
   HANDLER ParticleCommands
   MODULE particles
   LEVEL 4
+  BLAST 2
+  EXPECT "ok"
+  ACTION get set restart stop
+  READ get
   ARG path str "Scene path to GPUParticles2D or GPUParticles3D node"
   ARG action str DEFAULT 'get' "Action: get, set, restart, stop"
   ARG param str DEFAULT '' "Particle parameter name (for set)"
@@ -635,6 +722,10 @@ TOOL environment MEDIA RW "Get or set WorldEnvironment / Camera3D environment pr
   HANDLER EnvironmentCommands
   MODULE environment
   LEVEL 4
+  BLAST 2
+  EXPECT "ok"
+  ACTION get set
+  READ get
   ARG path str "Scene path to WorldEnvironment or Camera3D node"
   ARG action str DEFAULT 'get' "Action: get, set"
   ARG param str DEFAULT '' "Environment parameter name (for set)"
@@ -646,6 +737,8 @@ TOOL rescan_filesystem ASSETS RW "Trigger a full editor filesystem rescan (Edito
   HANDLER AssetCommands
   MODULE assets
   LEVEL 3
+  BLAST 1
+  EXPECT "ok"
 END
 
 TOOL scene_diff EDITOR RO "Compute a text diff between two scene tree snapshots."
@@ -685,12 +778,16 @@ TOOL debug_draw RENDER RW "Toggle editor debug draw mode (wireframe, overdraw, e
   HANDLER RenderCommands
   MODULE render
   LEVEL 4
+  BLAST 1
+  EXPECT "ok"
   ARG mode str DEFAULT '' "Draw mode: wireframe, unshaded, overdraw, or empty to reset"
 END
 
 TOOL script_patch SCRIPTS RW "Surgical edit: replace a line range in a script file."
   MODULE scripts
   LEVEL 3
+  BLAST 3
+  EXPECT "patched:"
   ARG path str "res:// path to the script file"
   ARG start_line int "First line to replace (1-based)"
   ARG end_line int "Last line to replace (inclusive)"
@@ -709,6 +806,8 @@ TOOL simulate_input EDITOR RW "Simulate an input action in Play Mode."
   HANDLER InputCommands
   MODULE input_sim
   LEVEL 4
+  BLAST 2
+  EXPECT "ok"
   ARG action str "Input action name (as defined in project)"
   ARG pressed bool DEFAULT True "True to press, False to release"
   ARG strength float DEFAULT 1.0 "Analog strength (0.0-1.0)"
@@ -719,6 +818,8 @@ TOOL export_project EDITOR RW "List export presets or trigger a project export."
   HANDLER ExportCommands
   MODULE export
   LEVEL 4
+  BLAST 5
+  EXPECT "ok"
   ARG preset str DEFAULT '' "Export preset name (empty = list presets)"
   ARG path str DEFAULT '' "Export output path"
 END
@@ -741,6 +842,8 @@ TOOL batch_execute_atomic BATCH RW "Execute multiple commands atomically; undo a
   HANDLER BatchCommand
   MODULE batch
   LEVEL 3
+  BLAST 2
+  EXPECT "ok"
   ARG ops str "Comma-separated commands or JSON array"
 END
 
@@ -780,6 +883,9 @@ TOOL scatter_nodes OBJECTS RW "Mass-place nodes in a pattern (grid, random, circ
   HANDLER ScatterCommands
   MODULE nodes
   LEVEL 4
+  BLAST 3
+  EXPECT "created:"
+  TAG undo
   ARG type str "Godot node type (e.g. Node3D)"
   ARG parent str "Parent scene path"
   ARG count int "Number of nodes to create"
@@ -792,6 +898,8 @@ TOOL click_button_by_text EDITOR RW "Find and simulate a click on a Button node 
   HANDLER UICommands
   MODULE ui
   LEVEL 4
+  BLAST 2
+  EXPECT "ok"
   ARG text str "Button text to match"
 END
 
@@ -800,6 +908,8 @@ TOOL click_control EDITOR RW "Simulate a click on a Control node at the given sc
   HANDLER UICommands
   MODULE ui
   LEVEL 4
+  BLAST 2
+  EXPECT "ok"
   ARG path str "Scene path of the Control node"
 END
 
@@ -814,6 +924,8 @@ END
 TOOL apply_template EDITOR RW "Apply a scene template from the dsl/templates/ directory."
   MODULE templates
   LEVEL 4
+  BLAST 3
+  EXPECT "ok"
   ARG name str "Template name"
   ARG params str DEFAULT '' "Key=value pairs, comma-separated"
 END
@@ -823,6 +935,10 @@ TOOL shader_manage ASSETS RW "Create or read .gdshader files."
   HANDLER ShaderCommands
   MODULE shaders
   LEVEL 4
+  BLAST 3
+  EXPECT "ok"
+  ACTION get create validate
+  READ get validate
   ARG path str "res:// path to the .gdshader file"
   ARG action str DEFAULT 'get' "Action: get, create, validate"
   ARG content str DEFAULT '' "Shader source (for create)"
@@ -833,6 +949,8 @@ TOOL navigation_bake EDITOR RW "Bake navigation mesh for a NavigationRegion3D no
   HANDLER NavigationCommands
   MODULE navigation
   LEVEL 4
+  BLAST 3
+  EXPECT "ok"
   ARG path str "Scene path to NavigationRegion3D"
 END
 
@@ -841,6 +959,10 @@ TOOL audio_bus EDITOR RW "Audio bus management: list buses, get/set volume, mute
   HANDLER AudioCommands
   MODULE audio
   LEVEL 4
+  BLAST 2
+  EXPECT "ok"
+  ACTION list get set mute unmute
+  READ list get
   ARG action str DEFAULT 'list' "Action: list, get, set, mute, unmute"
   ARG bus str DEFAULT '' "Bus name (required for get/set/mute)"
   ARG volume_db float DEFAULT 0.0 "Volume in dB (for set)"
@@ -851,6 +973,10 @@ TOOL tilemap_edit OBJECTS RW "TileMap operations: get or set a cell."
   HANDLER TileMapCommands
   MODULE tilemap
   LEVEL 4
+  BLAST 2
+  EXPECT "ok"
+  ACTION get set
+  READ get
   ARG path str "Scene path to TileMap node"
   ARG action str DEFAULT 'get' "Action: get, set"
   ARG layer int DEFAULT 0 "TileMap layer index"
@@ -866,6 +992,8 @@ TOOL runtime_set_property EDITOR RW "Set a node property value during Play Mode.
   HANDLER PlayCommands
   MODULE play
   LEVEL 4
+  BLAST 2
+  EXPECT "ok"
   ARG path str "Scene path of the node"
   ARG prop str "Property name to set"
   ARG value str "New value as string"
@@ -881,6 +1009,8 @@ END
 TOOL asset_lib_install ASSETS RW "Download and install an asset from the Asset Library into addons/."
   MODULE asset_lib
   LEVEL 4
+  BLAST 3
+  EXPECT "ok"
   ARG asset_id str "Asset Library asset ID"
   ARG path str DEFAULT 'res://addons/' "Destination path in project"
 END
@@ -890,6 +1020,10 @@ TOOL record_input EDITOR RW "Start, stop, or query status of input event recordi
   HANDLER RecordCommands
   MODULE input_sim
   LEVEL 4
+  BLAST 1
+  EXPECT "ok"
+  ACTION start stop status
+  READ status
   ARG action str DEFAULT 'start' "Action: start, stop, status"
 END
 
@@ -898,6 +1032,8 @@ TOOL replay_input EDITOR RW "Replay a list of previously recorded input events."
   HANDLER RecordCommands
   MODULE input_sim
   LEVEL 4
+  BLAST 2
+  EXPECT "ok"
   ARG events str "Recorded events string from record_input stop"
 END
 
@@ -915,6 +1051,8 @@ TOOL runtime_call EDITOR RW "Call a method on a node during Play Mode."
   HANDLER PlayCommands
   MODULE play
   LEVEL 4
+  BLAST 3
+  EXPECT "ok"
   ARG path str "Scene path of the node"
   ARG method str "Method name to call"
   ARG args str DEFAULT '' "Method arguments as comma-separated values"
@@ -965,5 +1103,7 @@ TOOL sync_godot EDITOR RW "Build C# project and reload assembly — Godot equiva
   HANDLER SyncCommands
   MODULE sync
   LEVEL ALWAYS
+  BLAST 2
+  EXPECT "ok"
   ARG timeout float DEFAULT 60.0 "Build timeout in seconds"
 END
