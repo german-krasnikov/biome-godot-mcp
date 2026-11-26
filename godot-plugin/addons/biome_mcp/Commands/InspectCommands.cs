@@ -14,9 +14,10 @@ public static class InspectCommands
         {
             return cmd switch
             {
-                "inspect"       => Inspect(id, json),
-                "describe_node" => DescribeNode(id, json),
-                _               => JsonHelper.Error(id, $"Unknown inspect cmd: {cmd}"),
+                "inspect"            => Inspect(id, json),
+                "describe_node"      => DescribeNode(id, json),
+                "monitor_properties" => MonitorProperties(id, json),
+                _                    => JsonHelper.Error(id, $"Unknown inspect cmd: {cmd}"),
             };
         }
         catch (Exception ex)
@@ -46,6 +47,27 @@ public static class InspectCommands
                 if (name.StartsWith("_", StringComparison.Ordinal)) continue;
                 sb.AppendLine($"{name}: {node.Get(name)}");
             }
+        }
+        return JsonHelper.Ok(id, sb.ToString().TrimEnd());
+    }
+
+    private static string MonitorProperties(string id, string json)
+    {
+        var pathsProps = JsonHelper.ExtractString(json, "paths_props");
+        if (string.IsNullOrWhiteSpace(pathsProps)) return JsonHelper.Error(id, "paths_props is required");
+
+        var sb = new StringBuilder();
+        foreach (var raw in pathsProps.Split(','))
+        {
+            var pair = raw.Trim();
+            var sep  = pair.IndexOf('|');
+            if (sep < 0) { sb.AppendLine($"{pair}: (invalid format, use path|prop)"); continue; }
+            var nodePath = pair.Substring(0, sep).Trim();
+            var propName = pair.Substring(sep + 1).Trim();
+            var node     = NodeHelper.FindByPath(nodePath);
+            if (node == null) { sb.AppendLine($"{pair}: (node not found)"); continue; }
+            var value = node.Get(propName);
+            sb.AppendLine($"{nodePath}|{propName}: {value}");
         }
         return JsonHelper.Ok(id, sb.ToString().TrimEnd());
     }

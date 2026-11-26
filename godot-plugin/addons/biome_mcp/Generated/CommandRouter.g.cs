@@ -83,6 +83,16 @@ public static partial class CommandRouter
             "batch_execute_atomic" => BatchCommand.Handle(json),
             "runtime_get_property" => PlayCommands.Handle(json),
             "get_project_statistics" => HeadlessCommands.Handle(json),
+            "find_unused_resources" => ProjectAnalysisCommands.Handle(json),
+            "scatter_nodes" => ScatterCommands.Handle(json),
+            "click_button_by_text" => UICommands.Handle(json),
+            "click_control" => UICommands.Handle(json),
+            "monitor_properties" => InspectCommands.Handle(json),
+            "shader_manage" => ShaderCommands.Handle(json),
+            "navigation_bake" => NavigationCommands.Handle(json),
+            "audio_bus" => AudioCommands.Handle(json),
+            "tilemap_edit" => TileMapCommands.Handle(json),
+            "runtime_set_property" => PlayCommands.Handle(json),
             _ => null,
         };
     }

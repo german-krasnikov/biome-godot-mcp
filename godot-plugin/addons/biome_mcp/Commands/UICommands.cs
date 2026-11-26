@@ -13,8 +13,10 @@ public static class UICommands
         {
             return cmd switch
             {
-                "ui_snapshot" => UISnapshot(id, json),
-                _             => JsonHelper.Error(id, $"Unknown ui cmd: {cmd}"),
+                "ui_snapshot"          => UISnapshot(id, json),
+                "click_button_by_text" => ClickButtonByText(id, json),
+                "click_control"        => ClickControl(id, json),
+                _                      => JsonHelper.Error(id, $"Unknown ui cmd: {cmd}"),
             };
         }
         catch (Exception ex)
@@ -41,6 +43,51 @@ public static class UICommands
         var sb = new StringBuilder();
         WalkControl(root, sb, 0);
         return JsonHelper.Ok(id, sb.Length > 0 ? sb.ToString().TrimEnd() : "(no Control nodes found)");
+    }
+
+    private static string ClickButtonByText(string id, string json)
+    {
+        var text = JsonHelper.ExtractString(json, "text");
+        var root = EditorInterface.Singleton.GetEditedSceneRoot();
+        if (root == null) return JsonHelper.Error(id, "No scene open");
+
+        var button = FindButtonByText(root, text);
+        if (button == null) return JsonHelper.Error(id, $"Button with text '{text}' not found");
+
+        button.EmitSignal(Button.SignalName.Pressed);
+        return JsonHelper.Ok(id, $"clicked: {button.Name} (text='{text}')");
+    }
+
+    private static Button? FindButtonByText(Node node, string text)
+    {
+        if (node is Button btn && btn.Text == text) return btn;
+        foreach (Node child in node.GetChildren())
+        {
+            var found = FindButtonByText(child, text);
+            if (found != null) return found;
+        }
+        return null;
+    }
+
+    private static string ClickControl(string id, string json)
+    {
+        var path = JsonHelper.ExtractString(json, "path");
+        var node = NodeHelper.FindByPath(path);
+        if (node == null) return JsonHelper.Error(id, $"Node not found: {path}");
+        if (node is not Control ctrl) return JsonHelper.Error(id, $"Node at {path} is not a Control");
+
+        if (ctrl is Button btn)
+            btn.EmitSignal(Button.SignalName.Pressed);
+        else
+        {
+            var ev = new InputEventMouseButton
+            {
+                ButtonIndex = MouseButton.Left,
+                Pressed = true,
+            };
+            ctrl.GuiInput(ev);
+        }
+        return JsonHelper.Ok(id, $"clicked: {path}");
     }
 
     private static void WalkControl(Node node, StringBuilder sb, int depth)

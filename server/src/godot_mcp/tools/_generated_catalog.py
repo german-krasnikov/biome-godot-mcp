@@ -874,4 +874,140 @@ TOOL_CATALOG: dict = {
         'level': 3,
         'args': [],
     },
+    'find_unused_resources': {
+        'name': 'find_unused_resources',
+        'category': 'VERIFY',
+        'effect': 'RO',
+        'summary': 'Search for .tres/.material files not referenced by any scene or script.',
+        'level': 4,
+        'args': [
+            {'name': 'path', 'type': 'str', 'default': 'res://', 'description': 'Root path to search', 'required': False}
+        ],
+    },
+    'detect_circular_deps': {
+        'name': 'detect_circular_deps',
+        'category': 'VERIFY',
+        'effect': 'RO',
+        'summary': 'Detect circular dependencies between GDScript files.',
+        'level': 4,
+        'args': [],
+    },
+    'scatter_nodes': {
+        'name': 'scatter_nodes',
+        'category': 'OBJECTS',
+        'effect': 'RW',
+        'summary': 'Mass-place nodes in a pattern (grid, random, circle) under a parent.',
+        'level': 4,
+        'args': [
+            {'name': 'type', 'type': 'str', 'default': None, 'description': 'Godot node type (e.g. Node3D)', 'required': True},
+            {'name': 'parent', 'type': 'str', 'default': None, 'description': 'Parent scene path', 'required': True},
+            {'name': 'count', 'type': 'int', 'default': None, 'description': 'Number of nodes to create', 'required': True},
+            {'name': 'pattern', 'type': 'str', 'default': 'random', 'description': 'Layout pattern: random, grid, circle', 'required': False},
+            {'name': 'spread', 'type': 'float', 'default': 5.0, 'description': 'Spread radius or grid spacing', 'required': False}
+        ],
+    },
+    'click_button_by_text': {
+        'name': 'click_button_by_text',
+        'category': 'EDITOR',
+        'effect': 'RW',
+        'summary': 'Find and simulate a click on a Button node matching the given text.',
+        'level': 4,
+        'args': [
+            {'name': 'text', 'type': 'str', 'default': None, 'description': 'Button text to match', 'required': True}
+        ],
+    },
+    'click_control': {
+        'name': 'click_control',
+        'category': 'EDITOR',
+        'effect': 'RW',
+        'summary': 'Simulate a click on a Control node at the given scene path.',
+        'level': 4,
+        'args': [
+            {'name': 'path', 'type': 'str', 'default': None, 'description': 'Scene path of the Control node', 'required': True}
+        ],
+    },
+    'monitor_properties': {
+        'name': 'monitor_properties',
+        'category': 'OBJECTS',
+        'effect': 'RO',
+        'summary': 'Get current values of multiple node properties in one call.',
+        'level': 4,
+        'args': [
+            {'name': 'paths_props', 'type': 'str', 'default': None, 'description': 'Comma-separated path|prop pairs (e.g. /root/Player|health,/root/Enemy|speed)', 'required': True}
+        ],
+    },
+    'apply_template': {
+        'name': 'apply_template',
+        'category': 'EDITOR',
+        'effect': 'RW',
+        'summary': 'Apply a scene template from the dsl/templates/ directory.',
+        'level': 4,
+        'args': [
+            {'name': 'name', 'type': 'str', 'default': None, 'description': 'Template name', 'required': True},
+            {'name': 'params', 'type': 'str', 'default': '', 'description': 'Key=value pairs, comma-separated', 'required': False}
+        ],
+    },
+    'shader_manage': {
+        'name': 'shader_manage',
+        'category': 'ASSETS',
+        'effect': 'RW',
+        'summary': 'Create or read .gdshader files.',
+        'level': 4,
+        'args': [
+            {'name': 'path', 'type': 'str', 'default': None, 'description': 'res:// path to the .gdshader file', 'required': True},
+            {'name': 'action', 'type': 'str', 'default': 'get', 'description': 'Action: get, create, validate', 'required': False},
+            {'name': 'content', 'type': 'str', 'default': '', 'description': 'Shader source (for create)', 'required': False}
+        ],
+    },
+    'navigation_bake': {
+        'name': 'navigation_bake',
+        'category': 'EDITOR',
+        'effect': 'RW',
+        'summary': 'Bake navigation mesh for a NavigationRegion3D node.',
+        'level': 4,
+        'args': [
+            {'name': 'path', 'type': 'str', 'default': None, 'description': 'Scene path to NavigationRegion3D', 'required': True}
+        ],
+    },
+    'audio_bus': {
+        'name': 'audio_bus',
+        'category': 'EDITOR',
+        'effect': 'RW',
+        'summary': 'Audio bus management: list buses, get/set volume, mute.',
+        'level': 4,
+        'args': [
+            {'name': 'action', 'type': 'str', 'default': 'list', 'description': 'Action: list, get, set, mute, unmute', 'required': False},
+            {'name': 'bus', 'type': 'str', 'default': '', 'description': 'Bus name (required for get/set/mute)', 'required': False},
+            {'name': 'volume_db', 'type': 'float', 'default': 0.0, 'description': 'Volume in dB (for set)', 'required': False}
+        ],
+    },
+    'tilemap_edit': {
+        'name': 'tilemap_edit',
+        'category': 'OBJECTS',
+        'effect': 'RW',
+        'summary': 'TileMap operations: get or set a cell.',
+        'level': 4,
+        'args': [
+            {'name': 'path', 'type': 'str', 'default': None, 'description': 'Scene path to TileMap node', 'required': True},
+            {'name': 'action', 'type': 'str', 'default': 'get', 'description': 'Action: get, set', 'required': False},
+            {'name': 'layer', 'type': 'int', 'default': 0, 'description': 'TileMap layer index', 'required': False},
+            {'name': 'x', 'type': 'int', 'default': 0, 'description': 'Cell X coordinate', 'required': False},
+            {'name': 'y', 'type': 'int', 'default': 0, 'description': 'Cell Y coordinate', 'required': False},
+            {'name': 'source_id', 'type': 'int', 'default': -1, 'description': 'Tile source ID (for set)', 'required': False},
+            {'name': 'atlas_x', 'type': 'int', 'default': 0, 'description': 'Atlas X coordinate (for set)', 'required': False},
+            {'name': 'atlas_y', 'type': 'int', 'default': 0, 'description': 'Atlas Y coordinate (for set)', 'required': False}
+        ],
+    },
+    'runtime_set_property': {
+        'name': 'runtime_set_property',
+        'category': 'EDITOR',
+        'effect': 'RW',
+        'summary': 'Set a node property value during Play Mode.',
+        'level': 4,
+        'args': [
+            {'name': 'path', 'type': 'str', 'default': None, 'description': 'Scene path of the node', 'required': True},
+            {'name': 'prop', 'type': 'str', 'default': None, 'description': 'Property name to set', 'required': True},
+            {'name': 'value', 'type': 'str', 'default': None, 'description': 'New value as string', 'required': True}
+        ],
+    },
 }

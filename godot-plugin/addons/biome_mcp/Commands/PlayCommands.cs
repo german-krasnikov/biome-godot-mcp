@@ -17,6 +17,7 @@ public static class PlayCommands
                 "get_play_state"       => GetPlayState(id),
                 "get_remote_tree"      => GetRemoteTree(id, json),
                 "runtime_get_property" => RuntimeGetProperty(id, json),
+                "runtime_set_property" => RuntimeSetProperty(id, json),
                 _                      => JsonHelper.Error(id, $"Unknown play cmd: {cmd}"),
             };
         }
@@ -80,5 +81,18 @@ public static class PlayCommands
         if (node == null) return JsonHelper.Error(id, $"Node not found: {path}");
         var value = node.Get(prop);
         return JsonHelper.Ok(id, $"{prop}: {value}");
+    }
+
+    private static string RuntimeSetProperty(string id, string json)
+    {
+        if (!EditorInterface.Singleton.IsPlayingScene())
+            return JsonHelper.Error(id, "not in play mode");
+        var path  = JsonHelper.ExtractString(json, "path");
+        var prop  = JsonHelper.ExtractString(json, "prop");
+        var value = JsonHelper.ExtractString(json, "value");
+        var node  = NodeHelper.FindByPath(path);
+        if (node == null) return JsonHelper.Error(id, $"Node not found: {path}");
+        node.Set(prop, Variant.From(value));
+        return JsonHelper.Ok(id, $"set {prop}={value}");
     }
 }
