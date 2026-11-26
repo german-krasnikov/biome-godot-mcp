@@ -34,7 +34,7 @@ class SendPipelineMixin:
 
         payload = json.dumps(
             {"id": msg_id, "cmd": cmd, "args": args, "op_id": operation_id},
-            ensure_ascii=False,
+            ensure_ascii=False, separators=(",", ":"),
         ).encode("utf-8")
         if len(payload) > _MAX_FRAME_BYTES:
             raise ConnectionError(f"Outbound payload too large: {len(payload)} bytes")
