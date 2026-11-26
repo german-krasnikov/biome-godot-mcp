@@ -23,7 +23,8 @@ from ..constants import (
     DEFAULT_HOST,
     DEFAULT_PORT,
 )
-from ._constants import _BACKOFF_MIN_S
+from ..constants import STARTUP_GRACE_S
+from ._constants import _BACKOFF_MAX_S, _BACKOFF_MIN_S, _HARD_DEADLINE_S
 from .command_ledger import CommandLedger, CommandStatus
 from .editor_identity import EditorIdentity, _CandidateIdentityError
 from .heartbeat import HeartbeatMixin
@@ -49,6 +50,18 @@ class VersionInfo:
 
 class GodotBridge(HeartbeatMixin, SendPipelineMixin):
     """TCP client for Godot Editor communication."""
+
+    # HeartbeatMixin timing overrides — match godot-specific constants
+    _HEARTBEAT_STARTUP_GRACE_S: float = STARTUP_GRACE_S
+    _HEARTBEAT_HARD_DEADLINE_S: float = _HARD_DEADLINE_S
+    _HB_BACKOFF_MIN_S: float = _BACKOFF_MIN_S
+    _HB_BACKOFF_MAX_S: float = _BACKOFF_MAX_S
+
+    def _is_dormant(self) -> bool:
+        return self._state == BridgeState.DORMANT
+
+    def _mark_failed(self) -> None:
+        self._state = BridgeState.FAILED
 
     def __init__(
         self,
