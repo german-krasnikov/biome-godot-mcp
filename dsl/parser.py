@@ -46,6 +46,22 @@ def parse_biome(filepath: Path | str) -> list[dict]:
             token = line.split(None, 1)[1].strip()
             current["level"] = "ALWAYS" if token == "ALWAYS" else int(token)
 
+        elif line.startswith("TAG ") and current is not None:
+            current["tags"].append(line.split(None, 1)[1].strip())
+
+        elif line.startswith("BLAST ") and current is not None:
+            current["blast"] = int(line.split(None, 1)[1].strip())
+
+        elif line.startswith("EXPECT ") and current is not None:
+            raw = line.split(None, 1)[1].strip()
+            current["expect"] = raw.strip('"')
+
+        elif line.startswith("READ ") and current is not None:
+            current["reads"].extend(line.split(None, 1)[1].strip().split())
+
+        elif line.startswith("ACTION ") and current is not None:
+            current["actions"] = line.split(None, 1)[1].strip().split()
+
         elif line.startswith("ARG ") and current is not None:
             arg = _parse_arg_line(line)
             if arg:
@@ -75,6 +91,11 @@ def _parse_tool_line(line: str) -> dict:
         "module": None,
         "func": None,
         "cmd": None,
+        "tags": [],
+        "blast": None,
+        "expect": None,
+        "reads": [],
+        "actions": [],
     }
 
 
