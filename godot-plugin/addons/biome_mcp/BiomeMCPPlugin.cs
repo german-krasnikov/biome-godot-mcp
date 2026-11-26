@@ -29,7 +29,9 @@ public partial class BiomeMCPPlugin : EditorPlugin
         RemoveControlFromBottomPanel(_statusPanel);
         _statusPanel?.QueueFree();
 
+#pragma warning disable CS0618
         RemoveControlFromDocks(_settingsWindow);
+#pragma warning restore CS0618
         _settingsWindow?.QueueFree();
 
         _handler?.Stop();

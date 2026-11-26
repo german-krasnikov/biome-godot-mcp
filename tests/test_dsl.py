@@ -564,11 +564,11 @@ class TestProtocolParse:
         assert consts["ENGINE"]["type"] == "str"
         assert consts["ENGINE"]["value"] == "godot"
 
-    def test_parse_protocol_has_ten_constants(self):
+    def test_parse_protocol_has_fourteen_constants(self):
         sys.path.insert(0, str(DSL_DIR))
         import parser as biome_parser  # noqa: PLC0415
         result = biome_parser.parse_protocol(PROTOCOL_BIOME)
-        assert len(result) == 10
+        assert len(result) == 14
 
 
 class TestProtocolGenerate:
