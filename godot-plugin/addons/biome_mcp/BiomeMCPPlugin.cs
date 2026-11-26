@@ -12,8 +12,9 @@ public partial class BiomeMCPPlugin : EditorPlugin
         PluginContext.Plugin = this;
 
         _handler = new ConnectionHandler();
-        _handler.Start(BiomeMCPSettings.GetPort());
-        GD.Print($"[BiomeMCP] Plugin started on :{BiomeMCPSettings.GetPort()}");
+        var port = BiomeMCPSettings.GetPort();
+        _handler.Start(port);
+        GD.Print($"[BiomeMCP] Plugin started on :{port}");
 
         _statusPanel = new BiomeMCPStatusPanel();
         _statusPanel.Initialize(_handler);

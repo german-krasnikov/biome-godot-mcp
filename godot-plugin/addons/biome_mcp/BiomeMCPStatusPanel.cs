@@ -57,6 +57,7 @@ public partial class BiomeMCPStatusPanel : HBoxContainer
     private string DeriveState()
     {
         if (_handler == null || !_handler.IsRunning) return "Down";
+        // ChatActive: reserved for future chat backend integration
         return _handler.IsClientConnected ? "Up" : "Listen";
     }
 }

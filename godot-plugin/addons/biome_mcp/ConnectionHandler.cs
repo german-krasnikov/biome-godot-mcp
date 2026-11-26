@@ -110,7 +110,10 @@ public class ConnectionHandler
             }
         }
         catch (OperationCanceledException) { }
-        catch { }
+        catch (Exception ex)
+        {
+            Callable.From(() => GD.PrintErr($"[BiomeMCP] Client error: {ex.Message}")).CallDeferred();
+        }
         finally
         {
             Interlocked.Decrement(ref _clientCount);

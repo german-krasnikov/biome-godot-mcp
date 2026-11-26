@@ -143,7 +143,6 @@ def generate_settings_cs(data: dict) -> str:
     lines.append("    public static string GetSub(string state, string subState)\n    {\n")
     for ss in data["substates"]:
         if ss["sub"]:
-            esc = ss["sub"].replace("—", "\\u2014")
             lines.append(f'        if (subState == "{ss["name"]}") return "{ss["sub"]}";\n')
     lines.append("        return state switch\n        {\n")
     for st in data["states"]:
