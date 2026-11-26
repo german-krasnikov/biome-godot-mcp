@@ -23,3 +23,9 @@ async def get_play_state() -> str:
     """Check if Play Mode is running. Returns 'playing' or 'stopped'."""
     result = await _bridge.send("get_play_state", {})
     return result.get("data", "")
+
+
+async def get_remote_tree(depth: int = 3) -> str:
+    """Get the scene tree in Play Mode. Returns remote tree or error if not playing."""
+    result = await _bridge.send("get_remote_tree", {"depth": depth})
+    return result.get("data", "")

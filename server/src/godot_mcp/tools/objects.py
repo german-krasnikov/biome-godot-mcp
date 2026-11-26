@@ -41,3 +41,9 @@ async def describe_node(path: str) -> str:
     """Get detailed info about a node: type, groups, metadata, script, children count."""
     result = await _bridge.send("describe_node", {"path": path})
     return result.get("data", "")
+
+
+async def set_active(path: str, active: bool) -> str:
+    """Enable/disable a node's processing via process_mode (Inherit/Disabled)."""
+    result = await _bridge.send("set_active", {"path": path, "active": active})
+    return result.get("data", "")

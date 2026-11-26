@@ -23,3 +23,9 @@ async def undo_last() -> str:
     """Undo the last editor action."""
     result = await _bridge.send("undo_last", {})
     return result.get("data", "")
+
+
+async def get_performance_monitors(monitors: str = "") -> str:
+    """Get Godot Performance counters. monitors = comma-separated names (empty = all common)."""
+    result = await _bridge.send("get_performance_monitors", {"monitors": monitors})
+    return result.get("data", "")

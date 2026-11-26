@@ -20,6 +20,7 @@ public static class NodeCommands
                 "create_node"         => CreateNode(id, json),
                 "delete_node"         => DeleteNode(id, json),
                 "call_method"         => CallMethod(id, json),
+                "set_active"          => SetActive(id, json),
                 _                     => JsonHelper.Error(id, $"Unknown node cmd: {cmd}"),
             };
         }
@@ -190,6 +191,27 @@ public static class NodeCommands
             return Variant.From(new Color(r, g, b, a));
         }
         return Variant.From(Colors.White);
+    }
+
+    private static string SetActive(string id, string json)
+    {
+        var path   = JsonHelper.ExtractString(json, "path");
+        var active = json.Contains("\"active\":true", System.StringComparison.Ordinal);
+        var node   = NodeHelper.FindByPath(path);
+        if (node == null) return JsonHelper.Error(id, $"Node not found: {path}");
+
+        var oldMode = node.ProcessMode;
+        var newMode = active ? Node.ProcessModeEnum.Inherit : Node.ProcessModeEnum.Disabled;
+        var ur      = PluginContext.GetUndoRedo();
+        if (ur != null)
+        {
+            ur.CreateAction($"BiomeMCP: Set active {active}");
+            ur.AddDoProperty(node, Node.PropertyName.ProcessMode, Variant.From((int)newMode));
+            ur.AddUndoProperty(node, Node.PropertyName.ProcessMode, Variant.From((int)oldMode));
+            ur.CommitAction();
+        }
+        else node.ProcessMode = newMode;
+        return JsonHelper.Ok(id, $"active={active}: {path}");
     }
 
     private static string FormatVariant(Variant v) => v.VariantType switch

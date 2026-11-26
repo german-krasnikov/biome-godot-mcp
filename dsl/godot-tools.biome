@@ -140,6 +140,15 @@ TOOL describe_node OBJECTS RO "Get detailed info about a node: type, groups, met
   ARG path str "Scene path like /root/Enemy"
 END
 
+TOOL set_active OBJECTS RW "Enable or disable a node's processing via process_mode."
+  FORWARD
+  HANDLER NodeCommands
+  MODULE objects
+  LEVEL 2
+  ARG path str "Scene path of the node"
+  ARG active bool "True to enable (Inherit), False to disable (Disabled)"
+END
+
 TOOL move_node_transform OBJECTS RW "Set position/rotation/scale on a 2D or 3D node."
   FORWARD
   HANDLER TransformCommands
@@ -193,6 +202,13 @@ TOOL get_console_since CONSOLE RO "Get console entries after a watermark."
   ARG count int DEFAULT 500 "Max entries"
 END
 
+TOOL console_clear CONSOLE RW "Clear the in-memory console log buffer."
+  FORWARD
+  HANDLER ConsoleCommands
+  MODULE console
+  LEVEL 2
+END
+
 # ── Screenshot ────────────────────────────────────────────────────────────────
 
 TOOL godot_screenshot SCREENSHOT RO "Capture the editor viewport as base64 PNG."
@@ -202,6 +218,13 @@ TOOL godot_screenshot SCREENSHOT RO "Capture the editor viewport as base64 PNG."
   FUNC screenshot
   CMD screenshot
   LEVEL 1
+END
+
+TOOL screenshot_game SCREENSHOT RO "Capture a screenshot from the game viewport (Play Mode only)."
+  FORWARD
+  HANDLER ScreenshotCommands
+  MODULE screenshot
+  LEVEL 4
 END
 
 # ── Batch ─────────────────────────────────────────────────────────────────────
@@ -373,6 +396,12 @@ TOOL is_compiling COMPILE RO "Check if the editor filesystem is currently scanni
   LEVEL 4
 END
 
+TOOL build_csharp COMPILE RO "Run dotnet build on the Godot project and return results."
+  MODULE compile
+  LEVEL 4
+  ARG project_path str DEFAULT '' "Project path (empty = use connected project)"
+END
+
 # ── Verify ────────────────────────────────────────────────────────────────────
 
 TOOL verify_after_change VERIFY RO "Verify the project after a mutation: script errors + compile status."
@@ -461,6 +490,22 @@ TOOL get_play_state EDITOR RO "Check if Play Mode is running. Returns 'playing' 
   HANDLER PlayCommands
   MODULE play
   LEVEL 2
+END
+
+TOOL get_remote_tree EDITOR RO "Get the scene tree in Play Mode (remote tree with node states)."
+  FORWARD
+  HANDLER PlayCommands
+  MODULE play
+  LEVEL 4
+  ARG depth int DEFAULT 3 "Max depth"
+END
+
+TOOL get_performance_monitors EDITOR RO "Get Godot Performance counters: FPS, draw calls, objects, etc."
+  FORWARD
+  HANDLER PerformanceCommands
+  MODULE editor
+  LEVEL 4
+  ARG monitors str DEFAULT '' "Comma-separated monitor names (empty = all common ones)"
 END
 
 TOOL undo_last EDITOR RW "Undo the last editor action."

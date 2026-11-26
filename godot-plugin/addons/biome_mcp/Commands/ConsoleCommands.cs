@@ -33,9 +33,10 @@ public static class ConsoleCommands
         {
             return cmd switch
             {
-                "get_console"      => GetConsole(id, json),
-                "get_console_since"=> GetConsoleSince(id, json),
-                _                  => JsonHelper.Error(id, $"Unknown console cmd: {cmd}"),
+                "get_console"       => GetConsole(id, json),
+                "get_console_since" => GetConsoleSince(id, json),
+                "console_clear"     => ConsoleClear(id),
+                _                   => JsonHelper.Error(id, $"Unknown console cmd: {cmd}"),
             };
         }
         catch (Exception ex)
@@ -80,5 +81,11 @@ public static class ConsoleCommands
             }
             return JsonHelper.Ok(id, sb.Length > 0 ? sb.ToString() : "(no new entries)");
         }
+    }
+
+    private static string ConsoleClear(string id)
+    {
+        lock (_lock) { _entries.Clear(); }
+        return JsonHelper.Ok(id, "cleared");
     }
 }

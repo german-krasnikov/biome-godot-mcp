@@ -106,6 +106,11 @@ def register_all(mcp, bridge):
         return await objects.describe_node(path=path)
 
     @mcp.tool()
+    async def set_active(path: str, active: bool) -> str:
+        """Enable or disable a node's processing via process_mode."""
+        return await objects.set_active(path=path, active=active)
+
+    @mcp.tool()
     async def move_node_transform(path: str, position: str = '', rotation: str = '', scale: str = '') -> str:
         """Set position/rotation/scale on a 2D or 3D node."""
         return await transform.move_node_transform(path=path, position=position, rotation=rotation, scale=scale)
@@ -136,9 +141,19 @@ def register_all(mcp, bridge):
         return await console.get_console_since(mark_id=mark_id, count=count)
 
     @mcp.tool()
+    async def console_clear() -> str:
+        """Clear the in-memory console log buffer."""
+        return await console.console_clear()
+
+    @mcp.tool()
     async def godot_screenshot() -> str:
         """Capture the editor viewport as base64 PNG."""
         return await screenshot.screenshot()
+
+    @mcp.tool()
+    async def screenshot_game() -> str:
+        """Capture a screenshot from the game viewport (Play Mode only)."""
+        return await screenshot.screenshot_game()
 
     @mcp.tool()
     async def godot_batch(ops: list) -> str:
@@ -226,6 +241,11 @@ def register_all(mcp, bridge):
         return await compile.is_compiling()
 
     @mcp.tool()
+    async def build_csharp(project_path: str = '') -> str:
+        """Run dotnet build on the Godot project and return results."""
+        return await compile.build_csharp(project_path=project_path)
+
+    @mcp.tool()
     async def verify_after_change() -> str:
         """Verify the project after a mutation: script errors + compile status."""
         return await verify.verify_after_change()
@@ -279,6 +299,16 @@ def register_all(mcp, bridge):
     async def get_play_state() -> str:
         """Check if Play Mode is running. Returns 'playing' or 'stopped'."""
         return await play.get_play_state()
+
+    @mcp.tool()
+    async def get_remote_tree(depth: int = 3) -> str:
+        """Get the scene tree in Play Mode (remote tree with node states)."""
+        return await play.get_remote_tree(depth=depth)
+
+    @mcp.tool()
+    async def get_performance_monitors(monitors: str = '') -> str:
+        """Get Godot Performance counters: FPS, draw calls, objects, etc."""
+        return await editor.get_performance_monitors(monitors=monitors)
 
     @mcp.tool()
     async def undo_last() -> str:

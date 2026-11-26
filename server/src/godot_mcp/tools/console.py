@@ -33,3 +33,9 @@ async def get_console_since(mark_id: str, count: int = 500) -> str:
         return "err: invalid mark_id"
     result = await _bridge.send("get_console_since", {"since": since, "count": count})
     return result.get("data", "")
+
+
+async def console_clear() -> str:
+    """Clear the in-memory console log buffer."""
+    result = await _bridge.send("console_clear", {})
+    return result.get("data", "")

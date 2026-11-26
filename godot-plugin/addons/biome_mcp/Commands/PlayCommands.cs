@@ -12,10 +12,11 @@ public static class PlayCommands
         {
             return cmd switch
             {
-                "play_scene"     => PlayScene(id, json),
-                "stop_scene"     => StopScene(id),
-                "get_play_state" => GetPlayState(id),
-                _                => JsonHelper.Error(id, $"Unknown play cmd: {cmd}"),
+                "play_scene"      => PlayScene(id, json),
+                "stop_scene"      => StopScene(id),
+                "get_play_state"  => GetPlayState(id),
+                "get_remote_tree" => GetRemoteTree(id, json),
+                _                 => JsonHelper.Error(id, $"Unknown play cmd: {cmd}"),
             };
         }
         catch (Exception ex)
@@ -44,5 +45,27 @@ public static class PlayCommands
     {
         var state = EditorInterface.Singleton.IsPlayingScene() ? "playing" : "stopped";
         return JsonHelper.Ok(id, state);
+    }
+
+    private static string GetRemoteTree(string id, string json)
+    {
+        if (!EditorInterface.Singleton.IsPlayingScene())
+            return JsonHelper.Error(id, "not in play mode");
+        int depth = JsonHelper.ExtractInt(json, "depth", 3);
+        var root  = EditorInterface.Singleton.GetEditedSceneRoot();
+        if (root == null) return JsonHelper.Error(id, "No scene root");
+        var sb = new System.Text.StringBuilder();
+        sb.AppendLine("(remote)");
+        AppendNode(sb, root, 0, depth);
+        return JsonHelper.Ok(id, sb.ToString().TrimEnd());
+    }
+
+    private static void AppendNode(System.Text.StringBuilder sb, Node node, int indent, int maxDepth)
+    {
+        sb.Append(' ', indent * 2);
+        sb.AppendLine($"{node.Name} [{node.GetClass()}]");
+        if (indent >= maxDepth) return;
+        foreach (var child in node.GetChildren())
+            AppendNode(sb, child, indent + 1, maxDepth);
     }
 }
