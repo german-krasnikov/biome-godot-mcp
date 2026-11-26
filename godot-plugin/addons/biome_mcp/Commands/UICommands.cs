@@ -76,17 +76,10 @@ public static class UICommands
         if (node == null) return JsonHelper.Error(id, $"Node not found: {path}");
         if (node is not Control ctrl) return JsonHelper.Error(id, $"Node at {path} is not a Control");
 
-        if (ctrl is Button btn)
-            btn.EmitSignal(Button.SignalName.Pressed);
+        if (ctrl is BaseButton btn)
+            btn.EmitSignal(BaseButton.SignalName.Pressed);
         else
-        {
-            var ev = new InputEventMouseButton
-            {
-                ButtonIndex = MouseButton.Left,
-                Pressed = true,
-            };
-            ctrl.GuiInput(ev);
-        }
+            ctrl.EmitSignal(Control.SignalName.FocusEntered);
         return JsonHelper.Ok(id, $"clicked: {path}");
     }
 

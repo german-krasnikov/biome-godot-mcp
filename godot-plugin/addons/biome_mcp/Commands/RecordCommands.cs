@@ -39,7 +39,8 @@ public static class RecordCommands
 
     private static string RecordInput(string id, string json)
     {
-        var action = JsonHelper.ExtractString(json, "action", "start");
+        var action = JsonHelper.ExtractString(json, "action");
+        if (string.IsNullOrEmpty(action)) action = "start";
         return action switch
         {
             "start"  => StartRecording(id),
