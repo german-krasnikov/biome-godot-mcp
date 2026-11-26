@@ -32,6 +32,7 @@ public static class BiomeMCPSettings
 
     public static void SetSecurityLevel(string level)
     {
+        if (System.Array.IndexOf(SettingsSchema.SecurityLevelValues, level) < 0) return;
         ProjectSettings.SetSetting(Prefix + "security_level", level);
         ProjectSettings.Save();
     }
@@ -54,13 +55,18 @@ public static class BiomeMCPSettings
     // ── Per-tool enable/disable ───────────────────────────────────────────
     public static bool IsToolEnabled(string toolName)
     {
+        if (!IsValidToolName(toolName)) return false;
         var key = Prefix + "tools/" + toolName;
         return !ProjectSettings.HasSetting(key) || (bool)ProjectSettings.GetSetting(key);
     }
 
     public static void SetToolEnabled(string toolName, bool enabled)
     {
+        if (!IsValidToolName(toolName)) return;
         ProjectSettings.SetSetting(Prefix + "tools/" + toolName, enabled);
         ProjectSettings.Save();
     }
+
+    private static bool IsValidToolName(string name) =>
+        !string.IsNullOrWhiteSpace(name) && !name.Contains('/') && !name.Contains('\\');
 }
