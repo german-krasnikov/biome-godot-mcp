@@ -759,3 +759,114 @@ TOOL get_project_statistics EDITOR RO "Quick project stats: node count, script c
   MODULE editor
   LEVEL 3
 END
+
+# ── P3 Batch 1 ────────────────────────────────────────────────────────────────
+
+TOOL find_unused_resources VERIFY RO "Search for .tres/.material files not referenced by any scene or script."
+  FORWARD
+  HANDLER ProjectAnalysisCommands
+  MODULE verify
+  LEVEL 4
+  ARG path str DEFAULT 'res://' "Root path to search"
+END
+
+TOOL detect_circular_deps VERIFY RO "Detect circular dependencies between GDScript files."
+  MODULE verify
+  LEVEL 4
+END
+
+TOOL scatter_nodes OBJECTS RW "Mass-place nodes in a pattern (grid, random, circle) under a parent."
+  FORWARD
+  HANDLER ScatterCommands
+  MODULE nodes
+  LEVEL 4
+  ARG type str "Godot node type (e.g. Node3D)"
+  ARG parent str "Parent scene path"
+  ARG count int "Number of nodes to create"
+  ARG pattern str DEFAULT 'random' "Layout pattern: random, grid, circle"
+  ARG spread float DEFAULT 5.0 "Spread radius or grid spacing"
+END
+
+TOOL click_button_by_text EDITOR RW "Find and simulate a click on a Button node matching the given text."
+  FORWARD
+  HANDLER UICommands
+  MODULE ui
+  LEVEL 4
+  ARG text str "Button text to match"
+END
+
+TOOL click_control EDITOR RW "Simulate a click on a Control node at the given scene path."
+  FORWARD
+  HANDLER UICommands
+  MODULE ui
+  LEVEL 4
+  ARG path str "Scene path of the Control node"
+END
+
+TOOL monitor_properties OBJECTS RO "Get current values of multiple node properties in one call."
+  FORWARD
+  HANDLER InspectCommands
+  MODULE inspect_tool
+  LEVEL 4
+  ARG paths_props str "Comma-separated path|prop pairs (e.g. /root/Player|health,/root/Enemy|speed)"
+END
+
+TOOL apply_template EDITOR RW "Apply a scene template from the dsl/templates/ directory."
+  MODULE templates
+  LEVEL 4
+  ARG name str "Template name"
+  ARG params str DEFAULT '' "Key=value pairs, comma-separated"
+END
+
+TOOL shader_manage ASSETS RW "Create or read .gdshader files."
+  FORWARD
+  HANDLER ShaderCommands
+  MODULE shaders
+  LEVEL 4
+  ARG path str "res:// path to the .gdshader file"
+  ARG action str DEFAULT 'get' "Action: get, create, validate"
+  ARG content str DEFAULT '' "Shader source (for create)"
+END
+
+TOOL navigation_bake EDITOR RW "Bake navigation mesh for a NavigationRegion3D node."
+  FORWARD
+  HANDLER NavigationCommands
+  MODULE navigation
+  LEVEL 4
+  ARG path str "Scene path to NavigationRegion3D"
+END
+
+TOOL audio_bus EDITOR RW "Audio bus management: list buses, get/set volume, mute."
+  FORWARD
+  HANDLER AudioCommands
+  MODULE audio
+  LEVEL 4
+  ARG action str DEFAULT 'list' "Action: list, get, set, mute, unmute"
+  ARG bus str DEFAULT '' "Bus name (required for get/set/mute)"
+  ARG volume_db float DEFAULT 0.0 "Volume in dB (for set)"
+END
+
+TOOL tilemap_edit OBJECTS RW "TileMap operations: get or set a cell."
+  FORWARD
+  HANDLER TileMapCommands
+  MODULE tilemap
+  LEVEL 4
+  ARG path str "Scene path to TileMap node"
+  ARG action str DEFAULT 'get' "Action: get, set"
+  ARG layer int DEFAULT 0 "TileMap layer index"
+  ARG x int DEFAULT 0 "Cell X coordinate"
+  ARG y int DEFAULT 0 "Cell Y coordinate"
+  ARG source_id int DEFAULT -1 "Tile source ID (for set)"
+  ARG atlas_x int DEFAULT 0 "Atlas X coordinate (for set)"
+  ARG atlas_y int DEFAULT 0 "Atlas Y coordinate (for set)"
+END
+
+TOOL runtime_set_property EDITOR RW "Set a node property value during Play Mode."
+  FORWARD
+  HANDLER PlayCommands
+  MODULE play
+  LEVEL 4
+  ARG path str "Scene path of the node"
+  ARG prop str "Property name to set"
+  ARG value str "New value as string"
+END
