@@ -29,11 +29,12 @@ public static class AssetCommands
         {
             return cmd switch
             {
-                "list_assets"     => ListAssets(id, json),
-                "get_asset_info"  => GetAssetInfo(id, json),
-                "create_resource" => CreateResource(id, json),
-                "import_asset"    => ImportAsset(id, json),
-                _                 => JsonHelper.Error(id, $"Unknown asset cmd: {cmd}"),
+                "list_assets"        => ListAssets(id, json),
+                "get_asset_info"     => GetAssetInfo(id, json),
+                "create_resource"    => CreateResource(id, json),
+                "import_asset"       => ImportAsset(id, json),
+                "rescan_filesystem"  => RescanFilesystem(id),
+                _                    => JsonHelper.Error(id, $"Unknown asset cmd: {cmd}"),
             };
         }
         catch (Exception ex)
@@ -144,5 +145,11 @@ public static class AssetCommands
         var path = JsonHelper.ExtractString(json, "path");
         EditorInterface.Singleton.GetResourceFilesystem().Scan();
         return JsonHelper.Ok(id, $"full scan triggered (Godot does not support per-file rescan): {(string.IsNullOrEmpty(path) ? "res://" : path)}");
+    }
+
+    private static string RescanFilesystem(string id)
+    {
+        EditorInterface.Singleton.GetResourceFilesystem().Scan();
+        return JsonHelper.Ok(id, "filesystem scan triggered");
     }
 }

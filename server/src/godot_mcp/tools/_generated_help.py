@@ -404,4 +404,40 @@ TOOL_DOCS: dict = {
         'example': "godot_help(tool_name='example')",
         'related': [],
     },
+    'animation_player': {
+        'summary': 'Control AnimationPlayer: list clips, play, stop, pause, seek.',
+        'args': {'path': 'Scene path to AnimationPlayer node', 'action': "Action: get, play, stop, pause, seek (default 'get')", 'clip': "Animation clip name (for play/seek) (default '')", 'time': 'Seek position in seconds (default 0.0)'},
+        'example': "animation_player(path='example')",
+        'related': [],
+    },
+    'particle_system': {
+        'summary': 'Control GPUParticles2D/3D: get params, set param, restart, stop.',
+        'args': {'path': 'Scene path to GPUParticles2D or GPUParticles3D node', 'action': "Action: get, set, restart, stop (default 'get')", 'param': "Particle parameter name (for set) (default '')", 'value': "New value for the parameter (for set) (default '')"},
+        'example': "particle_system(path='example')",
+        'related': [],
+    },
+    'environment': {
+        'summary': 'Get or set WorldEnvironment / Camera3D environment properties.',
+        'args': {'path': 'Scene path to WorldEnvironment or Camera3D node', 'action': "Action: get, set (default 'get')", 'param': "Environment parameter name (for set) (default '')", 'value': "New value for the parameter (for set) (default '')"},
+        'example': "environment(path='example')",
+        'related': [],
+    },
+    'rescan_filesystem': {
+        'summary': 'Trigger a full editor filesystem rescan (EditorFileSystem.Scan).',
+        'args': {},
+        'example': 'rescan_filesystem()',
+        'related': [],
+    },
+    'scene_diff': {
+        'summary': 'Compute a text diff between two scene tree snapshots.',
+        'args': {'before': 'First scene tree snapshot (text)', 'after': 'Second scene tree snapshot (text)'},
+        'example': "scene_diff(before='example')",
+        'related': [],
+    },
+    'fingerprint': {
+        'summary': 'Hash the current scene state for before/after comparison.',
+        'args': {'depth': 'Max depth to traverse for hashing (default 5)'},
+        'example': 'fingerprint(depth=1)',
+        'related': [],
+    },
 }

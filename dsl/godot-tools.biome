@@ -605,3 +605,60 @@ TOOL godot_help META RO "Get documentation for a tool, or list all available too
   LEVEL ALWAYS
   ARG tool_name str DEFAULT None "Tool name (omit for full list)"
 END
+
+# ── Media ─────────────────────────────────────────────────────────────────────
+
+TOOL animation_player MEDIA RW "Control AnimationPlayer: list clips, play, stop, pause, seek."
+  FORWARD
+  HANDLER AnimationCommands
+  MODULE animation
+  LEVEL 3
+  ARG path str "Scene path to AnimationPlayer node"
+  ARG action str DEFAULT 'get' "Action: get, play, stop, pause, seek"
+  ARG clip str DEFAULT '' "Animation clip name (for play/seek)"
+  ARG time float DEFAULT 0.0 "Seek position in seconds"
+END
+
+TOOL particle_system MEDIA RW "Control GPUParticles2D/3D: get params, set param, restart, stop."
+  FORWARD
+  HANDLER ParticleCommands
+  MODULE particles
+  LEVEL 4
+  ARG path str "Scene path to GPUParticles2D or GPUParticles3D node"
+  ARG action str DEFAULT 'get' "Action: get, set, restart, stop"
+  ARG param str DEFAULT '' "Particle parameter name (for set)"
+  ARG value str DEFAULT '' "New value for the parameter (for set)"
+END
+
+TOOL environment MEDIA RW "Get or set WorldEnvironment / Camera3D environment properties."
+  FORWARD
+  HANDLER EnvironmentCommands
+  MODULE environment
+  LEVEL 4
+  ARG path str "Scene path to WorldEnvironment or Camera3D node"
+  ARG action str DEFAULT 'get' "Action: get, set"
+  ARG param str DEFAULT '' "Environment parameter name (for set)"
+  ARG value str DEFAULT '' "New value for the parameter (for set)"
+END
+
+TOOL rescan_filesystem ASSETS RW "Trigger a full editor filesystem rescan (EditorFileSystem.Scan)."
+  FORWARD
+  HANDLER AssetCommands
+  MODULE assets
+  LEVEL 3
+END
+
+TOOL scene_diff EDITOR RO "Compute a text diff between two scene tree snapshots."
+  MODULE diff_tools
+  LEVEL 4
+  ARG before str "First scene tree snapshot (text)"
+  ARG after str "Second scene tree snapshot (text)"
+END
+
+TOOL fingerprint EDITOR RO "Hash the current scene state for before/after comparison."
+  FORWARD
+  HANDLER FingerprintCommands
+  MODULE fingerprint
+  LEVEL 3
+  ARG depth int DEFAULT 5 "Max depth to traverse for hashing"
+END
