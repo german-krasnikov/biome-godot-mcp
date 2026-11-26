@@ -13,4 +13,8 @@ public static class ProtocolConstants
     public const int SessionTimeout = 300;
     public const string Engine = "godot";
     public const string ProtocolVersion = "1.0";
+    public const int MaxBindAttempts = 6;
+    public const int BindRetryDelayMs = 400;
+    public const int PortScanStart = 9601;
+    public const int PortScanEnd = 9699;
 }

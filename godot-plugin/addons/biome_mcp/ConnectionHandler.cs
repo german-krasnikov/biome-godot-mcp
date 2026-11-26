@@ -19,19 +19,93 @@ public class ConnectionHandler
     private int _port;
     private volatile int _clientCount;
 
-    public bool IsRunning => _cts != null && !_cts.IsCancellationRequested;
+    public bool IsRunning => _listener != null && _cts != null && !_cts.IsCancellationRequested;
     public bool IsClientConnected => _clientCount > 0;
     public int Port => _port;
+
+    public bool PortFallback { get; private set; }
 
     public void Start(int port)
     {
         _port = port;
         _cts = new CancellationTokenSource();
-        _listener = new TcpListener(IPAddress.Loopback, port);
-        _listener.Start();
-        // PortFileManager.Write runs on main thread here — Godot API not needed
-        PortFileManager.Write(port, ProjectSettings.GlobalizePath("res://").TrimEnd('/'));
+
+        // Retry on same port, then fallback to free port (mirrors Unity PortResolver)
+        int maxAttempts = ProtocolConstants.MaxBindAttempts;
+        int baseDelay = ProtocolConstants.BindRetryDelayMs;
+
+        for (int attempt = 0; attempt <= maxAttempts; attempt++)
+        {
+            int bindPort = attempt < maxAttempts ? port : FindFreePort(port);
+            if (bindPort < 0)
+            {
+                GD.PrintErr("[BiomeMCP] No free port found");
+                _listener = null;
+                return;
+            }
+
+            try
+            {
+                _listener = new TcpListener(IPAddress.Loopback, bindPort);
+                _listener.Server.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.ReuseAddress, true);
+                _listener.Start();
+                _port = bindPort;
+                if (bindPort != port)
+                {
+                    GD.Print($"[BiomeMCP] Port {port} unavailable, using fallback :{bindPort}");
+                    PortFallback = true;
+                }
+                break;
+            }
+            catch (SocketException)
+            {
+                try { _listener?.Stop(); } catch { }
+                _listener = null;
+
+                if (attempt < maxAttempts - 1)
+                {
+                    GD.Print($"[BiomeMCP] Port {bindPort} busy, retry {attempt + 1}/{maxAttempts}...");
+                    Thread.Sleep(baseDelay * (attempt + 1));
+                }
+            }
+        }
+
+        if (_listener == null)
+        {
+            GD.PrintErr($"[BiomeMCP] Failed to bind after {maxAttempts} attempts");
+            return;
+        }
+
+        PortFileManager.Write(_port, ProjectSettings.GlobalizePath("res://").TrimEnd('/'));
         Task.Run(() => AcceptLoop(_cts.Token));
+    }
+
+    private static int FindFreePort(int preferredPort)
+    {
+        int start = ProtocolConstants.PortScanStart;
+        int end = ProtocolConstants.PortScanEnd;
+        for (int p = start; p <= end; p++)
+        {
+            if (p == preferredPort) continue;
+            try
+            {
+                var l = new TcpListener(IPAddress.Loopback, p);
+                l.Start();
+                l.Stop();
+                return p;
+            }
+            catch (SocketException) { }
+        }
+        // OS-assigned fallback
+        try
+        {
+            var l = new TcpListener(IPAddress.Loopback, 0);
+            l.Start();
+            int assigned = ((IPEndPoint)l.LocalEndpoint).Port;
+            l.Stop();
+            return assigned;
+        }
+        catch { return -1; }
     }
 
     public void Stop()
