@@ -3,7 +3,7 @@ from mcp.server.fastmcp import FastMCP
 
 from .bridge import GodotBridge
 from .tools import assets, batch, compile, console, editor, filesystem, materials, nodes, objects, play, playtest, reflection, scene, scene_ops, screenshot, scripts, settings, signals, testing, verify
-from .tools import meta, help_tool
+from .tools import meta, help_tool, selection, transform, inspect_tool
 from . import resources
 
 mcp = FastMCP("godot-biome-mcp")
@@ -31,6 +31,9 @@ filesystem.register(_bridge)
 reflection.register(_bridge)
 settings.register(_bridge)
 resources.register(_bridge)
+selection.register(_bridge)
+transform.register(_bridge)
+inspect_tool.register(_bridge)
 
 
 # --- Tool registrations ---
@@ -379,6 +382,54 @@ async def call_method(path: str, method: str, args: str = "") -> str:
 async def validate_script(path: str) -> str:
     """Validate a GDScript file and report parse errors."""
     return await scripts.validate_script(path=path)
+
+
+# --- Selection ---
+
+@mcp.tool()
+async def get_selection() -> str:
+    """Get the currently selected nodes in the editor."""
+    return await selection.get_selection()
+
+
+@mcp.tool()
+async def select_node(path: str) -> str:
+    """Select a node in the editor's SceneTree by path."""
+    return await selection.select_node(path=path)
+
+
+# --- Describe node ---
+
+@mcp.tool()
+async def describe_node(path: str) -> str:
+    """Get detailed info about a node: type, groups, metadata, script, children count."""
+    return await objects.describe_node(path=path)
+
+
+# --- Transform ---
+
+@mcp.tool()
+async def move_node_transform(
+    path: str, position: str = "", rotation: str = "", scale: str = ""
+) -> str:
+    """Set position/rotation/scale on a 2D or 3D node. Values are comma-separated."""
+    return await transform.move_node_transform(
+        path=path, position=position, rotation=rotation, scale=scale
+    )
+
+
+@mcp.tool()
+async def get_spatial_context(path: str, radius: float = 10.0) -> str:
+    """Get spatial info: global position and nearby siblings within radius."""
+    return await transform.get_spatial_context(path=path, radius=radius)
+
+
+# --- Inspect ---
+
+@mcp.tool()
+async def inspect(paths: str) -> str:
+    """Batch inspect: get properties of N nodes in one call. paths is comma-separated."""
+    return await inspect_tool.inspect(paths=paths)
 
 
 @mcp.resource("godot://scene_tree")

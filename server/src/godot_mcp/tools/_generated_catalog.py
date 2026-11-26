@@ -142,6 +142,50 @@ TOOL_CATALOG: dict = {
             {'name': 'args', 'type': 'str', 'default': '', 'description': 'Comma-separated arguments (empty = no args)', 'required': False}
         ],
     },
+    'describe_node': {
+        'name': 'describe_node',
+        'category': 'OBJECTS',
+        'effect': 'RO',
+        'summary': 'Get detailed info about a node: type, groups, metadata, script, children count.',
+        'level': 2,
+        'args': [
+            {'name': 'path', 'type': 'str', 'default': None, 'description': 'Scene path like /root/Enemy', 'required': True}
+        ],
+    },
+    'move_node_transform': {
+        'name': 'move_node_transform',
+        'category': 'OBJECTS',
+        'effect': 'RW',
+        'summary': 'Set position/rotation/scale on a 2D or 3D node.',
+        'level': 3,
+        'args': [
+            {'name': 'path', 'type': 'str', 'default': None, 'description': 'Scene path of the node', 'required': True},
+            {'name': 'position', 'type': 'str', 'default': '', 'description': 'Comma-separated position (e.g. 1,2,3)', 'required': False},
+            {'name': 'rotation', 'type': 'str', 'default': '', 'description': 'Comma-separated rotation in degrees', 'required': False},
+            {'name': 'scale', 'type': 'str', 'default': '', 'description': 'Comma-separated scale', 'required': False}
+        ],
+    },
+    'get_spatial_context': {
+        'name': 'get_spatial_context',
+        'category': 'OBJECTS',
+        'effect': 'RO',
+        'summary': 'Get spatial info: global position and nearby siblings within radius.',
+        'level': 3,
+        'args': [
+            {'name': 'path', 'type': 'str', 'default': None, 'description': 'Scene path of the node', 'required': True},
+            {'name': 'radius', 'type': 'float', 'default': 10.0, 'description': 'Search radius for nearby siblings', 'required': False}
+        ],
+    },
+    'inspect': {
+        'name': 'inspect',
+        'category': 'OBJECTS',
+        'effect': 'RO',
+        'summary': 'Batch inspect: get properties of N nodes in one call.',
+        'level': 2,
+        'args': [
+            {'name': 'paths', 'type': 'str', 'default': None, 'description': 'Comma-separated scene paths', 'required': True}
+        ],
+    },
     'get_console': {
         'name': 'get_console',
         'category': 'CONSOLE',
@@ -474,6 +518,24 @@ TOOL_CATALOG: dict = {
         'summary': 'Undo the last editor action.',
         'level': 3,
         'args': [],
+    },
+    'get_selection': {
+        'name': 'get_selection',
+        'category': 'EDITOR',
+        'effect': 'RO',
+        'summary': 'Get the currently selected nodes in the editor.',
+        'level': 3,
+        'args': [],
+    },
+    'select_node': {
+        'name': 'select_node',
+        'category': 'EDITOR',
+        'effect': 'RW',
+        'summary': "Select a node in the editor's SceneTree.",
+        'level': 3,
+        'args': [
+            {'name': 'path', 'type': 'str', 'default': None, 'description': 'Scene path of the node to select', 'required': True}
+        ],
     },
     'describe_class': {
         'name': 'describe_class',

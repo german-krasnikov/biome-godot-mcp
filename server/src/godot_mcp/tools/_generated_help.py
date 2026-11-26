@@ -80,6 +80,30 @@ TOOL_DOCS: dict = {
         'example': "call_method(path='example')",
         'related': [],
     },
+    'describe_node': {
+        'summary': 'Get detailed info about a node: type, groups, metadata, script, children count.',
+        'args': {'path': 'Scene path like /root/Enemy'},
+        'example': "describe_node(path='example')",
+        'related': [],
+    },
+    'move_node_transform': {
+        'summary': 'Set position/rotation/scale on a 2D or 3D node.',
+        'args': {'path': 'Scene path of the node', 'position': "Comma-separated position (e.g. 1,2,3) (default '')", 'rotation': "Comma-separated rotation in degrees (default '')", 'scale': "Comma-separated scale (default '')"},
+        'example': "move_node_transform(path='example')",
+        'related': [],
+    },
+    'get_spatial_context': {
+        'summary': 'Get spatial info: global position and nearby siblings within radius.',
+        'args': {'path': 'Scene path of the node', 'radius': 'Search radius for nearby siblings (default 10.0)'},
+        'example': "get_spatial_context(path='example')",
+        'related': [],
+    },
+    'inspect': {
+        'summary': 'Batch inspect: get properties of N nodes in one call.',
+        'args': {'paths': 'Comma-separated scene paths'},
+        'example': "inspect(paths='example')",
+        'related': [],
+    },
     'get_console': {
         'summary': 'Get the last N console log entries from Godot.',
         'args': {'count': 'Number of entries (default 50)'},
@@ -276,6 +300,18 @@ TOOL_DOCS: dict = {
         'summary': 'Undo the last editor action.',
         'args': {},
         'example': 'undo_last()',
+        'related': [],
+    },
+    'get_selection': {
+        'summary': 'Get the currently selected nodes in the editor.',
+        'args': {},
+        'example': 'get_selection()',
+        'related': [],
+    },
+    'select_node': {
+        'summary': "Select a node in the editor's SceneTree.",
+        'args': {'path': 'Scene path of the node to select'},
+        'example': "select_node(path='example')",
         'related': [],
     },
     'describe_class': {
