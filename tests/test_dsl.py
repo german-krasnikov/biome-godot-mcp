@@ -12,9 +12,12 @@ BIOME_FILE = DSL_DIR / "godot-tools.biome"
 GENERATE_SCRIPT = DSL_DIR / "generate.py"
 CHECK_SCRIPT = DSL_DIR / "check.py"
 TOOLS_DIR = ROOT / "server" / "src" / "godot_mcp" / "tools"
+PLUGIN_DIR = ROOT / "godot-plugin" / "addons" / "biome_mcp"
 PYTHON = sys.executable
 
 EXPECTED_TOOLS = 61  # updated after adding 6 P2 batch-1 tools
+EXPECTED_FORWARD_TOOLS = 57  # tools forwarded to C# (61 - 4 pure-Python)
+PURE_PYTHON_TOOLS = {"console_mark", "set_effort", "get_effort", "godot_help"}
 
 
 def _load_module(path: Path, name: str):
@@ -216,3 +219,135 @@ class TestRoundTrip:
         mod = _load_module(TOOLS_DIR / "_generated_help.py", "_gen_rt2")
         help_names = set(mod.TOOL_DOCS.keys())
         assert biome_names == help_names
+
+
+class TestCodegenKeywords:
+    """Parser must handle FORWARD / HANDLER / MODULE / FUNC / CMD / ARG AS."""
+
+    def test_all_tools_have_module(self, parsed_tools):
+        for t in parsed_tools:
+            assert t.get("module"), f"Tool {t['name']} missing MODULE"
+
+    def test_forward_tools_count(self, parsed_tools):
+        forward = [t for t in parsed_tools if t.get("forward")]
+        assert len(forward) == EXPECTED_FORWARD_TOOLS, (
+            f"Expected {EXPECTED_FORWARD_TOOLS} FORWARD tools, got {len(forward)}"
+        )
+
+    def test_pure_python_tools_have_no_forward(self, parsed_tools):
+        for t in parsed_tools:
+            if t["name"] in PURE_PYTHON_TOOLS:
+                assert not t.get("forward"), f"{t['name']} should not have FORWARD"
+
+    def test_forward_tools_have_handler(self, parsed_tools):
+        for t in parsed_tools:
+            if t.get("forward"):
+                assert t.get("handler"), f"FORWARD tool {t['name']} missing HANDLER"
+
+    def test_known_forward_tool_has_handler(self, parsed_tools):
+        gst = next(t for t in parsed_tools if t["name"] == "get_scene_tree")
+        assert gst.get("forward") is True
+        assert gst.get("handler") == "GetSceneTreeCommand"
+
+    def test_known_module_mapping(self, parsed_tools):
+        gst = next(t for t in parsed_tools if t["name"] == "get_scene_tree")
+        assert gst.get("module") == "scene"
+
+    def test_func_override_for_godot_screenshot(self, parsed_tools):
+        ss = next(t for t in parsed_tools if t["name"] == "godot_screenshot")
+        assert ss.get("func") == "screenshot"
+
+    def test_cmd_override_for_godot_screenshot(self, parsed_tools):
+        ss = next(t for t in parsed_tools if t["name"] == "godot_screenshot")
+        assert ss.get("cmd") == "screenshot"
+
+    def test_cmd_override_for_godot_batch(self, parsed_tools):
+        b = next(t for t in parsed_tools if t["name"] == "godot_batch")
+        assert b.get("cmd") == "batch"
+
+    def test_arg_internal_name_for_create_node(self, parsed_tools):
+        cn = next(t for t in parsed_tools if t["name"] == "create_node")
+        node_type_arg = next(a for a in cn["args"] if a["name"] == "node_type")
+        assert node_type_arg.get("internal_name") == "type"
+
+
+class TestGenerateServer:
+    """generate.py must produce _generated_server.py with register_all()."""
+
+    def test_generated_server_file_created(self, generated):
+        assert (TOOLS_DIR / "_generated_server.py").exists(), (
+            "_generated_server.py not found after generate.py"
+        )
+
+    def test_generated_server_has_register_all(self, generated):
+        text = (TOOLS_DIR / "_generated_server.py").read_text()
+        assert "def register_all(" in text
+
+    def test_generated_server_tool_count(self, generated):
+        text = (TOOLS_DIR / "_generated_server.py").read_text()
+        count = text.count("@mcp.tool()")
+        assert count == EXPECTED_TOOLS, (
+            f"Expected {EXPECTED_TOOLS} @mcp.tool() in _generated_server.py, got {count}"
+        )
+
+    def test_generated_server_has_known_tool(self, generated):
+        text = (TOOLS_DIR / "_generated_server.py").read_text()
+        assert "async def get_scene_tree(" in text
+
+    def test_generated_server_has_pure_python_tool(self, generated):
+        text = (TOOLS_DIR / "_generated_server.py").read_text()
+        assert "async def set_effort(" in text
+
+
+class TestGenerateRouter:
+    """generate.py must produce CommandRouter.g.cs with DispatchGenerated()."""
+
+    def test_generated_router_file_created(self, generated):
+        assert (PLUGIN_DIR / "Generated" / "CommandRouter.g.cs").exists(), (
+            "Generated/CommandRouter.g.cs not found after generate.py"
+        )
+
+    def test_generated_router_has_dispatch_generated(self, generated):
+        text = (PLUGIN_DIR / "Generated" / "CommandRouter.g.cs").read_text()
+        assert "DispatchGenerated" in text
+
+    def test_generated_router_has_expected_cmd_count(self, generated):
+        text = (PLUGIN_DIR / "Generated" / "CommandRouter.g.cs").read_text()
+        # Each cmd is a case in the switch: "cmd_name" =>
+        import re
+        cases = re.findall(r'"(\w+)"\s*=>', text)
+        assert len(cases) == EXPECTED_FORWARD_TOOLS, (
+            f"Expected {EXPECTED_FORWARD_TOOLS} cmd cases in router, got {len(cases)}"
+        )
+
+    def test_generated_router_has_known_cmd(self, generated):
+        text = (PLUGIN_DIR / "Generated" / "CommandRouter.g.cs").read_text()
+        assert '"get_scene_tree"' in text
+
+    def test_generated_router_uses_screenshot_cmd(self, generated):
+        """godot_screenshot should use cmd 'screenshot' (CMD override)."""
+        text = (PLUGIN_DIR / "Generated" / "CommandRouter.g.cs").read_text()
+        assert '"screenshot"' in text
+        assert '"godot_screenshot"' not in text
+
+
+class TestCheckMode:
+    """generate.py --check exits 0 when generated files are up-to-date."""
+
+    def test_check_mode_exits_zero_after_generate(self, generated):
+        result = subprocess.run(
+            [PYTHON, str(GENERATE_SCRIPT), "--check"],
+            capture_output=True, text=True,
+        )
+        assert result.returncode == 0, (
+            f"generate.py --check failed:\n{result.stdout}\n{result.stderr}"
+        )
+
+    def test_check_mode_reports_ok(self, generated):
+        result = subprocess.run(
+            [PYTHON, str(GENERATE_SCRIPT), "--check"],
+            capture_output=True, text=True,
+        )
+        assert "ok" in result.stdout.lower() or "up-to-date" in result.stdout.lower(), (
+            f"Expected ok/up-to-date in output:\n{result.stdout}"
+        )

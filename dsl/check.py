@@ -1,4 +1,4 @@
-"""Parity checker: compare godot-tools.biome against server.py registered tools.
+"""Parity checker: compare godot-tools.biome against _generated_server.py registered tools.
 
 Usage:
     python dsl/check.py [--biome PATH] [--server PATH]
@@ -14,13 +14,14 @@ import parser as biome_parser  # noqa: E402
 
 _DEFAULT_BIOME = Path(__file__).parent / "godot-tools.biome"
 _DEFAULT_SERVER = (
-    Path(__file__).parent.parent / "server" / "src" / "godot_mcp" / "server.py"
+    Path(__file__).parent.parent
+    / "server" / "src" / "godot_mcp" / "tools" / "_generated_server.py"
 )
-_TOOL_PATTERN = re.compile(r"@mcp\.tool\(\)\nasync def (\w+)\(", re.MULTILINE)
+_TOOL_PATTERN = re.compile(r"async def (\w+)\(", re.MULTILINE)
 
 
 def get_server_tools(server_path: Path) -> set[str]:
-    """Extract tool names registered via @mcp.tool() in server.py."""
+    """Extract tool names from async def declarations in _generated_server.py."""
     text = server_path.read_text()
     return set(_TOOL_PATTERN.findall(text))
 
@@ -39,9 +40,9 @@ def check_parity(biome_tools: list, server_tools: set) -> list[str]:
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Check .biome catalog parity with server.py")
+    ap = argparse.ArgumentParser(description="Check .biome catalog parity with _generated_server.py")
     ap.add_argument("--biome", default=str(_DEFAULT_BIOME), help=".biome input file")
-    ap.add_argument("--server", default=str(_DEFAULT_SERVER), help="server.py path")
+    ap.add_argument("--server", default=str(_DEFAULT_SERVER), help="_generated_server.py path")
     args = ap.parse_args()
 
     biome = Path(args.biome)

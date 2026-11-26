@@ -354,7 +354,9 @@ class TestScreenshotCommands:
 
 class TestCommandRouterP13:
     def _read(self) -> str:
-        return (PLUGIN_ROOT / "CommandRouter.cs").read_text(encoding="utf-8")
+        cs = (PLUGIN_ROOT / "CommandRouter.cs").read_text(encoding="utf-8")
+        gen = (PLUGIN_ROOT / "Generated" / "CommandRouter.g.cs").read_text(encoding="utf-8")
+        return cs + gen
 
     def test_handles_find_nodes(self):
         assert "find_nodes" in self._read()
@@ -470,7 +472,9 @@ class TestSignalCommands:
 
 class TestCommandRouterP21:
     def _read(self) -> str:
-        return (PLUGIN_ROOT / "CommandRouter.cs").read_text(encoding="utf-8")
+        cs = (PLUGIN_ROOT / "CommandRouter.cs").read_text(encoding="utf-8")
+        gen = (PLUGIN_ROOT / "Generated" / "CommandRouter.g.cs").read_text(encoding="utf-8")
+        return cs + gen
 
     def test_handles_list_signals(self):
         assert "list_signals" in self._read()
@@ -543,7 +547,9 @@ class TestMaterialCommands:
 
 class TestCommandRouterP22:
     def _read(self) -> str:
-        return (PLUGIN_ROOT / "CommandRouter.cs").read_text(encoding="utf-8")
+        cs = (PLUGIN_ROOT / "CommandRouter.cs").read_text(encoding="utf-8")
+        gen = (PLUGIN_ROOT / "Generated" / "CommandRouter.g.cs").read_text(encoding="utf-8")
+        return cs + gen
 
     def test_handles_list_assets(self):
         assert "list_assets" in self._read()
@@ -600,7 +606,9 @@ class TestHeadlessCommands:
 
 class TestCommandRouterP26:
     def _read(self) -> str:
-        return (PLUGIN_ROOT / "CommandRouter.cs").read_text(encoding="utf-8")
+        cs = (PLUGIN_ROOT / "CommandRouter.cs").read_text(encoding="utf-8")
+        gen = (PLUGIN_ROOT / "Generated" / "CommandRouter.g.cs").read_text(encoding="utf-8")
+        return cs + gen
 
     def test_handles_get_editor_mode(self):
         assert "get_editor_mode" in self._read()
