@@ -662,3 +662,100 @@ TOOL fingerprint EDITOR RO "Hash the current scene state for before/after compar
   LEVEL 3
   ARG depth int DEFAULT 5 "Max depth to traverse for hashing"
 END
+
+# ── P2 Batch 4+5 ──────────────────────────────────────────────────────────────
+
+TOOL scan_scene VERIFY RO "Full scene audit: orphan nodes, missing scripts, naming conventions."
+  FORWARD
+  HANDLER ScanCommands
+  MODULE verify
+  LEVEL 4
+END
+
+TOOL render_probe RENDER RO "Explain why a 3D node is visible/invisible: check layers and parent chain."
+  FORWARD
+  HANDLER RenderCommands
+  MODULE render
+  LEVEL 4
+  ARG path str "Scene path to the Node3D"
+END
+
+TOOL debug_draw RENDER RW "Toggle editor debug draw mode (wireframe, overdraw, etc.)."
+  FORWARD
+  HANDLER RenderCommands
+  MODULE render
+  LEVEL 4
+  ARG mode str DEFAULT '' "Draw mode: wireframe, unshaded, overdraw, or empty to reset"
+END
+
+TOOL script_patch SCRIPTS RW "Surgical edit: replace a line range in a script file."
+  MODULE scripts
+  LEVEL 3
+  ARG path str "res:// path to the script file"
+  ARG start_line int "First line to replace (1-based)"
+  ARG end_line int "Last line to replace (inclusive)"
+  ARG content str "Replacement content"
+END
+
+TOOL compare_screenshots SCREENSHOT RO "Diff two base64 PNG screenshots and return similarity info."
+  MODULE screenshot_diff
+  LEVEL 4
+  ARG before str "Base64-encoded PNG before"
+  ARG after str "Base64-encoded PNG after"
+END
+
+TOOL simulate_input EDITOR RW "Simulate an input action in Play Mode."
+  FORWARD
+  HANDLER InputCommands
+  MODULE input_sim
+  LEVEL 4
+  ARG action str "Input action name (as defined in project)"
+  ARG pressed bool DEFAULT True "True to press, False to release"
+  ARG strength float DEFAULT 1.0 "Analog strength (0.0-1.0)"
+END
+
+TOOL export_project EDITOR RW "List export presets or trigger a project export."
+  FORWARD
+  HANDLER ExportCommands
+  MODULE export
+  LEVEL 4
+  ARG preset str DEFAULT '' "Export preset name (empty = list presets)"
+  ARG path str DEFAULT '' "Export output path"
+END
+
+TOOL doctor_extended EDITOR RO "Extended diagnostics: scene size, asset count, project settings, perf."
+  MODULE doctor
+  LEVEL 4
+END
+
+TOOL ui_snapshot EDITOR RO "Get Control hierarchy as text with rect info."
+  FORWARD
+  HANDLER UICommands
+  MODULE ui
+  LEVEL 3
+  ARG path str DEFAULT '' "Scene path of root Control node (empty = whole scene)"
+END
+
+TOOL batch_execute_atomic BATCH RW "Execute multiple commands atomically; undo all on first error."
+  FORWARD
+  HANDLER BatchCommand
+  MODULE batch
+  LEVEL 3
+  ARG ops str "Comma-separated commands or JSON array"
+END
+
+TOOL runtime_get_property EDITOR RO "Read a node property value during Play Mode."
+  FORWARD
+  HANDLER PlayCommands
+  MODULE play
+  LEVEL 4
+  ARG path str "Scene path of the node"
+  ARG prop str "Property name to read"
+END
+
+TOOL get_project_statistics EDITOR RO "Quick project stats: node count, script count, scene count."
+  FORWARD
+  HANDLER HeadlessCommands
+  MODULE editor
+  LEVEL 3
+END

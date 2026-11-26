@@ -12,11 +12,12 @@ public static class PlayCommands
         {
             return cmd switch
             {
-                "play_scene"      => PlayScene(id, json),
-                "stop_scene"      => StopScene(id),
-                "get_play_state"  => GetPlayState(id),
-                "get_remote_tree" => GetRemoteTree(id, json),
-                _                 => JsonHelper.Error(id, $"Unknown play cmd: {cmd}"),
+                "play_scene"           => PlayScene(id, json),
+                "stop_scene"           => StopScene(id),
+                "get_play_state"       => GetPlayState(id),
+                "get_remote_tree"      => GetRemoteTree(id, json),
+                "runtime_get_property" => RuntimeGetProperty(id, json),
+                _                      => JsonHelper.Error(id, $"Unknown play cmd: {cmd}"),
             };
         }
         catch (Exception ex)
@@ -67,5 +68,17 @@ public static class PlayCommands
         if (indent >= maxDepth) return;
         foreach (var child in node.GetChildren())
             AppendNode(sb, child, indent + 1, maxDepth);
+    }
+
+    private static string RuntimeGetProperty(string id, string json)
+    {
+        if (!EditorInterface.Singleton.IsPlayingScene())
+            return JsonHelper.Error(id, "not in play mode");
+        var path = JsonHelper.ExtractString(json, "path");
+        var prop = JsonHelper.ExtractString(json, "prop");
+        var node = NodeHelper.FindByPath(path);
+        if (node == null) return JsonHelper.Error(id, $"Node not found: {path}");
+        var value = node.Get(prop);
+        return JsonHelper.Ok(id, $"{prop}: {value}");
     }
 }
