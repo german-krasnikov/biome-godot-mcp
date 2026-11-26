@@ -247,8 +247,9 @@ class TestBiomeMCPPlugin:
         assert "using Godot" in self._read()
 
     def test_has_default_port_const(self):
-        """9600 must be a named constant, not a magic number."""
-        assert "DefaultPort" in self._read()
+        """9600 must be a named constant or settings call, not a magic number."""
+        text = self._read()
+        assert "DefaultPort" in text or "BiomeMCPSettings.GetPort()" in text
 
 
 # =============================================================================

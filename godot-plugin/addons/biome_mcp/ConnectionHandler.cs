@@ -17,6 +17,11 @@ public class ConnectionHandler
     private TcpListener? _listener;
     private CancellationTokenSource? _cts;
     private int _port;
+    private volatile int _clientCount;
+
+    public bool IsRunning => _cts != null && !_cts.IsCancellationRequested;
+    public bool IsClientConnected => _clientCount > 0;
+    public int Port => _port;
 
     public void Start(int port)
     {
@@ -61,6 +66,7 @@ public class ConnectionHandler
         using var _ = client;
         var stream = client.GetStream();
         var header = new byte[4];
+        Interlocked.Increment(ref _clientCount);
         Callable.From(() => GD.Print("[BiomeMCP] Client connected")).CallDeferred();
 
         try
@@ -107,6 +113,7 @@ public class ConnectionHandler
         catch { }
         finally
         {
+            Interlocked.Decrement(ref _clientCount);
             Callable.From(() => GD.Print("[BiomeMCP] Client disconnected")).CallDeferred();
         }
     }

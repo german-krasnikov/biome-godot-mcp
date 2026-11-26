@@ -236,3 +236,80 @@ def _dict_to_arg_schema(a: dict) -> ArgSchema:
 def parse_tools_typed(filepath: Path | str) -> list[ToolSchema]:
     """Parse a .biome file; return list of ToolSchema instances."""
     return [_dict_to_tool_schema(d) for d in parse_biome(filepath)]
+
+
+def parse_settings(filepath: Path | str) -> dict:
+    """Parse a SURFACE settings .biome file.
+
+    Returns dict with keys: settings, presets, states, substates.
+    """
+    settings: list[dict] = []
+    presets: list[dict] = []
+    states: list[dict] = []
+    substates: list[dict] = []
+
+    for raw in Path(filepath).read_text().splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or line.startswith("SURFACE") or line == "END":
+            continue
+
+        if line.startswith("SETTING "):
+            settings.append(_parse_setting_line(line))
+        elif line.startswith("PRESET "):
+            presets.append(_parse_preset_line(line))
+        elif line.startswith("STATE "):
+            states.append(_parse_state_line(line))
+        elif line.startswith("SUBSTATE "):
+            substates.append(_parse_state_line(line, prefix="SUBSTATE"))
+
+    return {"settings": settings, "presets": presets, "states": states, "substates": substates}
+
+
+def _parse_setting_line(line: str) -> dict:
+    """Parse: SETTING name type default "desc" [MIN n] [MAX n] [VALUES a,b,c]"""
+    q_close = line.rfind('"')
+    q_open = line.rfind('"', 0, q_close)
+    desc = line[q_open + 1:q_close]
+    before = line[:q_open].strip()
+    after = line[q_close + 1:].strip()
+
+    tokens = before.split()
+    name, type_, default = tokens[1], tokens[2], tokens[3]
+
+    result: dict = {"name": name, "type": type_, "default": default, "description": desc}
+
+    tail_tokens = after.split() if after else []
+    i = 0
+    while i < len(tail_tokens):
+        if tail_tokens[i] == "MIN" and i + 1 < len(tail_tokens):
+            result["min"] = int(tail_tokens[i + 1])
+            i += 2
+        elif tail_tokens[i] == "MAX" and i + 1 < len(tail_tokens):
+            result["max"] = int(tail_tokens[i + 1])
+            i += 2
+        elif tail_tokens[i] == "VALUES" and i + 1 < len(tail_tokens):
+            result["values"] = tail_tokens[i + 1].split(",")
+            i += 2
+        else:
+            i += 1
+
+    return result
+
+
+def _parse_preset_line(line: str) -> dict:
+    """Parse: PRESET name "description" """
+    q_close = line.rfind('"')
+    q_open = line.rfind('"', 0, q_close)
+    desc = line[q_open + 1:q_close]
+    tokens = line[:q_open].split()
+    return {"name": tokens[1], "description": desc}
+
+
+def _parse_state_line(line: str, prefix: str = "STATE") -> dict:
+    """Parse: STATE/SUBSTATE name "label" "sub" "pill" """
+    parts = line.split('"')
+    name = parts[0].split()[1]
+    label = parts[1] if len(parts) > 1 else ""
+    sub = parts[3] if len(parts) > 3 else ""
+    pill = parts[5] if len(parts) > 5 else ""
+    return {"name": name, "label": label, "sub": sub, "pill": pill}
