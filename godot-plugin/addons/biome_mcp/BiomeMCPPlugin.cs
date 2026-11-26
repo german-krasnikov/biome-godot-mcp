@@ -5,7 +5,6 @@ public partial class BiomeMCPPlugin : EditorPlugin
 {
     private ConnectionHandler?      _handler;
     private BiomeMCPStatusPanel?    _statusPanel;
-    private BiomeMCPSettingsWindow? _settingsWindow;
     private Button?                 _bottomButton;
 
     public override void _EnterTree()
@@ -20,33 +19,41 @@ public partial class BiomeMCPPlugin : EditorPlugin
         _statusPanel = new BiomeMCPStatusPanel();
         _statusPanel.Initialize(_handler);
         _bottomButton = AddControlToBottomPanel(_statusPanel, $"{BiomeLabel.DisplayName} Status");
-        if (_bottomButton != null)
-            GD.Print($"[{BiomeLabel.Tag}] Status panel added");
-        else
-            GD.PrintErr($"[{BiomeLabel.Tag}] Failed to add status panel");
 
-        _settingsWindow = new BiomeMCPSettingsWindow();
-        AddControlToDock(DockSlot.RightUl, _settingsWindow);
+        AddToolMenuItem($"{BiomeLabel.DisplayName} Settings", Callable.From(OpenSettings));
     }
 
     public override void _ExitTree()
     {
+        RemoveToolMenuItem($"{BiomeLabel.DisplayName} Settings");
+
         if (_statusPanel != null)
         {
             RemoveControlFromBottomPanel(_statusPanel);
             _statusPanel.QueueFree();
         }
 
-        if (_settingsWindow != null)
-        {
-#pragma warning disable CS0618
-            RemoveControlFromDocks(_settingsWindow);
-#pragma warning restore CS0618
-            _settingsWindow.QueueFree();
-        }
-
         _handler?.Stop();
         PluginContext.Plugin = null;
         GD.Print($"[{BiomeLabel.Tag}] Plugin stopped");
+    }
+
+    private void OpenSettings()
+    {
+        var window = new Window
+        {
+            Title = $"{BiomeLabel.DisplayName} Settings",
+            Size = new Vector2I(400, 600),
+            Transient = true,
+            Exclusive = false,
+        };
+        var settings = new BiomeMCPSettingsWindow();
+        window.AddChild(settings);
+        window.CloseRequested += () =>
+        {
+            window.QueueFree();
+        };
+        EditorInterface.Singleton.GetBaseControl().AddChild(window);
+        window.PopupCentered();
     }
 }
