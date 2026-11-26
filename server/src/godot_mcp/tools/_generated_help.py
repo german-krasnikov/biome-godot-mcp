@@ -86,6 +86,12 @@ TOOL_DOCS: dict = {
         'example': "describe_node(path='example')",
         'related': [],
     },
+    'set_active': {
+        'summary': "Enable or disable a node's processing via process_mode.",
+        'args': {'path': 'Scene path of the node', 'active': 'True to enable (Inherit), False to disable (Disabled)'},
+        'example': "set_active(path='example')",
+        'related': [],
+    },
     'move_node_transform': {
         'summary': 'Set position/rotation/scale on a 2D or 3D node.',
         'args': {'path': 'Scene path of the node', 'position': "Comma-separated position (e.g. 1,2,3) (default '')", 'rotation': "Comma-separated rotation in degrees (default '')", 'scale': "Comma-separated scale (default '')"},
@@ -122,10 +128,22 @@ TOOL_DOCS: dict = {
         'example': "get_console_since(mark_id='example')",
         'related': [],
     },
+    'console_clear': {
+        'summary': 'Clear the in-memory console log buffer.',
+        'args': {},
+        'example': 'console_clear()',
+        'related': [],
+    },
     'godot_screenshot': {
         'summary': 'Capture the editor viewport as base64 PNG.',
         'args': {},
         'example': 'godot_screenshot()',
+        'related': [],
+    },
+    'screenshot_game': {
+        'summary': 'Capture a screenshot from the game viewport (Play Mode only).',
+        'args': {},
+        'example': 'screenshot_game()',
         'related': [],
     },
     'godot_batch': {
@@ -230,6 +248,12 @@ TOOL_DOCS: dict = {
         'example': 'is_compiling()',
         'related': [],
     },
+    'build_csharp': {
+        'summary': 'Run dotnet build on the Godot project and return results.',
+        'args': {'project_path': "Project path (empty = use connected project) (default '')"},
+        'example': "build_csharp(project_path='example')",
+        'related': [],
+    },
     'verify_after_change': {
         'summary': 'Verify the project after a mutation: script errors + compile status.',
         'args': {},
@@ -294,6 +318,18 @@ TOOL_DOCS: dict = {
         'summary': "Check if Play Mode is running. Returns 'playing' or 'stopped'.",
         'args': {},
         'example': 'get_play_state()',
+        'related': [],
+    },
+    'get_remote_tree': {
+        'summary': 'Get the scene tree in Play Mode (remote tree with node states).',
+        'args': {'depth': 'Max depth (default 3)'},
+        'example': 'get_remote_tree(depth=1)',
+        'related': [],
+    },
+    'get_performance_monitors': {
+        'summary': 'Get Godot Performance counters: FPS, draw calls, objects, etc.',
+        'args': {'monitors': "Comma-separated monitor names (empty = all common ones) (default '')"},
+        'example': "get_performance_monitors(monitors='example')",
         'related': [],
     },
     'undo_last': {

@@ -152,6 +152,17 @@ TOOL_CATALOG: dict = {
             {'name': 'path', 'type': 'str', 'default': None, 'description': 'Scene path like /root/Enemy', 'required': True}
         ],
     },
+    'set_active': {
+        'name': 'set_active',
+        'category': 'OBJECTS',
+        'effect': 'RW',
+        'summary': "Enable or disable a node's processing via process_mode.",
+        'level': 2,
+        'args': [
+            {'name': 'path', 'type': 'str', 'default': None, 'description': 'Scene path of the node', 'required': True},
+            {'name': 'active', 'type': 'bool', 'default': None, 'description': 'True to enable (Inherit), False to disable (Disabled)', 'required': True}
+        ],
+    },
     'move_node_transform': {
         'name': 'move_node_transform',
         'category': 'OBJECTS',
@@ -217,12 +228,28 @@ TOOL_CATALOG: dict = {
             {'name': 'count', 'type': 'int', 'default': 500, 'description': 'Max entries', 'required': False}
         ],
     },
+    'console_clear': {
+        'name': 'console_clear',
+        'category': 'CONSOLE',
+        'effect': 'RW',
+        'summary': 'Clear the in-memory console log buffer.',
+        'level': 2,
+        'args': [],
+    },
     'godot_screenshot': {
         'name': 'godot_screenshot',
         'category': 'SCREENSHOT',
         'effect': 'RO',
         'summary': 'Capture the editor viewport as base64 PNG.',
         'level': 1,
+        'args': [],
+    },
+    'screenshot_game': {
+        'name': 'screenshot_game',
+        'category': 'SCREENSHOT',
+        'effect': 'RO',
+        'summary': 'Capture a screenshot from the game viewport (Play Mode only).',
+        'level': 4,
         'args': [],
     },
     'godot_batch': {
@@ -411,6 +438,16 @@ TOOL_CATALOG: dict = {
         'level': 4,
         'args': [],
     },
+    'build_csharp': {
+        'name': 'build_csharp',
+        'category': 'COMPILE',
+        'effect': 'RO',
+        'summary': 'Run dotnet build on the Godot project and return results.',
+        'level': 4,
+        'args': [
+            {'name': 'project_path', 'type': 'str', 'default': '', 'description': 'Project path (empty = use connected project)', 'required': False}
+        ],
+    },
     'verify_after_change': {
         'name': 'verify_after_change',
         'category': 'VERIFY',
@@ -510,6 +547,26 @@ TOOL_CATALOG: dict = {
         'summary': "Check if Play Mode is running. Returns 'playing' or 'stopped'.",
         'level': 2,
         'args': [],
+    },
+    'get_remote_tree': {
+        'name': 'get_remote_tree',
+        'category': 'EDITOR',
+        'effect': 'RO',
+        'summary': 'Get the scene tree in Play Mode (remote tree with node states).',
+        'level': 4,
+        'args': [
+            {'name': 'depth', 'type': 'int', 'default': 3, 'description': 'Max depth', 'required': False}
+        ],
+    },
+    'get_performance_monitors': {
+        'name': 'get_performance_monitors',
+        'category': 'EDITOR',
+        'effect': 'RO',
+        'summary': 'Get Godot Performance counters: FPS, draw calls, objects, etc.',
+        'level': 4,
+        'args': [
+            {'name': 'monitors', 'type': 'str', 'default': '', 'description': 'Comma-separated monitor names (empty = all common ones)', 'required': False}
+        ],
     },
     'undo_last': {
         'name': 'undo_last',
