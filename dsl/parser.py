@@ -7,6 +7,8 @@ ARG supports optional AS <internal_name> for kwarg remapping.
 import ast
 from pathlib import Path
 
+from biome_editor.tool_schema import ArgSchema, ToolEffect, ToolSchema
+
 _NO_DEFAULT = object()  # sentinel: arg has no default value
 
 
@@ -189,3 +191,48 @@ def _parse_const_value(raw: str) -> tuple:
         return int(raw), "int"
     except ValueError:
         return raw, "str"
+
+
+def _dict_to_tool_schema(d: dict) -> ToolSchema:
+    """Convert a parse_biome dict to a ToolSchema instance."""
+    effect = ToolEffect(d["effect"]) if d["effect"] else ToolEffect.RO
+    args = [_dict_to_arg_schema(a) for a in d["args"]]
+    return ToolSchema(
+        name=d["name"],
+        category=d["category"],
+        effect=effect,
+        summary=d["summary"],
+        args=args,
+        forward=d.get("forward", False),
+        handler=d.get("handler") or "",
+        module=d.get("module") or "",
+        func=d.get("func") or "",
+        cmd=d.get("cmd") or "",
+        level=d.get("level") if d.get("level") is not None else 5,
+        tags=d.get("tags") or [],
+        blast=d.get("blast"),
+        expect=d.get("expect"),
+        reads=d.get("reads") or [],
+        actions=d.get("actions") or [],
+    )
+
+
+def _dict_to_arg_schema(a: dict) -> ArgSchema:
+    """Convert an arg dict to an ArgSchema instance."""
+    if a.get("required"):
+        default_str = None
+    else:
+        raw = a["default"]
+        default_str = None if raw is None else str(raw)
+    return ArgSchema(
+        name=a["name"],
+        type=a["type"],
+        default=default_str,
+        description=a.get("description", ""),
+        internal_name=a.get("internal_name"),
+    )
+
+
+def parse_tools_typed(filepath: Path | str) -> list[ToolSchema]:
+    """Parse a .biome file; return list of ToolSchema instances."""
+    return [_dict_to_tool_schema(d) for d in parse_biome(filepath)]
