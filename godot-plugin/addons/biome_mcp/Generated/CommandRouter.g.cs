@@ -69,6 +69,11 @@ public static partial class CommandRouter
             "search_files" => FilesystemCommands.Handle(json),
             "get_project_setting" => SettingsCommands.Handle(json),
             "set_project_setting" => SettingsCommands.Handle(json),
+            "animation_player" => AnimationCommands.Handle(json),
+            "particle_system" => ParticleCommands.Handle(json),
+            "environment" => EnvironmentCommands.Handle(json),
+            "rescan_filesystem" => AssetCommands.Handle(json),
+            "fingerprint" => FingerprintCommands.Handle(json),
             _ => null,
         };
     }

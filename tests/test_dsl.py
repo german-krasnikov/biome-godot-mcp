@@ -15,8 +15,8 @@ TOOLS_DIR = ROOT / "server" / "src" / "godot_mcp" / "tools"
 PLUGIN_DIR = ROOT / "godot-plugin" / "addons" / "biome_mcp"
 PYTHON = sys.executable
 
-EXPECTED_TOOLS = 67  # updated after adding 6 P2 batch-2 tools
-EXPECTED_FORWARD_TOOLS = 62  # tools forwarded to C# (67 - 5 pure-Python)
+EXPECTED_TOOLS = 73  # updated after adding 6 P2 batch-3 tools
+EXPECTED_FORWARD_TOOLS = 67  # tools forwarded to C# (73 - 6 pure-Python)
 PURE_PYTHON_TOOLS = {"console_mark", "set_effort", "get_effort", "godot_help", "build_csharp"}
 
 

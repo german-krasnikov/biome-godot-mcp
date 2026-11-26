@@ -684,4 +684,72 @@ TOOL_CATALOG: dict = {
             {'name': 'tool_name', 'type': 'str', 'default': None, 'description': 'Tool name (omit for full list)', 'required': False}
         ],
     },
+    'animation_player': {
+        'name': 'animation_player',
+        'category': 'MEDIA',
+        'effect': 'RW',
+        'summary': 'Control AnimationPlayer: list clips, play, stop, pause, seek.',
+        'level': 3,
+        'args': [
+            {'name': 'path', 'type': 'str', 'default': None, 'description': 'Scene path to AnimationPlayer node', 'required': True},
+            {'name': 'action', 'type': 'str', 'default': 'get', 'description': 'Action: get, play, stop, pause, seek', 'required': False},
+            {'name': 'clip', 'type': 'str', 'default': '', 'description': 'Animation clip name (for play/seek)', 'required': False},
+            {'name': 'time', 'type': 'float', 'default': 0.0, 'description': 'Seek position in seconds', 'required': False}
+        ],
+    },
+    'particle_system': {
+        'name': 'particle_system',
+        'category': 'MEDIA',
+        'effect': 'RW',
+        'summary': 'Control GPUParticles2D/3D: get params, set param, restart, stop.',
+        'level': 4,
+        'args': [
+            {'name': 'path', 'type': 'str', 'default': None, 'description': 'Scene path to GPUParticles2D or GPUParticles3D node', 'required': True},
+            {'name': 'action', 'type': 'str', 'default': 'get', 'description': 'Action: get, set, restart, stop', 'required': False},
+            {'name': 'param', 'type': 'str', 'default': '', 'description': 'Particle parameter name (for set)', 'required': False},
+            {'name': 'value', 'type': 'str', 'default': '', 'description': 'New value for the parameter (for set)', 'required': False}
+        ],
+    },
+    'environment': {
+        'name': 'environment',
+        'category': 'MEDIA',
+        'effect': 'RW',
+        'summary': 'Get or set WorldEnvironment / Camera3D environment properties.',
+        'level': 4,
+        'args': [
+            {'name': 'path', 'type': 'str', 'default': None, 'description': 'Scene path to WorldEnvironment or Camera3D node', 'required': True},
+            {'name': 'action', 'type': 'str', 'default': 'get', 'description': 'Action: get, set', 'required': False},
+            {'name': 'param', 'type': 'str', 'default': '', 'description': 'Environment parameter name (for set)', 'required': False},
+            {'name': 'value', 'type': 'str', 'default': '', 'description': 'New value for the parameter (for set)', 'required': False}
+        ],
+    },
+    'rescan_filesystem': {
+        'name': 'rescan_filesystem',
+        'category': 'ASSETS',
+        'effect': 'RW',
+        'summary': 'Trigger a full editor filesystem rescan (EditorFileSystem.Scan).',
+        'level': 3,
+        'args': [],
+    },
+    'scene_diff': {
+        'name': 'scene_diff',
+        'category': 'EDITOR',
+        'effect': 'RO',
+        'summary': 'Compute a text diff between two scene tree snapshots.',
+        'level': 4,
+        'args': [
+            {'name': 'before', 'type': 'str', 'default': None, 'description': 'First scene tree snapshot (text)', 'required': True},
+            {'name': 'after', 'type': 'str', 'default': None, 'description': 'Second scene tree snapshot (text)', 'required': True}
+        ],
+    },
+    'fingerprint': {
+        'name': 'fingerprint',
+        'category': 'EDITOR',
+        'effect': 'RO',
+        'summary': 'Hash the current scene state for before/after comparison.',
+        'level': 3,
+        'args': [
+            {'name': 'depth', 'type': 'int', 'default': 5, 'description': 'Max depth to traverse for hashing', 'required': False}
+        ],
+    },
 }

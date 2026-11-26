@@ -35,3 +35,9 @@ async def import_asset(path: str) -> str:
     """Trigger an asset scan to import or re-import the file at path."""
     result = await _bridge.send("import_asset", {"path": path})
     return result.get("data", "")
+
+
+async def rescan_filesystem() -> str:
+    """Trigger a full editor filesystem rescan (EditorFileSystem.Scan)."""
+    result = await _bridge.send("rescan_filesystem", {})
+    return result.get("data", "")
