@@ -158,6 +158,59 @@ class TestAssetLibInstall:
             result = await m.asset_lib_install("1")
         assert "err" in result.lower() or "failed" in result.lower()
 
+    async def test_asset_id_url_encoded(self):
+        """URL injection: asset_id with special chars must be percent-encoded."""
+        from godot_mcp.tools import asset_lib as m
+        captured_urls = []
+        def fake_open(req, *a, **kw):
+            captured_urls.append(req.full_url if hasattr(req, "full_url") else str(req))
+            resp = MagicMock()
+            resp.read.return_value = b'{"download_url":"http://x.com/a.zip","title":"T"}'
+            resp.__enter__ = lambda s: s
+            resp.__exit__ = MagicMock(return_value=False)
+            return resp
+        with patch("urllib.request.urlopen", fake_open):
+            with patch("godot_mcp.tools.asset_lib._download_and_extract", AsyncMock(return_value="ok")):
+                await m.asset_lib_install("123/../../etc/passwd")
+        # The asset_id must be encoded — raw slashes must NOT appear in the path segment
+        assert all("/etc/passwd" not in u for u in captured_urls)
+
+
+class TestDownloadAndExtract:
+    async def test_zipslip_blocked(self):
+        """ZipSlip: zip entry escaping dest via ../ must be rejected."""
+        import io
+        import zipfile
+        from godot_mcp.tools import asset_lib as m
+
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as zf:
+            zf.writestr("../evil.txt", "pwned")
+        zip_bytes = buf.getvalue()
+
+        def fake_open(req, *a, **kw):
+            resp = MagicMock()
+            resp.read.return_value = zip_bytes
+            resp.__enter__ = lambda s: s
+            resp.__exit__ = MagicMock(return_value=False)
+            return resp
+
+        with patch("urllib.request.urlopen", fake_open):
+            result = await m._download_and_extract("http://x.com/a.zip", "res://addons/")
+        assert "error" in result.lower() or "traversal" in result.lower() or "blocked" in result.lower()
+
+    async def test_path_traversal_in_dest_blocked(self):
+        """Path traversal: dest_path with .. must be rejected."""
+        from godot_mcp.tools import asset_lib as m
+        result = await m._download_and_extract.__wrapped__("http://x.com/a.zip", "res://../../etc/") \
+            if hasattr(m._download_and_extract, "__wrapped__") \
+            else await m._download_and_extract("http://x.com/a.zip", "res://../../etc/")
+        # We expect an error or no network call; test via mocked path
+        # Simpler: mock the urlopen so it never fires
+        with patch("urllib.request.urlopen", side_effect=AssertionError("should not reach network")):
+            result = await m._download_and_extract("http://x.com/a.zip", "../../etc/")
+        assert "error" in result.lower() or "invalid" in result.lower()
+
 
 # ── record_input ──────────────────────────────────────────────────────────────
 

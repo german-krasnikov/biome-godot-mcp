@@ -269,6 +269,22 @@ class TestApplyTemplate:
         result = await m.apply_template("any_name", params="key=value")
         assert isinstance(result, str)
 
+    async def test_path_traversal_in_name_blocked(self):
+        """Path traversal: template name with ../ must be rejected before filesystem access."""
+        from godot_mcp.tools import templates as m
+        b = _bridge({"ok": True, "data": ""})
+        m.register(b)
+        result = await m.apply_template("../../../etc/passwd")
+        assert "error" in result.lower() or "invalid" in result.lower()
+
+    async def test_slash_in_name_blocked(self):
+        """Slash in template name must be rejected."""
+        from godot_mcp.tools import templates as m
+        b = _bridge({"ok": True, "data": ""})
+        m.register(b)
+        result = await m.apply_template("subdir/evil")
+        assert "error" in result.lower() or "invalid" in result.lower()
+
 
 # ── shader_manage ─────────────────────────────────────────────────────────────
 
