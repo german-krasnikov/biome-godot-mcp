@@ -35,9 +35,11 @@ from generate_safety import (  # noqa: E402
     generate_blast, generate_expect, generate_reads, generate_tags,
 )
 from generate_protocol import generate_protocol_py, generate_protocol_cs  # noqa: E402
+from generate_settings import generate_settings_py, generate_settings_cs  # noqa: E402
 
 _DEFAULT_BIOME = Path(__file__).parent / "godot-tools.biome"
 _DEFAULT_PROTOCOL_BIOME = Path(__file__).parent / "protocol.biome"
+_DEFAULT_SETTINGS_BIOME = Path(__file__).parent / "settings.biome"
 _DEFAULT_OUT = Path(__file__).parent.parent / "server" / "src" / "godot_mcp" / "tools"
 _DEFAULT_ROUTER_OUT = (
     Path(__file__).parent.parent
@@ -54,11 +56,15 @@ def _check_file(path: Path, expected: str) -> str | None:
 
 
 def check_mode(biome: Path, out_dir: Path, router_out: Path,
-               protocol_biome: Path | None = None) -> int:
+               protocol_biome: Path | None = None,
+               settings_biome: Path | None = None) -> int:
     tools = biome_parser.parse_biome(biome)
     if protocol_biome is None:
         protocol_biome = biome.parent / "protocol.biome"
+    if settings_biome is None:
+        settings_biome = biome.parent / "settings.biome"
     consts = biome_parser.parse_protocol(protocol_biome)
+    settings_data = biome_parser.parse_settings(settings_biome)
 
     checks = [
         (out_dir / "_generated_catalog.py", generate_catalog(tools)),
@@ -70,11 +76,13 @@ def check_mode(biome: Path, out_dir: Path, router_out: Path,
         (out_dir / "_generated_reads.py", generate_reads(tools)),
         (out_dir / "_generated_expect.py", generate_expect(tools)),
         (out_dir / "_generated_protocol.py", generate_protocol_py(consts)),
+        (out_dir / "_generated_settings.py", generate_settings_py(settings_data)),
         (router_out / "CommandRouter.g.cs", generate_router(tools)),
         (router_out / "Protocol.g.cs", generate_protocol_cs(consts)),
         (router_out / "ToolMeta.g.cs", generate_tool_meta_cs(tools)),
         (router_out / "ActionReads.g.cs", generate_action_reads_cs(tools)),
         (router_out / "ToolRoster.g.cs", generate_tool_roster_cs(tools)),
+        (router_out / "Settings.g.cs", generate_settings_cs(settings_data)),
     ]
     issues = [_check_file(p, c) for p, c in checks if _check_file(p, c)]
     if issues:
@@ -90,6 +98,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description="Generate tool catalog from .biome file")
     ap.add_argument("--biome", default=str(_DEFAULT_BIOME))
     ap.add_argument("--protocol-biome", default=str(_DEFAULT_PROTOCOL_BIOME))
+    ap.add_argument("--settings-biome", default=str(_DEFAULT_SETTINGS_BIOME))
     ap.add_argument("--out-dir", default=str(_DEFAULT_OUT))
     ap.add_argument("--router-out", default=str(_DEFAULT_ROUTER_OUT))
     ap.add_argument("--check", action="store_true")
@@ -100,16 +109,20 @@ def main() -> None:
     out = Path(args.out_dir)
     router_out = Path(args.router_out)
 
+    settings_biome = Path(args.settings_biome)
+
     if args.check:
-        sys.exit(check_mode(biome, out, router_out, protocol_biome))
+        sys.exit(check_mode(biome, out, router_out, protocol_biome, settings_biome))
 
     out.mkdir(parents=True, exist_ok=True)
     router_out.mkdir(parents=True, exist_ok=True)
 
     tools = biome_parser.parse_biome(biome)
     consts = biome_parser.parse_protocol(protocol_biome)
+    settings_data = biome_parser.parse_settings(settings_biome)
     print(f"Parsed {len(tools)} tools from {biome}")
     print(f"Parsed {len(consts)} protocol constants from {protocol_biome}")
+    print(f"Parsed {len(settings_data['settings'])} settings + {len(settings_data['states'])} states from {settings_biome}")
 
     py_files = [
         ("_generated_catalog.py", generate_catalog(tools)),
@@ -121,6 +134,7 @@ def main() -> None:
         ("_generated_reads.py", generate_reads(tools)),
         ("_generated_expect.py", generate_expect(tools)),
         ("_generated_protocol.py", generate_protocol_py(consts)),
+        ("_generated_settings.py", generate_settings_py(settings_data)),
     ]
     for name, content in py_files:
         (out / name).write_text(content)
@@ -132,6 +146,7 @@ def main() -> None:
         ("ToolMeta.g.cs", generate_tool_meta_cs(tools)),
         ("ActionReads.g.cs", generate_action_reads_cs(tools)),
         ("ToolRoster.g.cs", generate_tool_roster_cs(tools)),
+        ("Settings.g.cs", generate_settings_cs(settings_data)),
     ]
     for name, content in cs_files:
         (router_out / name).write_text(content)

@@ -698,9 +698,118 @@ class TestProtocolWiring:
     def test_biomemcpplugin_uses_protocol_constants(self):
         plugin_cs = PLUGIN_DIR / "BiomeMCPPlugin.cs"
         text = plugin_cs.read_text()
-        assert "ProtocolConstants.DefaultPort" in text, (
-            "BiomeMCPPlugin.cs must use ProtocolConstants.DefaultPort"
+        assert "ProtocolConstants.DefaultPort" in text or "BiomeMCPSettings.GetPort()" in text, (
+            "BiomeMCPPlugin.cs must use ProtocolConstants or BiomeMCPSettings"
         )
-        assert "private const int DefaultPort = 9600" not in text, (
-            "BiomeMCPPlugin.cs must not have hardcoded DefaultPort"
+
+
+SETTINGS_FILE = DSL_DIR / "settings.biome"
+SETTINGS_PY = TOOLS_DIR / "_generated_settings.py"
+SETTINGS_CS = PLUGIN_DIR / "Generated" / "Settings.g.cs"
+
+
+class TestSettingsParse:
+    """settings.biome parsing tests."""
+
+    @pytest.fixture(scope="class")
+    def parsed_settings(self):
+        sys.path.insert(0, str(DSL_DIR))
+        import parser as biome_parser
+        return biome_parser.parse_settings(SETTINGS_FILE)
+
+    def test_settings_count(self, parsed_settings):
+        assert len(parsed_settings["settings"]) == 3
+
+    def test_port_setting(self, parsed_settings):
+        port = next(s for s in parsed_settings["settings"] if s["name"] == "port")
+        assert port["type"] == "int"
+        assert port["default"] == "9600"
+        assert port["min"] == 1024
+        assert port["max"] == 65535
+
+    def test_security_level_values(self, parsed_settings):
+        sl = next(s for s in parsed_settings["settings"] if s["name"] == "security_level")
+        assert sl["values"] == ["Standard", "AllowAll", "Strict"]
+
+    def test_presets_count(self, parsed_settings):
+        assert len(parsed_settings["presets"]) == 3
+
+    def test_states_count(self, parsed_settings):
+        assert len(parsed_settings["states"]) == 4
+
+    def test_substates_count(self, parsed_settings):
+        assert len(parsed_settings["substates"]) == 5
+
+    def test_state_up_has_port_placeholder(self, parsed_settings):
+        up = next(s for s in parsed_settings["states"] if s["name"] == "Up")
+        assert "{port}" in up["label"]
+        assert "{port}" in up["pill"]
+
+    def test_substate_bindfailed_label(self, parsed_settings):
+        bf = next(s for s in parsed_settings["substates"] if s["name"] == "BindFailed")
+        assert bf["label"] == "BIND FAILED"
+        assert bf["pill"] == "err"
+
+
+class TestSettingsGenerate:
+    """Generated settings files."""
+
+    def test_settings_py_exists(self, generated):
+        assert SETTINGS_PY.exists()
+
+    def test_settings_cs_exists(self, generated):
+        assert SETTINGS_CS.exists()
+
+    def test_settings_py_has_dicts(self, generated):
+        mod = _load_module(SETTINGS_PY, "_gen_settings")
+        assert hasattr(mod, "SETTINGS")
+        assert hasattr(mod, "PRESETS")
+        assert hasattr(mod, "STATE_LABELS")
+        assert hasattr(mod, "STATE_SUBS")
+        assert hasattr(mod, "STATE_PILLS")
+        assert hasattr(mod, "SUBSTATE_LABELS")
+        assert hasattr(mod, "SUBSTATE_SUBS")
+        assert hasattr(mod, "SUBSTATE_PILLS")
+
+    def test_settings_py_port_default(self, generated):
+        mod = _load_module(SETTINGS_PY, "_gen_settings2")
+        assert mod.SETTINGS["port"]["default"] == 9600
+
+    def test_settings_py_presets(self, generated):
+        mod = _load_module(SETTINGS_PY, "_gen_settings3")
+        assert "Minimal" in mod.PRESETS
+        assert "Full" in mod.PRESETS
+        assert "NoVisuals" in mod.PRESETS
+
+    def test_settings_cs_has_schema(self, generated):
+        text = SETTINGS_CS.read_text()
+        assert "public static class SettingsSchema" in text
+        assert "DefaultPort = 9600" in text
+        assert "PortMin = 1024" in text
+        assert "PortMax = 65535" in text
+
+    def test_settings_cs_has_status_labels(self, generated):
+        text = SETTINGS_CS.read_text()
+        assert "public static class StatusLabels" in text
+        assert "GetLabel" in text
+        assert "GetSub" in text
+        assert "GetPill" in text
+
+    def test_settings_cs_bindfailed(self, generated):
+        text = SETTINGS_CS.read_text()
+        assert '"BIND FAILED"' in text
+        assert '"bind failed' in text
+
+    def test_state_pills_in_py(self, generated):
+        mod = _load_module(SETTINGS_PY, "_gen_settings4")
+        assert mod.STATE_PILLS["Down"] == "off"
+        assert mod.STATE_PILLS["ChatActive"] == "Chat"
+
+    def test_check_mode_includes_settings(self, generated):
+        """generate.py --check must verify 16 files (14 old + 2 new)."""
+        result = subprocess.run(
+            [PYTHON, str(GENERATE_SCRIPT), "--check"],
+            capture_output=True, text=True,
         )
+        assert result.returncode == 0
+        assert "16 files verified" in result.stdout

@@ -1,0 +1,39 @@
+SURFACE settings
+# Shared editor settings — base definitions for all engine plugins.
+# Source of truth for settings keys, defaults, states, and status labels.
+# python dsl/generate.py regenerates _generated_settings.py + Settings.g.cs
+
+# ── Settings ──────────────────────────────────────────────────────────
+# SETTING name type default "description" [MIN n] [MAX n] [VALUES a,b,c]
+
+SETTING port            int    9600       "MCP server port"        MIN 1024 MAX 65535
+SETTING security_level  enum   AllowAll   "Security level"         VALUES Standard,AllowAll,Strict
+SETTING mutation_mode   bool   true       "Allow scene mutations"
+
+# ── Presets ───────────────────────────────────────────────────────────
+# PRESET name "description"
+
+PRESET Minimal    "Only core tools"
+PRESET Full       "All tools enabled"
+PRESET NoVisuals  "No visual/media tools"
+
+# ── Connection states ─────────────────────────────────────────────────
+# STATE name "label" "subtitle" "pill_suffix"
+# {port} placeholder replaced at runtime
+
+STATE Down        "OFFLINE"           "server stopped"               "off"
+STATE Listen      "LISTENING"         "no client"                    "..."
+STATE Up          "ONLINE :{port}"    "client connected"             ":{port}"
+STATE ChatActive  "CHAT MODE"         "chat backend active"          "Chat"
+
+# ── Substates (override label/sub/pill when active) ───────────────────
+# SUBSTATE name "label_override" "sub_override" "pill_override"
+# Empty string = fall through to STATE value
+
+SUBSTATE OK             ""                    ""                             ""
+SUBSTATE Compiling      ""                    "compiling — clients wait"     "..."
+SUBSTATE PortMismatch   ""                    "port fallback — check config" ":{port}"
+SUBSTATE BindFailed     "BIND FAILED"         "bind failed — port in use"    "err"
+SUBSTATE CompileFailed  "COMPILE ERROR"       "compile failed"               "err"
+
+END
