@@ -9,38 +9,54 @@ public partial class BiomeMCPStatusPanel : HBoxContainer
     private static readonly Color ColorUp     = new(0.26f, 0.96f, 0.45f);
 
     private ConnectionHandler? _handler;
-    private ColorRect _dot  = null!;
-    private Label     _pill = null!;
-    private Label     _sub  = null!;
+    private ColorRect? _dot;
+    private Label?     _pill;
+    private Label?     _sub;
+    private Timer?     _timer;
 
-    /// <summary>Call once after creation, before adding to the scene tree.</summary>
-    public void Initialize(ConnectionHandler handler)
+    public void Initialize(ConnectionHandler handler) => _handler = handler;
+
+    public override void _EnterTree()
     {
-        _handler = handler;
+        CustomMinimumSize = new Vector2(300, 30);
 
         _dot = new ColorRect
         {
-            CustomMinimumSize = new Vector2(10, 10),
+            CustomMinimumSize = new Vector2(12, 12),
             SizeFlagsVertical = SizeFlags.ShrinkCenter,
         };
-
-        _pill = new Label();
-        _sub  = new Label { Modulate = new Color(1f, 1f, 1f, 0.6f) };
+        _pill = new Label { SizeFlagsVertical = SizeFlags.ShrinkCenter };
+        _sub  = new Label
+        {
+            SizeFlagsVertical = SizeFlags.ShrinkCenter,
+            Modulate = new Color(1f, 1f, 1f, 0.6f),
+        };
 
         AddChild(_dot);
+        AddChild(new Control { CustomMinimumSize = new Vector2(6, 0) });
         AddChild(_pill);
+        AddChild(new Control { CustomMinimumSize = new Vector2(8, 0) });
         AddChild(_sub);
 
-        var timer = new Timer { WaitTime = 1.0, Autostart = true };
-        timer.Timeout += UpdateStatus;
-        AddChild(timer);
+        _timer = new Timer { WaitTime = 1.0, Autostart = true };
+        _timer.Timeout += UpdateStatus;
+        AddChild(_timer);
 
         UpdateStatus();
     }
 
+    public override void _ExitTree()
+    {
+        if (_timer != null)
+        {
+            _timer.Timeout -= UpdateStatus;
+            _timer = null;
+        }
+    }
+
     private void UpdateStatus()
     {
-        if (_handler == null) return;
+        if (_handler == null || _dot == null || _pill == null || _sub == null) return;
         var state = DeriveState();
         var port  = _handler.Port;
 
@@ -50,14 +66,13 @@ public partial class BiomeMCPStatusPanel : HBoxContainer
             "Listen" => ColorListen,
             _        => ColorDown,
         };
-        _pill.Text = StatusLabels.GetPill(state, "", port, "BiomeMCP");
+        _pill.Text = StatusLabels.GetPill(state, "", port, BiomeLabel.DisplayName);
         _sub.Text  = StatusLabels.GetSub(state, "");
     }
 
     private string DeriveState()
     {
         if (_handler == null || !_handler.IsRunning) return "Down";
-        // ChatActive: reserved for future chat backend integration
         return _handler.IsClientConnected ? "Up" : "Listen";
     }
 }

@@ -67,6 +67,19 @@ public static class BiomeMCPSettings
         ProjectSettings.Save();
     }
 
+    // ── Emoji label ────────────────────────────────────────────────────────
+    public static bool GetUseEmoji()
+    {
+        const string key = Prefix + "use_emoji";
+        return !ProjectSettings.HasSetting(key) || (bool)ProjectSettings.GetSetting(key);
+    }
+
+    public static void SetUseEmoji(bool enabled)
+    {
+        ProjectSettings.SetSetting(Prefix + "use_emoji", enabled);
+        ProjectSettings.Save();
+    }
+
     private static bool IsValidToolName(string name) =>
         !string.IsNullOrWhiteSpace(name) && !name.Contains('/') && !name.Contains('\\');
 }

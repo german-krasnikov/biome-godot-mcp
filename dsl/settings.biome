@@ -9,6 +9,7 @@ SURFACE settings
 SETTING port            int    9600       "MCP server port"        MIN 1024 MAX 65535
 SETTING security_level  enum   AllowAll   "Security level"         VALUES Standard,AllowAll,Strict
 SETTING mutation_mode   bool   true       "Allow scene mutations"
+SETTING use_emoji       bool   true       "Emoji labels in UI and logs"
 
 # ── Presets ───────────────────────────────────────────────────────────
 # PRESET name "description"

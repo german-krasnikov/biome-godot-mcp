@@ -39,7 +39,7 @@ public class ConnectionHandler
             int bindPort = attempt < maxAttempts ? port : FindFreePort(port);
             if (bindPort < 0)
             {
-                GD.PrintErr("[BiomeMCP] No free port found");
+                GD.PrintErr($"[{BiomeLabel.Tag}] No free port found");
                 _listener = null;
                 return;
             }
@@ -52,7 +52,7 @@ public class ConnectionHandler
                 _port = bindPort;
                 if (bindPort != port)
                 {
-                    GD.Print($"[BiomeMCP] Port {port} unavailable, using fallback :{bindPort}");
+                    GD.Print($"[{BiomeLabel.Tag}] Port {port} unavailable, using fallback :{bindPort}");
                     PortFallback = true;
                 }
                 break;
@@ -64,7 +64,7 @@ public class ConnectionHandler
 
                 if (attempt < maxAttempts - 1)
                 {
-                    GD.Print($"[BiomeMCP] Port {bindPort} busy, retry {attempt + 1}/{maxAttempts}...");
+                    GD.Print($"[{BiomeLabel.Tag}] Port {bindPort} busy, retry {attempt + 1}/{maxAttempts}...");
                     Thread.Sleep(baseDelay * (attempt + 1));
                 }
             }
@@ -72,7 +72,7 @@ public class ConnectionHandler
 
         if (_listener == null)
         {
-            GD.PrintErr($"[BiomeMCP] Failed to bind after {maxAttempts} attempts");
+            GD.PrintErr($"[{BiomeLabel.Tag}] Failed to bind after {maxAttempts} attempts");
             return;
         }
 
@@ -125,7 +125,7 @@ public class ConnectionHandler
             catch (ObjectDisposedException) { break; }
             catch (Exception ex)
             {
-                Callable.From(() => GD.PrintErr($"[BiomeMCP] Accept error: {ex.Message}")).CallDeferred();
+                Callable.From(() => GD.PrintErr($"[{BiomeLabel.Tag}] Accept error: {ex.Message}")).CallDeferred();
                 await Task.Delay(100, token).ConfigureAwait(false);
                 continue;
             }
@@ -141,7 +141,7 @@ public class ConnectionHandler
         var stream = client.GetStream();
         var header = new byte[4];
         Interlocked.Increment(ref _clientCount);
-        Callable.From(() => GD.Print("[BiomeMCP] Client connected")).CallDeferred();
+        Callable.From(() => GD.Print($"[{BiomeLabel.Tag}] Client connected")).CallDeferred();
 
         try
         {
@@ -186,12 +186,12 @@ public class ConnectionHandler
         catch (OperationCanceledException) { }
         catch (Exception ex)
         {
-            Callable.From(() => GD.PrintErr($"[BiomeMCP] Client error: {ex.Message}")).CallDeferred();
+            Callable.From(() => GD.PrintErr($"[{BiomeLabel.Tag}] Client error: {ex.Message}")).CallDeferred();
         }
         finally
         {
             Interlocked.Decrement(ref _clientCount);
-            Callable.From(() => GD.Print("[BiomeMCP] Client disconnected")).CallDeferred();
+            Callable.From(() => GD.Print($"[{BiomeLabel.Tag}] Client disconnected")).CallDeferred();
         }
     }
 }

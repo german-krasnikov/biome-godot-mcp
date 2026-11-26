@@ -5,6 +5,7 @@ SETTINGS = {
     "port": {"type": "int", "default": 9600, "description": "MCP server port", "min": 1024, "max": 65535},
     "security_level": {"type": "enum", "default": 'AllowAll', "description": "Security level", "values": ['Standard', 'AllowAll', 'Strict']},
     "mutation_mode": {"type": "bool", "default": True, "description": "Allow scene mutations"},
+    "use_emoji": {"type": "bool", "default": True, "description": "Emoji labels in UI and logs"},
 }
 
 PRESETS = {
