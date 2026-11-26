@@ -13,7 +13,10 @@ public static class NodeHelper
 
         var parts = trimmed.Split('/');
         int start = 0;
-        if (parts.Length > 0 && parts[0] == root.Name.ToString()) start = 1;
+        // Skip "/root" prefix (Godot scene tree virtual root)
+        if (parts.Length > 0 && parts[0] == "root") start = 1;
+        // Skip scene root name (e.g. "/Main/Camera3D" when root is "Main")
+        if (start < parts.Length && parts[start] == root.Name.ToString()) start++;
 
         var current = root;
         for (int i = start; i < parts.Length; i++)
