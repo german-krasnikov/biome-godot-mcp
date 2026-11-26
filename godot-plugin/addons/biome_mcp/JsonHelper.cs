@@ -14,10 +14,13 @@ public static class JsonHelper
     /// <summary>Extract a string value for <paramref name="key"/> from a flat JSON object.</summary>
     public static string ExtractString(string json, string key)
     {
-        var needle = $"\"{key}\":\"";
+        var needle = $"\"{key}\":";
         int start = json.IndexOf(needle, System.StringComparison.Ordinal);
         if (start < 0) return string.Empty;
         start += needle.Length;
+        while (start < json.Length && json[start] == ' ') start++;
+        if (start >= json.Length || json[start] != '"') return string.Empty;
+        start++;
         var sb = new StringBuilder();
         for (int i = start; i < json.Length; i++)
         {
@@ -84,10 +87,13 @@ public static class JsonHelper
     /// <summary>Extract a JSON array of strings for <paramref name="key"/>.</summary>
     public static string[] ExtractStringArray(string json, string key)
     {
-        var needle = $"\"{key}\":[";
+        var needle = $"\"{key}\":";
         int start = json.IndexOf(needle, System.StringComparison.Ordinal);
         if (start < 0) return System.Array.Empty<string>();
         start += needle.Length;
+        while (start < json.Length && json[start] == ' ') start++;
+        if (start >= json.Length || json[start] != '[') return System.Array.Empty<string>();
+        start++;
         int end = json.IndexOf(']', start);
         if (end < 0) return System.Array.Empty<string>();
         var inner = json.Substring(start, end - start);
