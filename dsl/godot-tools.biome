@@ -1,0 +1,216 @@
+SURFACE tools
+# Godot Biome MCP tool catalog — single source of truth.
+# Format: TOOL name CATEGORY EFFECT "summary"
+#           LEVEL n | ALWAYS
+#           ARG name type [DEFAULT value|'value'] "description"
+#         END
+# LEVEL ALWAYS = visible at all effort levels regardless of slider.
+# LEVEL 1-4    = minimum effort level to expose the tool.
+# No LEVEL (level 5) = visible only at max effort.
+
+# ── Scene ────────────────────────────────────────────────────────────────────
+
+TOOL get_scene_tree SCENE RO "Get the scene tree with optional depth limit."
+  LEVEL 1
+  ARG depth int DEFAULT 3 "Max depth"
+END
+
+TOOL find_nodes SCENE RO "Find nodes matching a glob pattern and optional type filter."
+  LEVEL 2
+  ARG pattern str "Glob pattern (e.g. Enemy*)"
+  ARG type_filter str DEFAULT '' "Node type filter"
+END
+
+# ── Objects ───────────────────────────────────────────────────────────────────
+
+TOOL get_node_properties OBJECTS RO "Get all properties of a node at the given scene path."
+  LEVEL 2
+  ARG path str "Scene path like /root/Enemy"
+END
+
+TOOL set_property OBJECTS RW "Set a property on a node."
+  LEVEL 1
+  ARG path str "Scene path"
+  ARG prop str "Property name"
+  ARG value str "New value"
+END
+
+TOOL create_node OBJECTS RW "Create a new node under parent path."
+  LEVEL 2
+  ARG node_type str "Godot node type (e.g. Node3D)"
+  ARG parent str "Parent scene path"
+  ARG name str "Node name"
+END
+
+TOOL delete_node OBJECTS RW "Delete (QueueFree) the node at the given scene path."
+  LEVEL 2
+  ARG path str "Scene path to delete"
+END
+
+# ── Console ───────────────────────────────────────────────────────────────────
+
+TOOL get_console CONSOLE RO "Get the last N console log entries from Godot."
+  LEVEL 1
+  ARG count int DEFAULT 50 "Number of entries"
+END
+
+TOOL console_mark CONSOLE RW "Create a console watermark. Returns mark_id."
+  LEVEL 5
+  ARG label str DEFAULT '' "Optional label"
+END
+
+TOOL get_console_since CONSOLE RO "Get console entries after a watermark."
+  LEVEL 5
+  ARG mark_id str "Mark ID from console_mark"
+  ARG count int DEFAULT 500 "Max entries"
+END
+
+# ── Screenshot ────────────────────────────────────────────────────────────────
+
+TOOL godot_screenshot SCREENSHOT RO "Capture the editor viewport as base64 PNG."
+  LEVEL 1
+END
+
+# ── Batch ─────────────────────────────────────────────────────────────────────
+
+TOOL godot_batch BATCH RW "Execute multiple commands in one round-trip."
+  LEVEL 1
+  ARG ops list "List of operation dicts"
+END
+
+# ── Signals ───────────────────────────────────────────────────────────────────
+
+TOOL list_signals SIGNALS RO "List all signals defined on the node at path."
+  LEVEL 3
+  ARG path str "Scene path"
+END
+
+TOOL wire_signal SIGNALS RW "Connect a signal on a node to a method on another node."
+  LEVEL 3
+  ARG path str "Source node path"
+  ARG signal str "Signal name"
+  ARG target_path str "Target node path"
+  ARG target_method str "Method name on target"
+END
+
+TOOL get_signal_connections SIGNALS RO "Get all connections for the named signal on the node at path."
+  LEVEL 3
+  ARG path str "Scene path"
+  ARG signal str "Signal name"
+END
+
+# ── Assets ────────────────────────────────────────────────────────────────────
+
+TOOL list_assets ASSETS RO "List assets in a folder, optionally filtered by extension."
+  LEVEL 3
+  ARG path str DEFAULT 'res://' "Folder path"
+  ARG ext str DEFAULT None "Extension filter (e.g. .tscn)"
+END
+
+TOOL get_asset_info ASSETS RO "Get type and dependency info for an asset."
+  LEVEL 3
+  ARG path str "Asset path (e.g. res://scenes/main.tscn)"
+END
+
+TOOL create_resource ASSETS RW "Create a new .tres resource of the given Godot type."
+  LEVEL 4
+  ARG resource_type str "Godot resource class (e.g. ShaderMaterial)"
+  ARG path str "res:// save path"
+  ARG properties dict DEFAULT None "Optional property dict"
+END
+
+TOOL import_asset ASSETS RW "Trigger an asset filesystem scan to import or re-import a file."
+  LEVEL 4
+  ARG path str "Asset path"
+END
+
+# ── Materials ─────────────────────────────────────────────────────────────────
+
+TOOL get_material MATERIALS RO "Get properties of the material at the given resource path."
+  LEVEL 4
+  ARG path str "Resource path (e.g. res://materials/my.tres)"
+END
+
+TOOL set_material_property MATERIALS RW "Set a property on a material resource and save it."
+  LEVEL 4
+  ARG path str "Resource path"
+  ARG prop str "Property name"
+  ARG value str "New value"
+END
+
+# ── Playtest ──────────────────────────────────────────────────────────────────
+
+TOOL run_playtest PLAYTEST RW "Run a Playtest DSL script against the current Godot scene."
+  LEVEL 2
+  ARG script str DEFAULT None "DSL script string"
+  ARG path str DEFAULT None "Path to .playtest file"
+  ARG timeout float DEFAULT 30 "Max seconds"
+  ARG abort_on_fail bool DEFAULT True "Stop on first failure"
+END
+
+# ── Testing ───────────────────────────────────────────────────────────────────
+
+TOOL run_tests TESTING RW "Run GUT tests. Returns run_id for use with get_test_run."
+  LEVEL 4
+  ARG name_filter str DEFAULT None "Test name filter"
+  ARG path str DEFAULT None "Test path"
+END
+
+TOOL get_test_run TESTING RO "Get results for a previously started test run."
+  LEVEL 4
+  ARG run_id str "Run ID from run_tests"
+END
+
+TOOL run_tests_wait TESTING RW "Run GUT tests and wait for results. Returns pass/fail summary."
+  LEVEL 4
+  ARG name_filter str DEFAULT None "Test name filter"
+  ARG path str DEFAULT None "Test path"
+  ARG timeout float DEFAULT 120 "Max seconds"
+END
+
+# ── Compile ───────────────────────────────────────────────────────────────────
+
+TOOL get_script_errors COMPILE RO "Get GDScript parse errors for a specific file or the whole project."
+  LEVEL 4
+  ARG path str DEFAULT '' "File path (empty = whole project)"
+END
+
+TOOL is_compiling COMPILE RO "Check if the editor filesystem is currently scanning."
+  LEVEL 4
+END
+
+# ── Verify ────────────────────────────────────────────────────────────────────
+
+TOOL verify_after_change VERIFY RO "Verify the project after a mutation: script errors + compile status."
+  LEVEL 4
+END
+
+TOOL validate_references VERIFY RO "Scan scene and resource files for broken ExtResource references."
+  LEVEL 4
+END
+
+# ── Editor ────────────────────────────────────────────────────────────────────
+
+TOOL get_editor_mode EDITOR RO "Get the current editor display mode: 'headless' or 'gui'."
+  LEVEL 4
+END
+
+TOOL get_project_path EDITOR RO "Get the absolute path of the currently open Godot project."
+  LEVEL 4
+END
+
+# ── Meta ──────────────────────────────────────────────────────────────────────
+
+TOOL set_effort META RW "Set effort level 1-5 to control how many tools are visible. Lower = fewer tools."
+  LEVEL ALWAYS
+  ARG level int "Effort level (1-5)"
+END
+
+TOOL get_effort META RO "Get the current effort level (1-5)."
+  LEVEL ALWAYS
+END
+
+TOOL godot_help META RO "Get documentation for a tool, or list all available tools when tool_name is omitted."
+  LEVEL ALWAYS
+  ARG tool_name str DEFAULT None "Tool name (omit for full list)"
+END
