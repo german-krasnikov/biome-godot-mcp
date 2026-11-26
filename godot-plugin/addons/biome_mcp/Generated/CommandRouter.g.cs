@@ -93,6 +93,11 @@ public static partial class CommandRouter
             "audio_bus" => AudioCommands.Handle(json),
             "tilemap_edit" => TileMapCommands.Handle(json),
             "runtime_set_property" => PlayCommands.Handle(json),
+            "record_input" => RecordCommands.Handle(json),
+            "replay_input" => RecordCommands.Handle(json),
+            "runtime_call" => PlayCommands.Handle(json),
+            "game_logs" => ConsoleCommands.Handle(json),
+            "get_groups" => SceneCommands.Handle(json),
             _ => null,
         };
     }

@@ -870,3 +870,90 @@ TOOL runtime_set_property EDITOR RW "Set a node property value during Play Mode.
   ARG prop str "Property name to set"
   ARG value str "New value as string"
 END
+
+TOOL asset_lib_search ASSETS RO "Search Godot Asset Library via REST API."
+  MODULE asset_lib
+  LEVEL 4
+  ARG query str "Search query string"
+  ARG category str DEFAULT '' "Category filter (optional)"
+END
+
+TOOL asset_lib_install ASSETS RW "Download and install an asset from the Asset Library into addons/."
+  MODULE asset_lib
+  LEVEL 4
+  ARG asset_id str "Asset Library asset ID"
+  ARG path str DEFAULT 'res://addons/' "Destination path in project"
+END
+
+TOOL record_input EDITOR RW "Start, stop, or query status of input event recording."
+  FORWARD
+  HANDLER RecordCommands
+  MODULE input_sim
+  LEVEL 4
+  ARG action str DEFAULT 'start' "Action: start, stop, status"
+END
+
+TOOL replay_input EDITOR RW "Replay a list of previously recorded input events."
+  FORWARD
+  HANDLER RecordCommands
+  MODULE input_sim
+  LEVEL 4
+  ARG events str "Recorded events string from record_input stop"
+END
+
+TOOL assert_node_state VERIFY RO "Assert a node property matches an expected value outside Playtest DSL."
+  MODULE verify
+  LEVEL 3
+  ARG path str "Scene path of the node"
+  ARG prop str "Property name to check"
+  ARG expected str "Expected value as string"
+  ARG op str DEFAULT '==' "Comparison operator: ==, !=, >, <, >=, <="
+END
+
+TOOL runtime_call EDITOR RW "Call a method on a node during Play Mode."
+  FORWARD
+  HANDLER PlayCommands
+  MODULE play
+  LEVEL 4
+  ARG path str "Scene path of the node"
+  ARG method str "Method name to call"
+  ARG args str DEFAULT '' "Method arguments as comma-separated values"
+END
+
+TOOL wait_until EDITOR RO "Poll a node property until it matches expected value or timeout expires."
+  MODULE play
+  LEVEL 4
+  ARG path str "Scene path of the node"
+  ARG prop str "Property name to watch"
+  ARG expected str "Expected value as string"
+  ARG timeout float DEFAULT 10.0 "Timeout in seconds"
+  ARG op str DEFAULT '==' "Comparison operator: ==, !=, >, <, >=, <="
+END
+
+TOOL wait_for_node EDITOR RO "Poll the scene tree until a node at path exists or timeout expires."
+  MODULE play
+  LEVEL 4
+  ARG path str "Scene path to wait for"
+  ARG timeout float DEFAULT 10.0 "Timeout in seconds"
+END
+
+TOOL game_logs CONSOLE RO "Get in-game log entries from the Play Mode log buffer."
+  FORWARD
+  HANDLER ConsoleCommands
+  MODULE console
+  LEVEL 4
+  ARG count int DEFAULT 50 "Number of recent entries to return"
+END
+
+TOOL job_status EDITOR RO "Check the status of a background job (export, bake, test run)."
+  MODULE jobs
+  LEVEL 4
+  ARG job_id str DEFAULT '' "Job ID to query; empty returns all jobs"
+END
+
+TOOL get_groups OBJECTS RO "List all node groups in the scene and which nodes belong to each."
+  FORWARD
+  HANDLER SceneCommands
+  MODULE scene
+  LEVEL 3
+END

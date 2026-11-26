@@ -1010,4 +1010,124 @@ TOOL_CATALOG: dict = {
             {'name': 'value', 'type': 'str', 'default': None, 'description': 'New value as string', 'required': True}
         ],
     },
+    'asset_lib_search': {
+        'name': 'asset_lib_search',
+        'category': 'ASSETS',
+        'effect': 'RO',
+        'summary': 'Search Godot Asset Library via REST API.',
+        'level': 4,
+        'args': [
+            {'name': 'query', 'type': 'str', 'default': None, 'description': 'Search query string', 'required': True},
+            {'name': 'category', 'type': 'str', 'default': '', 'description': 'Category filter (optional)', 'required': False}
+        ],
+    },
+    'asset_lib_install': {
+        'name': 'asset_lib_install',
+        'category': 'ASSETS',
+        'effect': 'RW',
+        'summary': 'Download and install an asset from the Asset Library into addons/.',
+        'level': 4,
+        'args': [
+            {'name': 'asset_id', 'type': 'str', 'default': None, 'description': 'Asset Library asset ID', 'required': True},
+            {'name': 'path', 'type': 'str', 'default': 'res://addons/', 'description': 'Destination path in project', 'required': False}
+        ],
+    },
+    'record_input': {
+        'name': 'record_input',
+        'category': 'EDITOR',
+        'effect': 'RW',
+        'summary': 'Start, stop, or query status of input event recording.',
+        'level': 4,
+        'args': [
+            {'name': 'action', 'type': 'str', 'default': 'start', 'description': 'Action: start, stop, status', 'required': False}
+        ],
+    },
+    'replay_input': {
+        'name': 'replay_input',
+        'category': 'EDITOR',
+        'effect': 'RW',
+        'summary': 'Replay a list of previously recorded input events.',
+        'level': 4,
+        'args': [
+            {'name': 'events', 'type': 'str', 'default': None, 'description': 'Recorded events string from record_input stop', 'required': True}
+        ],
+    },
+    'assert_node_state': {
+        'name': 'assert_node_state',
+        'category': 'VERIFY',
+        'effect': 'RO',
+        'summary': 'Assert a node property matches an expected value outside Playtest DSL.',
+        'level': 3,
+        'args': [
+            {'name': 'path', 'type': 'str', 'default': None, 'description': 'Scene path of the node', 'required': True},
+            {'name': 'prop', 'type': 'str', 'default': None, 'description': 'Property name to check', 'required': True},
+            {'name': 'expected', 'type': 'str', 'default': None, 'description': 'Expected value as string', 'required': True},
+            {'name': 'op', 'type': 'str', 'default': '==', 'description': 'Comparison operator: ==, !=, >, <, >=, <=', 'required': False}
+        ],
+    },
+    'runtime_call': {
+        'name': 'runtime_call',
+        'category': 'EDITOR',
+        'effect': 'RW',
+        'summary': 'Call a method on a node during Play Mode.',
+        'level': 4,
+        'args': [
+            {'name': 'path', 'type': 'str', 'default': None, 'description': 'Scene path of the node', 'required': True},
+            {'name': 'method', 'type': 'str', 'default': None, 'description': 'Method name to call', 'required': True},
+            {'name': 'args', 'type': 'str', 'default': '', 'description': 'Method arguments as comma-separated values', 'required': False}
+        ],
+    },
+    'wait_until': {
+        'name': 'wait_until',
+        'category': 'EDITOR',
+        'effect': 'RO',
+        'summary': 'Poll a node property until it matches expected value or timeout expires.',
+        'level': 4,
+        'args': [
+            {'name': 'path', 'type': 'str', 'default': None, 'description': 'Scene path of the node', 'required': True},
+            {'name': 'prop', 'type': 'str', 'default': None, 'description': 'Property name to watch', 'required': True},
+            {'name': 'expected', 'type': 'str', 'default': None, 'description': 'Expected value as string', 'required': True},
+            {'name': 'timeout', 'type': 'float', 'default': 10.0, 'description': 'Timeout in seconds', 'required': False},
+            {'name': 'op', 'type': 'str', 'default': '==', 'description': 'Comparison operator: ==, !=, >, <, >=, <=', 'required': False}
+        ],
+    },
+    'wait_for_node': {
+        'name': 'wait_for_node',
+        'category': 'EDITOR',
+        'effect': 'RO',
+        'summary': 'Poll the scene tree until a node at path exists or timeout expires.',
+        'level': 4,
+        'args': [
+            {'name': 'path', 'type': 'str', 'default': None, 'description': 'Scene path to wait for', 'required': True},
+            {'name': 'timeout', 'type': 'float', 'default': 10.0, 'description': 'Timeout in seconds', 'required': False}
+        ],
+    },
+    'game_logs': {
+        'name': 'game_logs',
+        'category': 'CONSOLE',
+        'effect': 'RO',
+        'summary': 'Get in-game log entries from the Play Mode log buffer.',
+        'level': 4,
+        'args': [
+            {'name': 'count', 'type': 'int', 'default': 50, 'description': 'Number of recent entries to return', 'required': False}
+        ],
+    },
+    'job_status': {
+        'name': 'job_status',
+        'category': 'EDITOR',
+        'effect': 'RO',
+        'summary': 'Check the status of a background job (export, bake, test run).',
+        'level': 4,
+        'args': [
+            {'name': 'job_id', 'type': 'str', 'default': '', 'description': 'Job ID to query; empty returns all jobs', 'required': False}
+        ],
+    },
+    'get_groups': {
+        'name': 'get_groups',
+        'category': 'OBJECTS',
+        'effect': 'RO',
+        'summary': 'List all node groups in the scene and which nodes belong to each.',
+        'level': 3,
+        'args': [],
+    },
 }

@@ -14,6 +14,7 @@ public static class SceneCommands
             return cmd switch
             {
                 "find_nodes" => FindNodes(id, json),
+                "get_groups" => GetGroups(id),
                 _            => JsonHelper.Error(id, $"Unknown scene cmd: {cmd}"),
             };
         }
@@ -46,5 +47,39 @@ public static class SceneCommands
             sb.Append($"{NodeHelper.GetScenePath(node)} [{node.GetClass()}]");
         }
         return JsonHelper.Ok(id, sb.Length > 0 ? sb.ToString() : "(no matches)");
+    }
+
+    private static string GetGroups(string id)
+    {
+        var root = EditorInterface.Singleton.GetEditedSceneRoot();
+        if (root == null) return JsonHelper.Error(id, "No scene open");
+
+        var groups = new System.Collections.Generic.Dictionary<string, List<string>>();
+        CollectGroups(root, groups);
+
+        if (groups.Count == 0)
+            return JsonHelper.Ok(id, "(no groups)");
+
+        var sb = new StringBuilder();
+        foreach (var kv in groups)
+        {
+            if (sb.Length > 0) sb.Append('\n');
+            sb.Append($"{kv.Key}: {string.Join(", ", kv.Value)}");
+        }
+        return JsonHelper.Ok(id, sb.ToString());
+    }
+
+    private static void CollectGroups(Node node,
+        System.Collections.Generic.Dictionary<string, List<string>> groups)
+    {
+        foreach (var group in node.GetGroups())
+        {
+            var gName = group.ToString();
+            if (!groups.ContainsKey(gName))
+                groups[gName] = new List<string>();
+            groups[gName].Add(NodeHelper.GetScenePath(node));
+        }
+        foreach (Node child in node.GetChildren())
+            CollectGroups(child, groups);
     }
 }

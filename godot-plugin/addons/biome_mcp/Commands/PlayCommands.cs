@@ -18,6 +18,7 @@ public static class PlayCommands
                 "get_remote_tree"      => GetRemoteTree(id, json),
                 "runtime_get_property" => RuntimeGetProperty(id, json),
                 "runtime_set_property" => RuntimeSetProperty(id, json),
+                "runtime_call"         => RuntimeCall(id, json),
                 _                      => JsonHelper.Error(id, $"Unknown play cmd: {cmd}"),
             };
         }
@@ -94,5 +95,29 @@ public static class PlayCommands
         if (node == null) return JsonHelper.Error(id, $"Node not found: {path}");
         node.Set(prop, Variant.From(value));
         return JsonHelper.Ok(id, $"set {prop}={value}");
+    }
+
+    private static string RuntimeCall(string id, string json)
+    {
+        if (!EditorInterface.Singleton.IsPlayingScene())
+            return JsonHelper.Error(id, "not in play mode");
+        var path   = JsonHelper.ExtractString(json, "path");
+        var method = JsonHelper.ExtractString(json, "method");
+        var args   = JsonHelper.ExtractString(json, "args");
+        var node   = NodeHelper.FindByPath(path);
+        if (node == null) return JsonHelper.Error(id, $"Node not found: {path}");
+        if (string.IsNullOrEmpty(args))
+        {
+            node.Call(method);
+        }
+        else
+        {
+            var parts = args.Split(',', System.StringSplitOptions.RemoveEmptyEntries);
+            var varArgs = new Godot.Collections.Array();
+            foreach (var p in parts)
+                varArgs.Add(Variant.From(p.Trim()));
+            node.Callv(method, varArgs);
+        }
+        return JsonHelper.Ok(id, $"called: {method}");
     }
 }

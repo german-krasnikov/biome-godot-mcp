@@ -20,3 +20,9 @@ async def find_nodes(pattern: str, type_filter: str = "") -> str:
         args["type_filter"] = type_filter
     result = await _bridge.send("find_nodes", args)
     return result.get("data", "")
+
+
+async def get_groups() -> str:
+    """List all node groups in the scene and which nodes belong to each."""
+    result = await _bridge.send("get_groups", {})
+    return result.get("data", "")

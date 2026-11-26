@@ -90,3 +90,25 @@ def _find_cycles(deps: dict[str, list[str]]) -> list[list[str]]:
         if script not in visited:
             dfs(script)
     return cycles
+
+
+async def assert_node_state(path: str, prop: str, expected: str, op: str = "==") -> str:
+    """Assert a node's property matches expected value. Returns pass/fail."""
+    result = await _bridge.send("runtime_get_property", {"path": path, "prop": prop})
+    raw = result.get("data", "")
+    # Data format: "prop: value"
+    actual = raw.split(":", 1)[-1].strip() if ":" in raw else raw.strip()
+    passed = _compare(actual, expected, op)
+    if passed:
+        return f"pass: {path}|{prop} {op} {expected}"
+    return f"fail: {path}|{prop} is '{actual}', expected {op} '{expected}'"
+
+
+def _compare(actual: str, expected: str, op: str) -> bool:
+    """Compare two values as strings (falling back to float if possible)."""
+    try:
+        a, e = float(actual), float(expected)
+        return {"==": a == e, "!=": a != e, ">": a > e, "<": a < e,
+                ">=": a >= e, "<=": a <= e}.get(op, False)
+    except ValueError:
+        return {"==": actual == expected, "!=": actual != expected}.get(op, actual == expected)

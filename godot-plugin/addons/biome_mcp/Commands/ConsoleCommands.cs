@@ -36,6 +36,7 @@ public static class ConsoleCommands
                 "get_console"       => GetConsole(id, json),
                 "get_console_since" => GetConsoleSince(id, json),
                 "console_clear"     => ConsoleClear(id),
+                "game_logs"         => GameLogs(id, json),
                 _                   => JsonHelper.Error(id, $"Unknown console cmd: {cmd}"),
             };
         }
@@ -87,5 +88,22 @@ public static class ConsoleCommands
     {
         lock (_lock) { _entries.Clear(); }
         return JsonHelper.Ok(id, "cleared");
+    }
+
+    /// <summary>Get game-side logs from Play Mode in-memory buffer.</summary>
+    private static string GameLogs(string id, string json)
+    {
+        int count = JsonHelper.ExtractInt(json, "count", 50);
+        lock (_lock)
+        {
+            int start = Math.Max(0, _entries.Count - count);
+            var sb = new StringBuilder();
+            for (int i = start; i < _entries.Count; i++)
+            {
+                if (sb.Length > 0) sb.Append('\n');
+                sb.Append($"[{_entries[i].Level}] {_entries[i].Message}");
+            }
+            return JsonHelper.Ok(id, sb.Length > 0 ? sb.ToString() : "(no game logs)");
+        }
     }
 }
