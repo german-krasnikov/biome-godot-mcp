@@ -72,7 +72,7 @@ public static class InspectCommands
         if (groups.Count > 0) sb.AppendLine($"groups: {string.Join(", ", groups)}");
 
         var meta = node.GetMetaList();
-        if (meta.Length > 0) sb.AppendLine($"meta: {string.Join(", ", meta)}");
+        if (meta.Count > 0) sb.AppendLine($"meta: {string.Join(", ", meta)}");
 
         sb.AppendLine($"children: {node.GetChildCount()}");
 
