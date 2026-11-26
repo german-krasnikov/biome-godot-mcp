@@ -14,4 +14,4 @@ EFFORT_LEVELS: dict = {
     5: None,
 }
 
-ALWAYS_VISIBLE: set = {'get_effort', 'godot_help', 'set_effort'}
+ALWAYS_VISIBLE: set = {'get_effort', 'godot_help', 'set_effort', 'sync_godot'}
