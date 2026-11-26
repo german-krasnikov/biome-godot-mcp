@@ -718,7 +718,7 @@ class TestSettingsParse:
         return biome_parser.parse_settings(SETTINGS_FILE)
 
     def test_settings_count(self, parsed_settings):
-        assert len(parsed_settings["settings"]) == 3
+        assert len(parsed_settings["settings"]) == 4
 
     def test_port_setting(self, parsed_settings):
         port = next(s for s in parsed_settings["settings"] if s["name"] == "port")
