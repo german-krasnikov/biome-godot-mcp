@@ -39,3 +39,9 @@ async def console_clear() -> str:
     """Clear the in-memory console log buffer."""
     result = await _bridge.send("console_clear", {})
     return result.get("data", "")
+
+
+async def game_logs(count: int = 50) -> str:
+    """Get in-game log entries from the Play Mode log buffer."""
+    result = await _bridge.send("game_logs", {"count": count})
+    return result.get("data", "")
