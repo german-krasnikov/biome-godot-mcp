@@ -674,88 +674,88 @@ TOOL_DOCS: dict = {
         'example': 'sync_godot(timeout=1.0)',
         'related': [],
     },
-    'animation_list': {
+    'list_animations': {
         'summary': 'List animations on an AnimationPlayer.',
         'args': {'path': 'AnimationPlayer node path'},
-        'example': "animation_list(path='example')",
+        'example': "list_animations(path='example')",
         'related': [],
     },
-    'animation_play': {
+    'play_animation': {
         'summary': 'Play an animation.',
         'args': {'path': 'AnimationPlayer node path', 'name': 'Animation name', 'speed': 'Playback speed (default 1.0)'},
-        'example': "animation_play(path='example')",
+        'example': "play_animation(path='example')",
         'related': [],
     },
-    'animation_stop': {
+    'stop_animation': {
         'summary': 'Stop the current animation.',
         'args': {'path': 'AnimationPlayer node path'},
-        'example': "animation_stop(path='example')",
+        'example': "stop_animation(path='example')",
         'related': [],
     },
-    'animation_get': {
+    'get_animation': {
         'summary': 'Get animation details (tracks, length).',
         'args': {'path': 'AnimationPlayer node path', 'name': 'Animation name'},
-        'example': "animation_get(path='example')",
+        'example': "get_animation(path='example')",
         'related': [],
     },
-    'vfx_get': {
+    'get_vfx': {
         'summary': 'Get particle system properties.',
         'args': {'path': 'GPUParticles3D/CPUParticles3D node path'},
-        'example': "vfx_get(path='example')",
+        'example': "get_vfx(path='example')",
         'related': [],
     },
-    'vfx_set': {
+    'set_vfx': {
         'summary': 'Set a particle system property.',
         'args': {'path': 'Particle node path', 'prop': 'Property name', 'value': 'New value'},
-        'example': "vfx_set(path='example')",
+        'example': "set_vfx(path='example')",
         'related': [],
     },
-    'vfx_play': {
+    'play_vfx': {
         'summary': 'Start emitting particles.',
         'args': {'path': 'Particle node path'},
-        'example': "vfx_play(path='example')",
+        'example': "play_vfx(path='example')",
         'related': [],
     },
-    'vfx_stop': {
+    'stop_vfx': {
         'summary': 'Stop emitting particles.',
         'args': {'path': 'Particle node path'},
-        'example': "vfx_stop(path='example')",
+        'example': "stop_vfx(path='example')",
         'related': [],
     },
-    'timeline_list_tracks': {
+    'list_timeline_tracks': {
         'summary': 'List tracks in an animation.',
         'args': {'path': 'AnimationPlayer node path', 'animation': 'Animation name'},
-        'example': "timeline_list_tracks(path='example')",
+        'example': "list_timeline_tracks(path='example')",
         'related': [],
     },
-    'timeline_add_track': {
+    'add_timeline_track': {
         'summary': 'Add a track to an animation.',
         'args': {'path': 'AnimationPlayer node path', 'animation': 'Animation name', 'type': 'Track type (value, method, bezier)', 'target': 'Target node:property path'},
-        'example': "timeline_add_track(path='example')",
+        'example': "add_timeline_track(path='example')",
         'related': [],
     },
-    'timeline_set_key': {
+    'set_timeline_key': {
         'summary': 'Set a keyframe on a track.',
         'args': {'path': 'AnimationPlayer node path', 'animation': 'Animation name', 'track': 'Track index', 'time': 'Time in seconds', 'value': 'Keyframe value'},
-        'example': "timeline_set_key(path='example')",
+        'example': "set_timeline_key(path='example')",
         'related': [],
     },
-    'timeline_get_keys': {
+    'get_timeline_keys': {
         'summary': 'Get keyframes from a track.',
         'args': {'path': 'AnimationPlayer node path', 'animation': 'Animation name', 'track': 'Track index'},
-        'example': "timeline_get_keys(path='example')",
+        'example': "get_timeline_keys(path='example')",
         'related': [],
     },
-    'timeline_play': {
+    'play_timeline': {
         'summary': 'Play an animation from a given time.',
         'args': {'path': 'AnimationPlayer node path', 'animation': 'Animation name', 'from_time': 'Start time in seconds (default 0.0)'},
-        'example': "timeline_play(path='example')",
+        'example': "play_timeline(path='example')",
         'related': [],
     },
-    'timeline_stop': {
+    'stop_timeline': {
         'summary': 'Stop timeline playback.',
         'args': {'path': 'AnimationPlayer node path'},
-        'example': "timeline_stop(path='example')",
+        'example': "stop_timeline(path='example')",
         'related': [],
     },
 }

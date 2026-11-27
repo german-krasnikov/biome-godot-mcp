@@ -1135,13 +1135,13 @@ END
 
 # ── Animation ────────────────────────────────────────────────────────────────
 
-TOOL animation_list ANIMATION RO "List animations on an AnimationPlayer."
+TOOL list_animations ANIMATION RO "List animations on an AnimationPlayer."
   MODULE animation
   LEVEL 2
   ARG path str "AnimationPlayer node path"
 END
 
-TOOL animation_play ANIMATION RW "Play an animation."
+TOOL play_animation ANIMATION RW "Play an animation."
   MODULE animation
   LEVEL 2
   BLAST 2
@@ -1151,7 +1151,7 @@ TOOL animation_play ANIMATION RW "Play an animation."
   ARG speed float DEFAULT 1.0 "Playback speed"
 END
 
-TOOL animation_stop ANIMATION RW "Stop the current animation."
+TOOL stop_animation ANIMATION RW "Stop the current animation."
   MODULE animation
   LEVEL 2
   BLAST 1
@@ -1159,7 +1159,7 @@ TOOL animation_stop ANIMATION RW "Stop the current animation."
   ARG path str "AnimationPlayer node path"
 END
 
-TOOL animation_get ANIMATION RO "Get animation details (tracks, length)."
+TOOL get_animation ANIMATION RO "Get animation details (tracks, length)."
   MODULE animation
   LEVEL 2
   ARG path str "AnimationPlayer node path"
@@ -1168,13 +1168,13 @@ END
 
 # ── VFX ───────────────────────────────────────────────────────────────────────
 
-TOOL vfx_get VFX RO "Get particle system properties."
+TOOL get_vfx VFX RO "Get particle system properties."
   MODULE particles
   LEVEL 2
   ARG path str "GPUParticles3D/CPUParticles3D node path"
 END
 
-TOOL vfx_set VFX RW "Set a particle system property."
+TOOL set_vfx VFX RW "Set a particle system property."
   MODULE particles
   LEVEL 2
   BLAST 2
@@ -1184,7 +1184,7 @@ TOOL vfx_set VFX RW "Set a particle system property."
   ARG value str "New value"
 END
 
-TOOL vfx_play VFX RW "Start emitting particles."
+TOOL play_vfx VFX RW "Start emitting particles."
   MODULE particles
   LEVEL 2
   BLAST 1
@@ -1192,7 +1192,7 @@ TOOL vfx_play VFX RW "Start emitting particles."
   ARG path str "Particle node path"
 END
 
-TOOL vfx_stop VFX RW "Stop emitting particles."
+TOOL stop_vfx VFX RW "Stop emitting particles."
   MODULE particles
   LEVEL 2
   BLAST 1
@@ -1202,14 +1202,14 @@ END
 
 # ── Timeline ──────────────────────────────────────────────────────────────────
 
-TOOL timeline_list_tracks TIMELINE RO "List tracks in an animation."
+TOOL list_timeline_tracks TIMELINE RO "List tracks in an animation."
   MODULE animation
   LEVEL 2
   ARG path str "AnimationPlayer node path"
   ARG animation str "Animation name"
 END
 
-TOOL timeline_add_track TIMELINE RW "Add a track to an animation."
+TOOL add_timeline_track TIMELINE RW "Add a track to an animation."
   MODULE animation
   LEVEL 2
   BLAST 2
@@ -1220,7 +1220,7 @@ TOOL timeline_add_track TIMELINE RW "Add a track to an animation."
   ARG target str "Target node:property path"
 END
 
-TOOL timeline_set_key TIMELINE RW "Set a keyframe on a track."
+TOOL set_timeline_key TIMELINE RW "Set a keyframe on a track."
   MODULE animation
   LEVEL 2
   BLAST 2
@@ -1232,7 +1232,7 @@ TOOL timeline_set_key TIMELINE RW "Set a keyframe on a track."
   ARG value str "Keyframe value"
 END
 
-TOOL timeline_get_keys TIMELINE RO "Get keyframes from a track."
+TOOL get_timeline_keys TIMELINE RO "Get keyframes from a track."
   MODULE animation
   LEVEL 2
   ARG path str "AnimationPlayer node path"
@@ -1240,7 +1240,7 @@ TOOL timeline_get_keys TIMELINE RO "Get keyframes from a track."
   ARG track int "Track index"
 END
 
-TOOL timeline_play TIMELINE RW "Play an animation from a given time."
+TOOL play_timeline TIMELINE RW "Play an animation from a given time."
   MODULE animation
   LEVEL 2
   BLAST 2
@@ -1250,7 +1250,7 @@ TOOL timeline_play TIMELINE RW "Play an animation from a given time."
   ARG from_time float DEFAULT 0.0 "Start time in seconds"
 END
 
-TOOL timeline_stop TIMELINE RW "Stop timeline playback."
+TOOL stop_timeline TIMELINE RW "Stop timeline playback."
   MODULE animation
   LEVEL 2
   BLAST 1
