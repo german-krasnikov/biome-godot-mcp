@@ -16,6 +16,8 @@ public static partial class CommandRouter
                 return JsonHelper.Ok(id, Engine.GetVersionInfo()["string"].AsString());
             if (cmd == "editor")
                 return EditorCommand.Handle(json);
+            if (cmd is "editor_camera" or "editor_camera_get")
+                return EditorCameraCommands.Handle(json);
 
             // Pure-Python tools (not routed via TCP): console_mark, set_effort, get_effort, godot_help
             // Generated dispatch (57 tools from godot-tools.biome via CommandRouter.g.cs)
