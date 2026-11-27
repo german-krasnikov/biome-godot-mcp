@@ -135,6 +135,38 @@ public static class JsonHelper
         return result.ToArray();
     }
 
+    /// <summary>Extract a JSON array of objects — returns each object as a raw JSON string.</summary>
+    public static string[] ExtractJsonArray(string json, string key)
+    {
+        var needle = $"\"{key}\":";
+        int start = json.IndexOf(needle, System.StringComparison.Ordinal);
+        if (start < 0) return System.Array.Empty<string>();
+        start += needle.Length;
+        while (start < json.Length && json[start] == ' ') start++;
+        if (start >= json.Length || json[start] != '[') return System.Array.Empty<string>();
+
+        int peek = start + 1;
+        while (peek < json.Length && json[peek] == ' ') peek++;
+        if (peek >= json.Length || json[peek] != '{') return System.Array.Empty<string>();
+
+        var result = new System.Collections.Generic.List<string>();
+        int i = start + 1;
+        bool done = false;
+        while (i < json.Length && !done)
+        {
+            while (i < json.Length && json[i] != '{') { if (json[i] == ']') { done = true; break; } i++; }
+            if (done) break;
+            int depth = 0, objStart = i;
+            do {
+                if (json[i] == '{') depth++;
+                else if (json[i] == '}') depth--;
+                i++;
+            } while (i < json.Length && depth > 0);
+            result.Add(json.Substring(objStart, i - objStart));
+        }
+        return result.ToArray();
+    }
+
     private static string EscapeJson(string s)
     {
         if (string.IsNullOrEmpty(s)) return s;

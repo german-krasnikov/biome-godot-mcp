@@ -16,6 +16,12 @@ public static class BatchCommand
 
     private static string BatchNormal(string id, string json)
     {
+        // Try full-payload ops first (array of JSON objects with cmd+args)
+        var opsJson = JsonHelper.ExtractJsonArray(json, "ops");
+        if (opsJson.Length > 0 && opsJson[0].Contains("\"cmd\""))
+            return RunOps(id, opsJson);
+
+        // Fallback: string array of command names only
         var ops = JsonHelper.ExtractStringArray(json, "ops");
         if (ops.Length == 0)
             return JsonHelper.Ok(id, "(no ops)");
@@ -25,6 +31,26 @@ public static class BatchCommand
         {
             var opJson  = $"{{\"cmd\":\"{JsonHelper.EscapeString(ops[i])}\",\"id\":\"b{i + 1}\"}}";
             var result  = CommandRouter.Dispatch(opJson);
+            var ok      = result.Contains("\"ok\":true");
+            var payload = ok
+                ? JsonHelper.ExtractString(result, "data")
+                : JsonHelper.ExtractString(result, "err");
+            if (sb.Length > 0) sb.Append('\n');
+            sb.Append($"[{i + 1}] {(ok ? "ok" : "err")}:{payload}");
+        }
+        return JsonHelper.Ok(id, sb.ToString());
+    }
+
+    private static string RunOps(string id, string[] opsJson)
+    {
+        var sb = new StringBuilder();
+        for (int i = 0; i < opsJson.Length; i++)
+        {
+            var opStr  = opsJson[i];
+            // Inject batch sub-id if missing
+            if (!opStr.Contains("\"id\""))
+                opStr = opStr.TrimEnd('}') + $",\"id\":\"b{i + 1}\"}}";
+            var result  = CommandRouter.Dispatch(opStr);
             var ok      = result.Contains("\"ok\":true");
             var payload = ok
                 ? JsonHelper.ExtractString(result, "data")
