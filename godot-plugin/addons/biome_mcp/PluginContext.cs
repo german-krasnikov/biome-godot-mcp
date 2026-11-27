@@ -7,6 +7,13 @@ public static class PluginContext
 
     public static EditorPlugin? Instance => Plugin;
 
-    /// <summary>Returns the editor's UndoRedo manager, or null if the plugin is not active.</summary>
-    public static EditorUndoRedoManager? GetUndoRedo() => Plugin?.GetUndoRedo();
+    public static bool IsValid => Plugin != null && GodotObject.IsInstanceValid(Plugin);
+
+    /// <summary>Returns the editor's UndoRedo manager, or null if the plugin is disposed or not active.</summary>
+    public static EditorUndoRedoManager? GetUndoRedo()
+    {
+        if (!IsValid) return null;
+        try { return Plugin!.GetUndoRedo(); }
+        catch { return null; }
+    }
 }

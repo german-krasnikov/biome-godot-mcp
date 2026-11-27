@@ -153,8 +153,29 @@ public static class NodeCommands
             Variant.Type.Vector2 => ParseVector2(value),
             Variant.Type.Vector3 => ParseVector3(value),
             Variant.Type.Color   => ParseColor(value),
+            Variant.Type.Object  => TryInstantiateResource(value),
             _                    => Variant.From(value),
         };
+    }
+
+    private static Variant TryInstantiateResource(string value)
+    {
+        if (string.IsNullOrEmpty(value)) return default;
+        if (value.StartsWith("res://"))
+        {
+            var loaded = GD.Load(value);
+            return loaded != null ? Variant.From(loaded) : Variant.From(value);
+        }
+        try
+        {
+            if (ClassDB.CanInstantiate(value))
+            {
+                var obj = ClassDB.Instantiate(value).AsGodotObject();
+                return obj is Resource res ? Variant.From(res) : Variant.From(value);
+            }
+        }
+        catch { }
+        return Variant.From(value);
     }
 
     private static Variant ParseVector2(string value)
