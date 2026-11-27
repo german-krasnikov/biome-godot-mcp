@@ -17,4 +17,8 @@ public static class ProtocolConstants
     public const int BindRetryDelayMs = 400;
     public const int PortScanStart = 9601;
     public const int PortScanEnd = 9699;
+    public const int SyncBuildTimeoutS = 60;
+    public const int SyncReconnectTimeoutS = 30;
+    public const int SyncReconnectPollS = 2;
+    public const string SyncStates = "idle,building,reloading,ready,failed";
 }
