@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-/// <summary>Settings window with tabs: General, Tools (grouped by category), Presets.</summary>
 [Tool]
 public partial class BiomeMCPSettingsWindow : VBoxContainer
 {
@@ -14,45 +13,58 @@ public partial class BiomeMCPSettingsWindow : VBoxContainer
     };
 
     private readonly Dictionary<string, CheckBox> _toolChecks = new();
+    private Label? _statusLabel;
 
     public override void _EnterTree()
     {
         Name = $"{BiomeLabel.DisplayName} Settings";
+        SizeFlagsVertical = SizeFlags.ExpandFill;
+        SizeFlagsHorizontal = SizeFlags.ExpandFill;
         BuildUI();
     }
 
     private void BuildUI()
     {
-        var tabs = new TabContainer { SizeFlagsVertical = SizeFlags.ExpandFill };
-
+        var tabs = new TabContainer
+        {
+            SizeFlagsVertical = SizeFlags.ExpandFill,
+            SizeFlagsHorizontal = SizeFlags.ExpandFill,
+        };
         tabs.AddChild(BuildGeneralTab());
         tabs.AddChild(BuildToolsTab());
-
         AddChild(tabs);
     }
 
     private Control BuildGeneralTab()
     {
-        var page = new VBoxContainer { Name = "General" };
+        var margin = new MarginContainer { Name = "General" };
+        margin.AddThemeConstantOverride("margin_left", 12);
+        margin.AddThemeConstantOverride("margin_right", 12);
+        margin.AddThemeConstantOverride("margin_top", 12);
+        margin.AddThemeConstantOverride("margin_bottom", 12);
 
-        // Port
+        var page = new VBoxContainer();
+        page.AddThemeConstantOverride("separation", 8);
+
         var portRow = new HBoxContainer();
-        portRow.AddChild(new Label { Text = "Port:" });
+        portRow.AddThemeConstantOverride("separation", 8);
+        portRow.AddChild(new Label { Text = "Port", CustomMinimumSize = new Vector2(100, 0) });
         var portSpin = new SpinBox
         {
             MinValue = SettingsSchema.PortMin,
             MaxValue = SettingsSchema.PortMax,
-            Value    = BiomeMCPSettings.GetPort(),
-            Step     = 1,
+            Value = BiomeMCPSettings.GetPort(),
+            Step = 1,
+            SizeFlagsHorizontal = SizeFlags.ExpandFill,
         };
         portSpin.ValueChanged += v => BiomeMCPSettings.SetPort((int)v);
         portRow.AddChild(portSpin);
         page.AddChild(portRow);
 
-        // Security level
         var secRow = new HBoxContainer();
-        secRow.AddChild(new Label { Text = "Security:" });
-        var secOpt = new OptionButton();
+        secRow.AddThemeConstantOverride("separation", 8);
+        secRow.AddChild(new Label { Text = "Security", CustomMinimumSize = new Vector2(100, 0) });
+        var secOpt = new OptionButton { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         foreach (var lvl in SettingsSchema.SecurityLevelValues)
             secOpt.AddItem(lvl);
         var idx = Array.IndexOf(SettingsSchema.SecurityLevelValues, BiomeMCPSettings.GetSecurityLevel());
@@ -62,46 +74,66 @@ public partial class BiomeMCPSettingsWindow : VBoxContainer
         secRow.AddChild(secOpt);
         page.AddChild(secRow);
 
-        // Mutation mode
+        page.AddChild(new HSeparator());
+
         var mutCb = new CheckBox
         {
-            Text          = "Mutation Mode",
+            Text = "Allow scene mutations",
             ButtonPressed = BiomeMCPSettings.GetMutationMode(),
         };
         mutCb.Toggled += v => BiomeMCPSettings.SetMutationMode(v);
         page.AddChild(mutCb);
 
-        // Emoji label
         var emojiCb = new CheckBox
         {
-            Text          = "Use emoji label",
+            Text = "Use emoji label (🧬)",
             ButtonPressed = BiomeLabel.UseEmoji,
         };
         emojiCb.Toggled += v => BiomeLabel.UseEmoji = v;
         page.AddChild(emojiCb);
 
-        return page;
+        margin.AddChild(page);
+        return margin;
     }
 
     private Control BuildToolsTab()
     {
-        var page = new VBoxContainer { Name = "Tools" };
+        var margin = new MarginContainer
+        {
+            Name = "Tools",
+            SizeFlagsVertical = SizeFlags.ExpandFill,
+        };
+        margin.AddThemeConstantOverride("margin_left", 12);
+        margin.AddThemeConstantOverride("margin_right", 12);
+        margin.AddThemeConstantOverride("margin_top", 8);
+        margin.AddThemeConstantOverride("margin_bottom", 8);
 
-        // Presets row
+        var page = new VBoxContainer { SizeFlagsVertical = SizeFlags.ExpandFill };
+        page.AddThemeConstantOverride("separation", 6);
+
         var presetRow = new HBoxContainer();
+        presetRow.AddThemeConstantOverride("separation", 6);
         foreach (var name in SettingsSchema.PresetNames)
         {
-            var btn      = new Button { Text = name };
+            var btn = new Button { Text = name };
             var captured = name;
             btn.Pressed += () => ApplyPreset(captured);
             presetRow.AddChild(btn);
         }
         page.AddChild(presetRow);
+
+        _statusLabel = new Label { Modulate = new Color(1f, 1f, 1f, 0.7f) };
+        page.AddChild(_statusLabel);
         page.AddChild(new HSeparator());
 
-        // Tools grouped by category
-        var scroll = new ScrollContainer { SizeFlagsVertical = SizeFlags.ExpandFill };
-        var list   = new VBoxContainer();
+        var scroll = new ScrollContainer
+        {
+            SizeFlagsVertical = SizeFlags.ExpandFill,
+            SizeFlagsHorizontal = SizeFlags.ExpandFill,
+            CustomMinimumSize = new Vector2(0, 200),
+        };
+        var list = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        list.AddThemeConstantOverride("separation", 2);
         scroll.AddChild(list);
 
         var categories = ToolRoster.Rows
@@ -111,22 +143,25 @@ public partial class BiomeMCPSettingsWindow : VBoxContainer
 
         foreach (var group in categories)
         {
-            var header = new Label
+            list.AddChild(new Label
             {
-                Text = group.Key,
+                Text = $"  {group.Key}",
                 ThemeTypeVariation = "HeaderSmall",
-            };
-            list.AddChild(header);
+            });
 
             foreach (var (_, toolName) in group)
             {
                 var cb = new CheckBox
                 {
-                    Text          = toolName,
+                    Text = toolName,
                     ButtonPressed = BiomeMCPSettings.IsToolEnabled(toolName),
                 };
                 var cap = toolName;
-                cb.Toggled += v => BiomeMCPSettings.SetToolEnabled(cap, v);
+                cb.Toggled += v =>
+                {
+                    BiomeMCPSettings.SetToolEnabled(cap, v);
+                    UpdateStatusLabel();
+                };
                 _toolChecks[toolName] = cb;
                 list.AddChild(cb);
             }
@@ -135,7 +170,16 @@ public partial class BiomeMCPSettingsWindow : VBoxContainer
         }
 
         page.AddChild(scroll);
-        return page;
+        margin.AddChild(page);
+        UpdateStatusLabel();
+        return margin;
+    }
+
+    private void UpdateStatusLabel()
+    {
+        if (_statusLabel == null) return;
+        int enabled = _toolChecks.Count(kv => kv.Value.ButtonPressed);
+        _statusLabel.Text = $"{enabled} of {_toolChecks.Count} tools enabled";
     }
 
     private void ApplyPreset(string preset)
@@ -144,12 +188,13 @@ public partial class BiomeMCPSettingsWindow : VBoxContainer
         {
             bool enabled = preset switch
             {
-                "Minimal"   => false,
+                "Minimal" => false,
                 "NoVisuals" => !VisualTools.Contains(tool),
-                _           => true,
+                _ => true,
             };
             BiomeMCPSettings.SetToolEnabled(tool, enabled);
             cb.SetPressedNoSignal(enabled);
         }
+        UpdateStatusLabel();
     }
 }

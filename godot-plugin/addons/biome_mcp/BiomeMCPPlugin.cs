@@ -43,16 +43,14 @@ public partial class BiomeMCPPlugin : EditorPlugin
         var window = new Window
         {
             Title = $"{BiomeLabel.DisplayName} Settings",
-            Size = new Vector2I(400, 600),
+            Size = new Vector2I(440, 620),
             Transient = true,
             Exclusive = false,
         };
         var settings = new BiomeMCPSettingsWindow();
+        settings.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         window.AddChild(settings);
-        window.CloseRequested += () =>
-        {
-            window.QueueFree();
-        };
+        window.CloseRequested += () => window.QueueFree();
         EditorInterface.Singleton.GetBaseControl().AddChild(window);
         window.PopupCentered();
     }
