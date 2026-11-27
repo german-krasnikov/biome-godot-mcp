@@ -19,6 +19,10 @@ public static class ParticleCommands
             return cmd switch
             {
                 "particle_system" => ParticleSystem(id, json),
+                "get_vfx"         => GetVfx(id, json),
+                "set_vfx"         => SetVfx(id, json),
+                "play_vfx"        => PlayVfx(id, json),
+                "stop_vfx"        => StopVfx(id, json),
                 _                 => JsonHelper.Error(id, $"Unknown particle cmd: {cmd}"),
             };
         }
@@ -26,6 +30,50 @@ public static class ParticleCommands
         {
             return JsonHelper.Error(id, ex.Message);
         }
+    }
+
+    private static string GetVfx(string id, string json)
+    {
+        var path = JsonHelper.ExtractString(json, "path");
+        var node = NodeHelper.FindByPath(path);
+        if (node == null) return JsonHelper.Error(id, $"Node not found: {path}");
+        return GetParams(id, node);
+    }
+
+    private static string SetVfx(string id, string json)
+    {
+        var path  = JsonHelper.ExtractString(json, "path");
+        var param = JsonHelper.ExtractString(json, "prop");
+        var value = JsonHelper.ExtractString(json, "value");
+        var node  = NodeHelper.FindByPath(path);
+        if (node == null) return JsonHelper.Error(id, $"Node not found: {path}");
+        return SetParam(id, node, param, value);
+    }
+
+    private static string PlayVfx(string id, string json)
+    {
+        var path = JsonHelper.ExtractString(json, "path");
+        var node = NodeHelper.FindByPath(path);
+        if (node == null) return JsonHelper.Error(id, $"Node not found: {path}");
+        var oldVal = node.Get("emitting");
+        var ur = PluginContext.GetUndoRedo();
+        if (ur != null)
+        {
+            ur.CreateAction("BiomeMCP: Play VFX");
+            ur.AddDoProperty(node, "emitting", Variant.From(true));
+            ur.AddUndoProperty(node, "emitting", oldVal);
+            ur.CommitAction();
+        }
+        else node.Set("emitting", true);
+        return JsonHelper.Ok(id, "emitting");
+    }
+
+    private static string StopVfx(string id, string json)
+    {
+        var path = JsonHelper.ExtractString(json, "path");
+        var node = NodeHelper.FindByPath(path);
+        if (node == null) return JsonHelper.Error(id, $"Node not found: {path}");
+        return StopParticles(id, node);
     }
 
     private static string ParticleSystem(string id, string json)
