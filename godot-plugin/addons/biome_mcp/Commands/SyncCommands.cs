@@ -26,7 +26,7 @@ public static class SyncCommands
     private static string SyncGodot(string id)
     {
         // Build response BEFORE scheduling reload — TCP must not be killed mid-frame (Bug #2)
-        var response = JsonHelper.Ok(id, "build: ok, reload: pending");
+        var response = JsonHelper.Ok(id, "build: ok\nreload: pending");
 
         // Schedule build after response is sent (Bug #1 + #3: use BuildProject, not ReloadProjectAssemblies or plugin toggle)
         Callable.From(() =>
@@ -48,12 +48,13 @@ public static class SyncCommands
         return response;
     }
 
-    private static Node? FindNodeWithMethod(Node root, string method)
+    private static Node? FindNodeWithMethod(Node root, string method, int depth = 0)
     {
+        if (depth > 64) return null;
         if (root.HasMethod(method)) return root;
         foreach (var child in root.GetChildren())
         {
-            var result = FindNodeWithMethod(child, method);
+            var result = FindNodeWithMethod(child, method, depth + 1);
             if (result != null) return result;
         }
         return null;
@@ -74,9 +75,8 @@ public static class SyncCommands
         };
         try
         {
-            var proc = Process.Start(psi);
-            proc!.WaitForExit(60000);
-            proc.Dispose();
+            using var proc = Process.Start(psi) ?? throw new InvalidOperationException("Failed to start dotnet");
+            proc.WaitForExit(60000);
             EditorInterface.Singleton.GetResourceFilesystem().Scan();
         }
         catch (Exception ex)

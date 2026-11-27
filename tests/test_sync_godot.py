@@ -77,3 +77,86 @@ class TestSyncPyReconnect:
     def test_sync_py_has_deadline(self):
         content = SYNC_PY.read_text(encoding="utf-8")
         assert "deadline" in content
+
+    def test_sync_py_uses_get_running_loop(self):
+        content = SYNC_PY.read_text(encoding="utf-8")
+        assert "get_running_loop" in content
+        assert "get_event_loop()" not in content
+
+
+import asyncio
+import sys
+from unittest.mock import AsyncMock, patch
+import pytest
+
+
+def _load_sync_module():
+    """Import sync.py fresh for behavioral tests."""
+    mod_path = str(SYNC_PY.parent.parent.parent.parent)
+    if mod_path not in sys.path:
+        sys.path.insert(0, mod_path)
+    import importlib
+    spec = importlib.util.spec_from_file_location("godot_sync", SYNC_PY)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+@pytest.mark.asyncio
+class TestWaitForReconnectBehavior:
+    async def test_returns_true_on_pong(self):
+        mod = _load_sync_module()
+        mock_bridge = AsyncMock()
+        mock_bridge.send = AsyncMock(side_effect=[
+            Exception("not yet"),
+            {"data": "pong"},
+        ])
+        mod._bridge = mock_bridge
+        result = await mod._wait_for_reconnect(deadline_seconds=10.0)
+        assert result is True
+
+    async def test_returns_false_on_timeout(self):
+        mod = _load_sync_module()
+        mock_bridge = AsyncMock()
+        mock_bridge.send = AsyncMock(side_effect=Exception("refused"))
+        mod._bridge = mock_bridge
+        result = await mod._wait_for_reconnect(deadline_seconds=0.1)
+        assert result is False
+
+    async def test_ignores_non_pong_response(self):
+        mod = _load_sync_module()
+        mock_bridge = AsyncMock()
+        mock_bridge.send = AsyncMock(side_effect=[
+            {"data": "not-pong"},
+            {"data": "pong"},
+        ])
+        mod._bridge = mock_bridge
+        result = await mod._wait_for_reconnect(deadline_seconds=10.0)
+        assert result is True
+        assert mock_bridge.send.call_count >= 2
+
+
+@pytest.mark.asyncio
+class TestSyncGodotBehavior:
+    async def test_no_reconnect_on_build_failure(self):
+        mod = _load_sync_module()
+        mock_bridge = AsyncMock()
+        mock_bridge.send = AsyncMock(return_value={"err": "build failed (exit 1)"})
+        mod._bridge = mock_bridge
+        mod._plugin_source = ""
+        mod._project_path = ""
+        result = await mod.sync_godot(timeout=5.0)
+        assert "reconnected" not in result
+
+    async def test_reconnect_triggered_on_reload_pending(self):
+        mod = _load_sync_module()
+        mock_bridge = AsyncMock()
+        mock_bridge.send = AsyncMock(side_effect=[
+            {"data": "build: ok\nreload: pending"},
+            {"data": "pong"},
+        ])
+        mod._bridge = mock_bridge
+        mod._plugin_source = ""
+        mod._project_path = ""
+        result = await mod.sync_godot(timeout=5.0)
+        assert "reconnected: ok" in result
