@@ -57,7 +57,7 @@ async def sync_godot(timeout: float = 60.0) -> str:
 
 async def _wait_for_reconnect(deadline_seconds: float = 30.0) -> bool:
     """Poll ping until Godot reconnects after assembly reload."""
-    loop = asyncio.get_event_loop()
+    loop = asyncio.get_running_loop()
     deadline = loop.time() + deadline_seconds
     while loop.time() < deadline:
         await asyncio.sleep(2.0)
