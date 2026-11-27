@@ -1173,8 +1173,8 @@ TOOL_CATALOG: dict = {
             {'name': 'timeout', 'type': 'float', 'default': 60.0, 'description': 'Build timeout in seconds', 'required': False}
         ],
     },
-    'animation_list': {
-        'name': 'animation_list',
+    'list_animations': {
+        'name': 'list_animations',
         'category': 'ANIMATION',
         'effect': 'RO',
         'summary': 'List animations on an AnimationPlayer.',
@@ -1183,8 +1183,8 @@ TOOL_CATALOG: dict = {
             {'name': 'path', 'type': 'str', 'default': None, 'description': 'AnimationPlayer node path', 'required': True}
         ],
     },
-    'animation_play': {
-        'name': 'animation_play',
+    'play_animation': {
+        'name': 'play_animation',
         'category': 'ANIMATION',
         'effect': 'RW',
         'summary': 'Play an animation.',
@@ -1195,8 +1195,8 @@ TOOL_CATALOG: dict = {
             {'name': 'speed', 'type': 'float', 'default': 1.0, 'description': 'Playback speed', 'required': False}
         ],
     },
-    'animation_stop': {
-        'name': 'animation_stop',
+    'stop_animation': {
+        'name': 'stop_animation',
         'category': 'ANIMATION',
         'effect': 'RW',
         'summary': 'Stop the current animation.',
@@ -1205,8 +1205,8 @@ TOOL_CATALOG: dict = {
             {'name': 'path', 'type': 'str', 'default': None, 'description': 'AnimationPlayer node path', 'required': True}
         ],
     },
-    'animation_get': {
-        'name': 'animation_get',
+    'get_animation': {
+        'name': 'get_animation',
         'category': 'ANIMATION',
         'effect': 'RO',
         'summary': 'Get animation details (tracks, length).',
@@ -1216,8 +1216,8 @@ TOOL_CATALOG: dict = {
             {'name': 'name', 'type': 'str', 'default': None, 'description': 'Animation name', 'required': True}
         ],
     },
-    'vfx_get': {
-        'name': 'vfx_get',
+    'get_vfx': {
+        'name': 'get_vfx',
         'category': 'VFX',
         'effect': 'RO',
         'summary': 'Get particle system properties.',
@@ -1226,8 +1226,8 @@ TOOL_CATALOG: dict = {
             {'name': 'path', 'type': 'str', 'default': None, 'description': 'GPUParticles3D/CPUParticles3D node path', 'required': True}
         ],
     },
-    'vfx_set': {
-        'name': 'vfx_set',
+    'set_vfx': {
+        'name': 'set_vfx',
         'category': 'VFX',
         'effect': 'RW',
         'summary': 'Set a particle system property.',
@@ -1238,8 +1238,8 @@ TOOL_CATALOG: dict = {
             {'name': 'value', 'type': 'str', 'default': None, 'description': 'New value', 'required': True}
         ],
     },
-    'vfx_play': {
-        'name': 'vfx_play',
+    'play_vfx': {
+        'name': 'play_vfx',
         'category': 'VFX',
         'effect': 'RW',
         'summary': 'Start emitting particles.',
@@ -1248,8 +1248,8 @@ TOOL_CATALOG: dict = {
             {'name': 'path', 'type': 'str', 'default': None, 'description': 'Particle node path', 'required': True}
         ],
     },
-    'vfx_stop': {
-        'name': 'vfx_stop',
+    'stop_vfx': {
+        'name': 'stop_vfx',
         'category': 'VFX',
         'effect': 'RW',
         'summary': 'Stop emitting particles.',
@@ -1258,8 +1258,8 @@ TOOL_CATALOG: dict = {
             {'name': 'path', 'type': 'str', 'default': None, 'description': 'Particle node path', 'required': True}
         ],
     },
-    'timeline_list_tracks': {
-        'name': 'timeline_list_tracks',
+    'list_timeline_tracks': {
+        'name': 'list_timeline_tracks',
         'category': 'TIMELINE',
         'effect': 'RO',
         'summary': 'List tracks in an animation.',
@@ -1269,8 +1269,8 @@ TOOL_CATALOG: dict = {
             {'name': 'animation', 'type': 'str', 'default': None, 'description': 'Animation name', 'required': True}
         ],
     },
-    'timeline_add_track': {
-        'name': 'timeline_add_track',
+    'add_timeline_track': {
+        'name': 'add_timeline_track',
         'category': 'TIMELINE',
         'effect': 'RW',
         'summary': 'Add a track to an animation.',
@@ -1282,8 +1282,8 @@ TOOL_CATALOG: dict = {
             {'name': 'target', 'type': 'str', 'default': None, 'description': 'Target node:property path', 'required': True}
         ],
     },
-    'timeline_set_key': {
-        'name': 'timeline_set_key',
+    'set_timeline_key': {
+        'name': 'set_timeline_key',
         'category': 'TIMELINE',
         'effect': 'RW',
         'summary': 'Set a keyframe on a track.',
@@ -1296,8 +1296,8 @@ TOOL_CATALOG: dict = {
             {'name': 'value', 'type': 'str', 'default': None, 'description': 'Keyframe value', 'required': True}
         ],
     },
-    'timeline_get_keys': {
-        'name': 'timeline_get_keys',
+    'get_timeline_keys': {
+        'name': 'get_timeline_keys',
         'category': 'TIMELINE',
         'effect': 'RO',
         'summary': 'Get keyframes from a track.',
@@ -1308,8 +1308,8 @@ TOOL_CATALOG: dict = {
             {'name': 'track', 'type': 'int', 'default': None, 'description': 'Track index', 'required': True}
         ],
     },
-    'timeline_play': {
-        'name': 'timeline_play',
+    'play_timeline': {
+        'name': 'play_timeline',
         'category': 'TIMELINE',
         'effect': 'RW',
         'summary': 'Play an animation from a given time.',
@@ -1320,8 +1320,8 @@ TOOL_CATALOG: dict = {
             {'name': 'from_time', 'type': 'float', 'default': 0.0, 'description': 'Start time in seconds', 'required': False}
         ],
     },
-    'timeline_stop': {
-        'name': 'timeline_stop',
+    'stop_timeline': {
+        'name': 'stop_timeline',
         'category': 'TIMELINE',
         'effect': 'RW',
         'summary': 'Stop timeline playback.',

@@ -615,72 +615,72 @@ def register_all(mcp, bridge):
         return await sync.sync_godot(timeout=timeout)
 
     @mcp.tool()
-    async def animation_list(path: str) -> str:
+    async def list_animations(path: str) -> str:
         """List animations on an AnimationPlayer."""
-        return await animation.animation_list(path=path)
+        return await animation.list_animations(path=path)
 
     @mcp.tool()
-    async def animation_play(path: str, name: str, speed: float = 1.0) -> str:
+    async def play_animation(path: str, name: str, speed: float = 1.0) -> str:
         """Play an animation."""
-        return await animation.animation_play(path=path, name=name, speed=speed)
+        return await animation.play_animation(path=path, name=name, speed=speed)
 
     @mcp.tool()
-    async def animation_stop(path: str) -> str:
+    async def stop_animation(path: str) -> str:
         """Stop the current animation."""
-        return await animation.animation_stop(path=path)
+        return await animation.stop_animation(path=path)
 
     @mcp.tool()
-    async def animation_get(path: str, name: str) -> str:
+    async def get_animation(path: str, name: str) -> str:
         """Get animation details (tracks, length)."""
-        return await animation.animation_get(path=path, name=name)
+        return await animation.get_animation(path=path, name=name)
 
     @mcp.tool()
-    async def vfx_get(path: str) -> str:
+    async def get_vfx(path: str) -> str:
         """Get particle system properties."""
-        return await particles.vfx_get(path=path)
+        return await particles.get_vfx(path=path)
 
     @mcp.tool()
-    async def vfx_set(path: str, prop: str, value: str) -> str:
+    async def set_vfx(path: str, prop: str, value: str) -> str:
         """Set a particle system property."""
-        return await particles.vfx_set(path=path, prop=prop, value=value)
+        return await particles.set_vfx(path=path, prop=prop, value=value)
 
     @mcp.tool()
-    async def vfx_play(path: str) -> str:
+    async def play_vfx(path: str) -> str:
         """Start emitting particles."""
-        return await particles.vfx_play(path=path)
+        return await particles.play_vfx(path=path)
 
     @mcp.tool()
-    async def vfx_stop(path: str) -> str:
+    async def stop_vfx(path: str) -> str:
         """Stop emitting particles."""
-        return await particles.vfx_stop(path=path)
+        return await particles.stop_vfx(path=path)
 
     @mcp.tool()
-    async def timeline_list_tracks(path: str, animation: str) -> str:
+    async def list_timeline_tracks(path: str, animation: str) -> str:
         """List tracks in an animation."""
-        return await animation.timeline_list_tracks(path=path, animation=animation)
+        return await animation.list_timeline_tracks(path=path, animation=animation)
 
     @mcp.tool()
-    async def timeline_add_track(path: str, animation: str, type: str, target: str) -> str:
+    async def add_timeline_track(path: str, animation: str, type: str, target: str) -> str:
         """Add a track to an animation."""
-        return await animation.timeline_add_track(path=path, animation=animation, type=type, target=target)
+        return await animation.add_timeline_track(path=path, animation=animation, type=type, target=target)
 
     @mcp.tool()
-    async def timeline_set_key(path: str, animation: str, track: int, time: float, value: str) -> str:
+    async def set_timeline_key(path: str, animation: str, track: int, time: float, value: str) -> str:
         """Set a keyframe on a track."""
-        return await animation.timeline_set_key(path=path, animation=animation, track=track, time=time, value=value)
+        return await animation.set_timeline_key(path=path, animation=animation, track=track, time=time, value=value)
 
     @mcp.tool()
-    async def timeline_get_keys(path: str, animation: str, track: int) -> str:
+    async def get_timeline_keys(path: str, animation: str, track: int) -> str:
         """Get keyframes from a track."""
-        return await animation.timeline_get_keys(path=path, animation=animation, track=track)
+        return await animation.get_timeline_keys(path=path, animation=animation, track=track)
 
     @mcp.tool()
-    async def timeline_play(path: str, animation: str, from_time: float = 0.0) -> str:
+    async def play_timeline(path: str, animation: str, from_time: float = 0.0) -> str:
         """Play an animation from a given time."""
-        return await animation.timeline_play(path=path, animation=animation, from_time=from_time)
+        return await animation.play_timeline(path=path, animation=animation, from_time=from_time)
 
     @mcp.tool()
-    async def timeline_stop(path: str) -> str:
+    async def stop_timeline(path: str) -> str:
         """Stop timeline playback."""
-        return await animation.timeline_stop(path=path)
+        return await animation.stop_timeline(path=path)
 
