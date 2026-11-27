@@ -392,6 +392,31 @@ TOOL set_material_property MATERIALS RW "Set a property on a material resource a
   ARG value str "New value"
 END
 
+TOOL create_material MATERIALS RW "Create a new material resource."
+  MODULE materials
+  LEVEL 2
+  BLAST 2
+  EXPECT "created:"
+  ARG path str "Resource path for the new material"
+  ARG shader str DEFAULT 'StandardMaterial3D' "Shader/material type"
+END
+
+TOOL assign_material MATERIALS RW "Assign material to a mesh slot."
+  MODULE materials
+  LEVEL 2
+  BLAST 2
+  EXPECT "ok"
+  ARG path str "Object path in scene"
+  ARG material str "Material resource path or type name"
+  ARG slot int DEFAULT 0 "Material slot index"
+END
+
+TOOL list_material_properties MATERIALS RO "List all properties of a material."
+  MODULE materials
+  LEVEL 2
+  ARG path str "Material resource path"
+END
+
 # ── Playtest ──────────────────────────────────────────────────────────────────
 
 TOOL run_playtest PLAYTEST RW "Run a Playtest DSL script against the current Godot scene."
@@ -1106,4 +1131,129 @@ TOOL sync_godot EDITOR RW "Build C# project and reload assembly — Godot equiva
   BLAST 2
   EXPECT "ok"
   ARG timeout float DEFAULT 60.0 "Build timeout in seconds"
+END
+
+# ── Animation ────────────────────────────────────────────────────────────────
+
+TOOL animation_list ANIMATION RO "List animations on an AnimationPlayer."
+  MODULE animation
+  LEVEL 2
+  ARG path str "AnimationPlayer node path"
+END
+
+TOOL animation_play ANIMATION RW "Play an animation."
+  MODULE animation
+  LEVEL 2
+  BLAST 2
+  EXPECT "ok"
+  ARG path str "AnimationPlayer node path"
+  ARG name str "Animation name"
+  ARG speed float DEFAULT 1.0 "Playback speed"
+END
+
+TOOL animation_stop ANIMATION RW "Stop the current animation."
+  MODULE animation
+  LEVEL 2
+  BLAST 1
+  EXPECT "ok"
+  ARG path str "AnimationPlayer node path"
+END
+
+TOOL animation_get ANIMATION RO "Get animation details (tracks, length)."
+  MODULE animation
+  LEVEL 2
+  ARG path str "AnimationPlayer node path"
+  ARG name str "Animation name"
+END
+
+# ── VFX ───────────────────────────────────────────────────────────────────────
+
+TOOL vfx_get VFX RO "Get particle system properties."
+  MODULE particles
+  LEVEL 2
+  ARG path str "GPUParticles3D/CPUParticles3D node path"
+END
+
+TOOL vfx_set VFX RW "Set a particle system property."
+  MODULE particles
+  LEVEL 2
+  BLAST 2
+  EXPECT "ok"
+  ARG path str "Particle node path"
+  ARG prop str "Property name"
+  ARG value str "New value"
+END
+
+TOOL vfx_play VFX RW "Start emitting particles."
+  MODULE particles
+  LEVEL 2
+  BLAST 1
+  EXPECT "ok"
+  ARG path str "Particle node path"
+END
+
+TOOL vfx_stop VFX RW "Stop emitting particles."
+  MODULE particles
+  LEVEL 2
+  BLAST 1
+  EXPECT "ok"
+  ARG path str "Particle node path"
+END
+
+# ── Timeline ──────────────────────────────────────────────────────────────────
+
+TOOL timeline_list_tracks TIMELINE RO "List tracks in an animation."
+  MODULE animation
+  LEVEL 2
+  ARG path str "AnimationPlayer node path"
+  ARG animation str "Animation name"
+END
+
+TOOL timeline_add_track TIMELINE RW "Add a track to an animation."
+  MODULE animation
+  LEVEL 2
+  BLAST 2
+  EXPECT "ok"
+  ARG path str "AnimationPlayer node path"
+  ARG animation str "Animation name"
+  ARG type str "Track type (value, method, bezier)"
+  ARG target str "Target node:property path"
+END
+
+TOOL timeline_set_key TIMELINE RW "Set a keyframe on a track."
+  MODULE animation
+  LEVEL 2
+  BLAST 2
+  EXPECT "ok"
+  ARG path str "AnimationPlayer node path"
+  ARG animation str "Animation name"
+  ARG track int "Track index"
+  ARG time float "Time in seconds"
+  ARG value str "Keyframe value"
+END
+
+TOOL timeline_get_keys TIMELINE RO "Get keyframes from a track."
+  MODULE animation
+  LEVEL 2
+  ARG path str "AnimationPlayer node path"
+  ARG animation str "Animation name"
+  ARG track int "Track index"
+END
+
+TOOL timeline_play TIMELINE RW "Play an animation from a given time."
+  MODULE animation
+  LEVEL 2
+  BLAST 2
+  EXPECT "ok"
+  ARG path str "AnimationPlayer node path"
+  ARG animation str "Animation name"
+  ARG from_time float DEFAULT 0.0 "Start time in seconds"
+END
+
+TOOL timeline_stop TIMELINE RW "Stop timeline playback."
+  MODULE animation
+  LEVEL 2
+  BLAST 1
+  EXPECT "ok"
+  ARG path str "AnimationPlayer node path"
 END

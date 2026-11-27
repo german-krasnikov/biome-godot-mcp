@@ -374,6 +374,39 @@ TOOL_CATALOG: dict = {
             {'name': 'value', 'type': 'str', 'default': None, 'description': 'New value', 'required': True}
         ],
     },
+    'create_material': {
+        'name': 'create_material',
+        'category': 'MATERIALS',
+        'effect': 'RW',
+        'summary': 'Create a new material resource.',
+        'level': 2,
+        'args': [
+            {'name': 'path', 'type': 'str', 'default': None, 'description': 'Resource path for the new material', 'required': True},
+            {'name': 'shader', 'type': 'str', 'default': 'StandardMaterial3D', 'description': 'Shader/material type', 'required': False}
+        ],
+    },
+    'assign_material': {
+        'name': 'assign_material',
+        'category': 'MATERIALS',
+        'effect': 'RW',
+        'summary': 'Assign material to a mesh slot.',
+        'level': 2,
+        'args': [
+            {'name': 'path', 'type': 'str', 'default': None, 'description': 'Object path in scene', 'required': True},
+            {'name': 'material', 'type': 'str', 'default': None, 'description': 'Material resource path or type name', 'required': True},
+            {'name': 'slot', 'type': 'int', 'default': 0, 'description': 'Material slot index', 'required': False}
+        ],
+    },
+    'list_material_properties': {
+        'name': 'list_material_properties',
+        'category': 'MATERIALS',
+        'effect': 'RO',
+        'summary': 'List all properties of a material.',
+        'level': 2,
+        'args': [
+            {'name': 'path', 'type': 'str', 'default': None, 'description': 'Material resource path', 'required': True}
+        ],
+    },
     'run_playtest': {
         'name': 'run_playtest',
         'category': 'PLAYTEST',
@@ -1138,6 +1171,163 @@ TOOL_CATALOG: dict = {
         'level': 'ALWAYS',
         'args': [
             {'name': 'timeout', 'type': 'float', 'default': 60.0, 'description': 'Build timeout in seconds', 'required': False}
+        ],
+    },
+    'animation_list': {
+        'name': 'animation_list',
+        'category': 'ANIMATION',
+        'effect': 'RO',
+        'summary': 'List animations on an AnimationPlayer.',
+        'level': 2,
+        'args': [
+            {'name': 'path', 'type': 'str', 'default': None, 'description': 'AnimationPlayer node path', 'required': True}
+        ],
+    },
+    'animation_play': {
+        'name': 'animation_play',
+        'category': 'ANIMATION',
+        'effect': 'RW',
+        'summary': 'Play an animation.',
+        'level': 2,
+        'args': [
+            {'name': 'path', 'type': 'str', 'default': None, 'description': 'AnimationPlayer node path', 'required': True},
+            {'name': 'name', 'type': 'str', 'default': None, 'description': 'Animation name', 'required': True},
+            {'name': 'speed', 'type': 'float', 'default': 1.0, 'description': 'Playback speed', 'required': False}
+        ],
+    },
+    'animation_stop': {
+        'name': 'animation_stop',
+        'category': 'ANIMATION',
+        'effect': 'RW',
+        'summary': 'Stop the current animation.',
+        'level': 2,
+        'args': [
+            {'name': 'path', 'type': 'str', 'default': None, 'description': 'AnimationPlayer node path', 'required': True}
+        ],
+    },
+    'animation_get': {
+        'name': 'animation_get',
+        'category': 'ANIMATION',
+        'effect': 'RO',
+        'summary': 'Get animation details (tracks, length).',
+        'level': 2,
+        'args': [
+            {'name': 'path', 'type': 'str', 'default': None, 'description': 'AnimationPlayer node path', 'required': True},
+            {'name': 'name', 'type': 'str', 'default': None, 'description': 'Animation name', 'required': True}
+        ],
+    },
+    'vfx_get': {
+        'name': 'vfx_get',
+        'category': 'VFX',
+        'effect': 'RO',
+        'summary': 'Get particle system properties.',
+        'level': 2,
+        'args': [
+            {'name': 'path', 'type': 'str', 'default': None, 'description': 'GPUParticles3D/CPUParticles3D node path', 'required': True}
+        ],
+    },
+    'vfx_set': {
+        'name': 'vfx_set',
+        'category': 'VFX',
+        'effect': 'RW',
+        'summary': 'Set a particle system property.',
+        'level': 2,
+        'args': [
+            {'name': 'path', 'type': 'str', 'default': None, 'description': 'Particle node path', 'required': True},
+            {'name': 'prop', 'type': 'str', 'default': None, 'description': 'Property name', 'required': True},
+            {'name': 'value', 'type': 'str', 'default': None, 'description': 'New value', 'required': True}
+        ],
+    },
+    'vfx_play': {
+        'name': 'vfx_play',
+        'category': 'VFX',
+        'effect': 'RW',
+        'summary': 'Start emitting particles.',
+        'level': 2,
+        'args': [
+            {'name': 'path', 'type': 'str', 'default': None, 'description': 'Particle node path', 'required': True}
+        ],
+    },
+    'vfx_stop': {
+        'name': 'vfx_stop',
+        'category': 'VFX',
+        'effect': 'RW',
+        'summary': 'Stop emitting particles.',
+        'level': 2,
+        'args': [
+            {'name': 'path', 'type': 'str', 'default': None, 'description': 'Particle node path', 'required': True}
+        ],
+    },
+    'timeline_list_tracks': {
+        'name': 'timeline_list_tracks',
+        'category': 'TIMELINE',
+        'effect': 'RO',
+        'summary': 'List tracks in an animation.',
+        'level': 2,
+        'args': [
+            {'name': 'path', 'type': 'str', 'default': None, 'description': 'AnimationPlayer node path', 'required': True},
+            {'name': 'animation', 'type': 'str', 'default': None, 'description': 'Animation name', 'required': True}
+        ],
+    },
+    'timeline_add_track': {
+        'name': 'timeline_add_track',
+        'category': 'TIMELINE',
+        'effect': 'RW',
+        'summary': 'Add a track to an animation.',
+        'level': 2,
+        'args': [
+            {'name': 'path', 'type': 'str', 'default': None, 'description': 'AnimationPlayer node path', 'required': True},
+            {'name': 'animation', 'type': 'str', 'default': None, 'description': 'Animation name', 'required': True},
+            {'name': 'type', 'type': 'str', 'default': None, 'description': 'Track type (value, method, bezier)', 'required': True},
+            {'name': 'target', 'type': 'str', 'default': None, 'description': 'Target node:property path', 'required': True}
+        ],
+    },
+    'timeline_set_key': {
+        'name': 'timeline_set_key',
+        'category': 'TIMELINE',
+        'effect': 'RW',
+        'summary': 'Set a keyframe on a track.',
+        'level': 2,
+        'args': [
+            {'name': 'path', 'type': 'str', 'default': None, 'description': 'AnimationPlayer node path', 'required': True},
+            {'name': 'animation', 'type': 'str', 'default': None, 'description': 'Animation name', 'required': True},
+            {'name': 'track', 'type': 'int', 'default': None, 'description': 'Track index', 'required': True},
+            {'name': 'time', 'type': 'float', 'default': None, 'description': 'Time in seconds', 'required': True},
+            {'name': 'value', 'type': 'str', 'default': None, 'description': 'Keyframe value', 'required': True}
+        ],
+    },
+    'timeline_get_keys': {
+        'name': 'timeline_get_keys',
+        'category': 'TIMELINE',
+        'effect': 'RO',
+        'summary': 'Get keyframes from a track.',
+        'level': 2,
+        'args': [
+            {'name': 'path', 'type': 'str', 'default': None, 'description': 'AnimationPlayer node path', 'required': True},
+            {'name': 'animation', 'type': 'str', 'default': None, 'description': 'Animation name', 'required': True},
+            {'name': 'track', 'type': 'int', 'default': None, 'description': 'Track index', 'required': True}
+        ],
+    },
+    'timeline_play': {
+        'name': 'timeline_play',
+        'category': 'TIMELINE',
+        'effect': 'RW',
+        'summary': 'Play an animation from a given time.',
+        'level': 2,
+        'args': [
+            {'name': 'path', 'type': 'str', 'default': None, 'description': 'AnimationPlayer node path', 'required': True},
+            {'name': 'animation', 'type': 'str', 'default': None, 'description': 'Animation name', 'required': True},
+            {'name': 'from_time', 'type': 'float', 'default': 0.0, 'description': 'Start time in seconds', 'required': False}
+        ],
+    },
+    'timeline_stop': {
+        'name': 'timeline_stop',
+        'category': 'TIMELINE',
+        'effect': 'RW',
+        'summary': 'Stop timeline playback.',
+        'level': 2,
+        'args': [
+            {'name': 'path', 'type': 'str', 'default': None, 'description': 'AnimationPlayer node path', 'required': True}
         ],
     },
 }
