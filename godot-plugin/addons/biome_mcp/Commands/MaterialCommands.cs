@@ -85,7 +85,6 @@ public static class MaterialCommands
 
         Material mat = shader switch
         {
-            "ORMMaterial3D"  => new ORMMaterial3D(),
             "ShaderMaterial" => new ShaderMaterial(),
             _                => new StandardMaterial3D(),
         };
