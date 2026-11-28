@@ -1,5 +1,6 @@
 """Adapter package — ABC-compliant wrappers over GodotBridge."""
 from .asset_adapter import GodotAssetAdapter
+from .batch_adapter import GodotBatchAdapter
 from .scene_adapter import GodotSceneAdapter
 from .property_adapter import GodotPropertyAdapter
 from .console_adapter import GodotConsoleAdapter
@@ -16,10 +17,13 @@ from .transform_adapter import GodotTransformAdapter
 from .material_adapter import GodotMaterialAdapter
 from .animation_adapter import GodotAnimationAdapter
 from .vfx_adapter import GodotVFXAdapter
+from .testing_adapter import GodotTestingAdapter
 from .timeline_adapter import GodotTimelineAdapter
+from .verify_adapter import GodotVerifyAdapter
 
 __all__ = [
     "GodotAssetAdapter",
+    "GodotBatchAdapter",
     "GodotSceneAdapter",
     "GodotPropertyAdapter",
     "GodotConsoleAdapter",
@@ -36,5 +40,7 @@ __all__ = [
     "GodotMaterialAdapter",
     "GodotAnimationAdapter",
     "GodotVFXAdapter",
+    "GodotTestingAdapter",
     "GodotTimelineAdapter",
+    "GodotVerifyAdapter",
 ]
