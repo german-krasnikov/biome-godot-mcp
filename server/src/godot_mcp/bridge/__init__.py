@@ -22,9 +22,11 @@ from ..constants import (
     CONNECT_TIMEOUT,
     DEFAULT_HOST,
     DEFAULT_PORT,
+    MAX_RETRIES,
+    SESSION_TIMEOUT,
 )
 from ..constants import STARTUP_GRACE_S
-from ._constants import _BACKOFF_MAX_S, _BACKOFF_MIN_S, _HARD_DEADLINE_S
+from ._constants import _BACKOFF_MAX_S, _BACKOFF_MIN_S, _HARD_DEADLINE_S, _MAX_FRAME_BYTES
 from .command_ledger import CommandLedger, CommandStatus
 from .editor_identity import EditorIdentity, _CandidateIdentityError
 from .heartbeat import HeartbeatMixin
@@ -113,6 +115,13 @@ class GodotBridge(HeartbeatMixin, SendPipelineMixin):
 
         self._send_queue: asyncio.Queue = asyncio.Queue()
         self._queue_consumer_task: asyncio.Task | None = None
+
+        # SendPipelineMixin protocol attributes
+        self._max_retries = MAX_RETRIES
+        self._session_timeout = SESSION_TIMEOUT
+        self._backoff_min_s = _BACKOFF_MIN_S
+        self._backoff_max_s = _BACKOFF_MAX_S
+        self._max_frame_bytes = _MAX_FRAME_BYTES
 
         self._session_id: str = str(uuid.uuid4())
         self._lock_token: str = str(uuid.uuid4())
