@@ -7,8 +7,6 @@ ARG supports optional AS <internal_name> for kwarg remapping.
 import ast
 from pathlib import Path
 
-from biome_editor.tool_schema import ArgSchema, ToolEffect, ToolSchema
-
 _NO_DEFAULT = object()  # sentinel: arg has no default value
 
 
@@ -193,8 +191,10 @@ def _parse_const_value(raw: str) -> tuple:
         return raw, "str"
 
 
-def _dict_to_tool_schema(d: dict) -> ToolSchema:
+def _dict_to_tool_schema(d: dict):
     """Convert a parse_biome dict to a ToolSchema instance."""
+    from biome_editor.tool_schema import ArgSchema, ToolEffect, ToolSchema  # noqa: F811
+
     effect = ToolEffect(d["effect"]) if d["effect"] else ToolEffect.RO
     args = [_dict_to_arg_schema(a) for a in d["args"]]
     return ToolSchema(
@@ -217,8 +217,10 @@ def _dict_to_tool_schema(d: dict) -> ToolSchema:
     )
 
 
-def _dict_to_arg_schema(a: dict) -> ArgSchema:
+def _dict_to_arg_schema(a: dict):
     """Convert an arg dict to an ArgSchema instance."""
+    from biome_editor.tool_schema import ArgSchema
+
     if a.get("required"):
         default_str = None
     else:
@@ -233,7 +235,7 @@ def _dict_to_arg_schema(a: dict) -> ArgSchema:
     )
 
 
-def parse_tools_typed(filepath: Path | str) -> list[ToolSchema]:
+def parse_tools_typed(filepath: Path | str) -> list:
     """Parse a .biome file; return list of ToolSchema instances."""
     return [_dict_to_tool_schema(d) for d in parse_biome(filepath)]
 
