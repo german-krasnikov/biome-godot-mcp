@@ -1,4 +1,5 @@
 """Adapter package — ABC-compliant wrappers over GodotBridge."""
+from .asset_adapter import GodotAssetAdapter
 from .scene_adapter import GodotSceneAdapter
 from .property_adapter import GodotPropertyAdapter
 from .console_adapter import GodotConsoleAdapter
@@ -9,6 +10,7 @@ from .signal_adapter import GodotSignalAdapter
 from .node_ops_adapter import GodotNodeOpsAdapter
 from .filesystem_adapter import GodotFilesystemAdapter
 from .project_settings_adapter import GodotProjectSettingsAdapter
+from .settings_adapter import GodotEditorSettingsAdapter
 from .editor_ops_adapter import GodotEditorOpsAdapter
 from .transform_adapter import GodotTransformAdapter
 from .material_adapter import GodotMaterialAdapter
@@ -17,6 +19,7 @@ from .vfx_adapter import GodotVFXAdapter
 from .timeline_adapter import GodotTimelineAdapter
 
 __all__ = [
+    "GodotAssetAdapter",
     "GodotSceneAdapter",
     "GodotPropertyAdapter",
     "GodotConsoleAdapter",
@@ -27,6 +30,7 @@ __all__ = [
     "GodotNodeOpsAdapter",
     "GodotFilesystemAdapter",
     "GodotProjectSettingsAdapter",
+    "GodotEditorSettingsAdapter",
     "GodotEditorOpsAdapter",
     "GodotTransformAdapter",
     "GodotMaterialAdapter",
