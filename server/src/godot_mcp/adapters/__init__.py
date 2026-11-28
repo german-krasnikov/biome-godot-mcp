@@ -1,0 +1,36 @@
+"""Adapter package — ABC-compliant wrappers over GodotBridge."""
+from .scene_adapter import GodotSceneAdapter
+from .property_adapter import GodotPropertyAdapter
+from .console_adapter import GodotConsoleAdapter
+from .viewport_adapter import GodotViewportAdapter
+from .compile_adapter import GodotCompileAdapter
+from .playmode_adapter import GodotPlayModeAdapter
+from .signal_adapter import GodotSignalAdapter
+from .node_ops_adapter import GodotNodeOpsAdapter
+from .filesystem_adapter import GodotFilesystemAdapter
+from .project_settings_adapter import GodotProjectSettingsAdapter
+from .editor_ops_adapter import GodotEditorOpsAdapter
+from .transform_adapter import GodotTransformAdapter
+from .material_adapter import GodotMaterialAdapter
+from .animation_adapter import GodotAnimationAdapter
+from .vfx_adapter import GodotVFXAdapter
+from .timeline_adapter import GodotTimelineAdapter
+
+__all__ = [
+    "GodotSceneAdapter",
+    "GodotPropertyAdapter",
+    "GodotConsoleAdapter",
+    "GodotViewportAdapter",
+    "GodotCompileAdapter",
+    "GodotPlayModeAdapter",
+    "GodotSignalAdapter",
+    "GodotNodeOpsAdapter",
+    "GodotFilesystemAdapter",
+    "GodotProjectSettingsAdapter",
+    "GodotEditorOpsAdapter",
+    "GodotTransformAdapter",
+    "GodotMaterialAdapter",
+    "GodotAnimationAdapter",
+    "GodotVFXAdapter",
+    "GodotTimelineAdapter",
+]

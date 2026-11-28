@@ -8,6 +8,13 @@ dependencies = [
     "biome-mcp>=0.1.0",
 ]
 
+[project.optional-dependencies]
+core = ["biome-editor-core"]
+
+[tool.uv.sources]
+biome-mcp = { path = "../../biome-mcp" }
+biome-editor-core = { path = "../../biome-game-engine-core-mcp" }
+
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
