@@ -1,26 +1,19 @@
-"""Port lockfile management for Godot MCP.
+"""Port lockfile management for Godot MCP — delegates to biome_mcp.transport.port_file (P7).
 
-Port files live in ~/.godot-biome-mcp/ports/<port>.port
-Format: line 0 = PID, line 1 = project path
+Engine-specific: ports_dir() path only. All I/O logic is shared.
 """
-import os
+from __future__ import annotations
+
 from pathlib import Path
 
-try:
-    from biome_mcp.lockfile import is_pid_alive
-except ImportError:
-    # Fallback if biome_mcp not installed
-    def is_pid_alive(pid: int) -> bool:
-        try:
-            os.kill(pid, 0)
-            return True
-        except (OSError, ProcessLookupError):
-            return False
-
-
-_MAX_PORT_FILE_BYTES = 8 * 1024
-_MAX_PORT_TEXT_BYTES = 64
-_MAX_PROJECT_PATH_BYTES = 8192
+from biome_mcp.transport.port_file import (
+    canonical_project_path,  # noqa: F401 — re-exported for bridge/__init__.py
+    read_pid_from_port_file as _read_pid,
+    read_port_file_lines,  # noqa: F401 — re-exported for callers
+    read_port_for_pid as _read_port,
+    remove_port_file as _remove,
+    write_port_file as _write,
+)
 
 
 def ports_dir() -> Path:
@@ -30,97 +23,20 @@ def ports_dir() -> Path:
 
 def write_port_file(port: int, project_path: str | None = None) -> Path:
     """Write <port>.port with PID and optional project path."""
-    d = ports_dir()
-    d.mkdir(parents=True, exist_ok=True)
-    p = d / f"{port}.port"
-    lines = [str(os.getpid())]
-    if project_path:
-        lines.append(project_path)
-    p.write_text("\n".join(lines), encoding="utf-8")
-    return p
+    return _write(ports_dir(), port, project_path)
 
 
 def remove_port_file(port: int) -> None:
-    p = ports_dir() / f"{port}.port"
-    p.unlink(missing_ok=True)
-
-
-def _read_port_file_lines(path: Path, max_lines: int = 3) -> list[str]:
-    try:
-        if path.stat().st_size > _MAX_PORT_FILE_BYTES:
-            return []
-        data = path.read_bytes()[:_MAX_PORT_FILE_BYTES]
-    except OSError:
-        return []
-    if not data:
-        return []
-    raw_lines = data.split(b"\n")
-    if max_lines > 0:
-        raw_lines = raw_lines[:max_lines]
-    out = []
-    for idx, raw_line in enumerate(raw_lines):
-        if idx == 0 and len(raw_line) > _MAX_PORT_TEXT_BYTES:
-            return []
-        if idx > 0 and len(raw_line) > _MAX_PROJECT_PATH_BYTES:
-            return []
-        out.append(raw_line.decode("utf-8", errors="replace").rstrip("\r"))
-    return out
-
-
-def _canonical(value: str | Path) -> str:
-    return os.path.normcase(os.path.realpath(os.path.abspath(os.fspath(value))))
+    _remove(ports_dir(), port)
 
 
 def read_pid_from_port_file(
     port: int, project_path: str | Path | None = None
 ) -> int | None:
-    expected = _canonical(project_path) if project_path is not None else None
-    candidates: list[tuple[float, int]] = []
-    d = ports_dir()
-    if not d.exists():
-        return None
-    for f in d.glob("*.port"):
-        try:
-            if int(f.stem) != port:
-                continue
-            lines = _read_port_file_lines(f, max_lines=2)
-            if not lines:
-                continue
-            pid = int(lines[0])
-            if expected is not None:
-                if len(lines) < 2 or not lines[1].strip():
-                    continue
-                if _canonical(lines[1].strip()) != expected:
-                    continue
-            if is_pid_alive(pid):
-                candidates.append((f.stat().st_mtime, pid))
-        except (ValueError, IndexError, OSError):
-            continue
-    if not candidates:
-        return None
-    candidates.sort(reverse=True)
-    return candidates[0][1]
+    return _read_pid(port, ports_dir(), project_path)
 
 
-def read_port_for_pid(pid: int, project_path: str | Path | None = None) -> int | None:
-    if not is_pid_alive(pid):
-        return None
-    expected = _canonical(project_path) if project_path is not None else None
-    d = ports_dir()
-    if not d.exists():
-        return None
-    for f in d.glob("*.port"):
-        try:
-            lines = _read_port_file_lines(f, max_lines=2)
-            if not lines or int(lines[0]) != pid:
-                continue
-            port = int(f.stem)
-        except (ValueError, IndexError, OSError):
-            continue
-        if expected is not None:
-            if len(lines) < 2 or not lines[1].strip():
-                continue
-            if _canonical(lines[1].strip()) != expected:
-                continue
-        return port
-    return None
+def read_port_for_pid(
+    pid: int, project_path: str | Path | None = None
+) -> int | None:
+    return _read_port(pid, ports_dir(), project_path)
