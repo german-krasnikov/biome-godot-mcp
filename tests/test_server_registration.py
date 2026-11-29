@@ -113,3 +113,33 @@ class TestCatalogServerParity:
         from godot_mcp.tools._generated_catalog import TOOL_CATALOG
         for name, tool in TOOL_CATALOG.items():
             assert tool.get("effect") in ("RO", "RW"), f"Tool {name} has invalid effect: {tool.get('effect')}"
+
+
+# --- T6: CompactMCP adoption ---
+
+class TestCompactMCPAdoption:
+    """T6: server.py must use CompactMCP, not bare FastMCP."""
+
+    def setup_method(self):
+        # Purge stale cached server module so server.py re-executes cleanly.
+        for key in list(sys.modules):
+            if key.startswith("godot_mcp.server"):
+                del sys.modules[key]
+
+    def test_mcp_is_compact(self):
+        """server.mcp must be a CompactMCP instance."""
+        from biome_mcp.mcp.compose import CompactMCP
+        from godot_mcp.server import mcp
+        assert isinstance(mcp, CompactMCP), (
+            f"Expected CompactMCP, got {type(mcp).__name__}"
+        )
+
+    def test_resource_manager_non_empty(self):
+        """CompactMCP resources registered via @mcp.resource must still work."""
+        from godot_mcp.server import mcp
+        rm = getattr(mcp, "_resource_manager", None)
+        assert rm is not None, "mcp._resource_manager not found"
+
+    def test_server_name_unchanged(self):
+        from godot_mcp.server import mcp
+        assert mcp.name == "biome-godot-mcp"

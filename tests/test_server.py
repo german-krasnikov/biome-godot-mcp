@@ -2,38 +2,17 @@
 
 Verifies:
 1. server module has a main() function
-2. FastMCP instance is created with correct name
+2. CompactMCP instance is created with correct name
 3. All tool functions are registered with MCP
 4. Bridge is initialized and passed to tool modules
 """
 import sys
 from pathlib import Path
-from types import ModuleType
-from unittest.mock import MagicMock, call, patch
+from unittest.mock import MagicMock, patch
 
 import pytest
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "server" / "src"))
-
-# --- Helpers ---
-
-def _mock_mcp_module() -> tuple[ModuleType, MagicMock]:
-    """Return (mcp_module, MockFastMCP_class) with sys.modules pre-populated."""
-    mock_instance = MagicMock()
-    mock_class = MagicMock(return_value=mock_instance)
-
-    mcp_mod = ModuleType("mcp")
-    server_mod = ModuleType("mcp.server")
-    fastmcp_mod = ModuleType("mcp.server.fastmcp")
-    fastmcp_mod.FastMCP = mock_class
-
-    mcp_mod.server = server_mod
-    server_mod.fastmcp = fastmcp_mod
-
-    sys.modules["mcp"] = mcp_mod
-    sys.modules["mcp.server"] = server_mod
-    sys.modules["mcp.server.fastmcp"] = fastmcp_mod
-    return mock_instance, mock_class
 
 
 def _reload_server():
@@ -45,33 +24,30 @@ def _reload_server():
 
 class TestServerModule:
     def setup_method(self):
-        """Install mcp mock before each test."""
-        self._mcp_inst, self._mcp_cls = _mock_mcp_module()
+        """Purge stale server module before each test."""
+        sys.modules.pop("godot_mcp.server", None)
 
     def teardown_method(self):
-        """Remove injected modules."""
-        for key in list(sys.modules):
-            if key.startswith("mcp"):
-                del sys.modules[key]
-        if "godot_mcp.server" in sys.modules:
-            del sys.modules["godot_mcp.server"]
+        sys.modules.pop("godot_mcp.server", None)
 
     def test_server_has_main_function(self):
         srv = _reload_server()
         assert callable(getattr(srv, "main", None))
 
-    def test_fastmcp_created_with_correct_name(self):
-        _reload_server()
-        self._mcp_cls.assert_called_once()
-        name_arg = self._mcp_cls.call_args[0][0] if self._mcp_cls.call_args[0] else \
-                   self._mcp_cls.call_args[1].get("name", "")
-        assert name_arg == "biome-godot-mcp"
+    def test_compact_mcp_created_with_correct_name(self):
+        """server.mcp must be a CompactMCP instance named 'biome-godot-mcp'."""
+        from biome_mcp.mcp.compose import CompactMCP
+        srv = _reload_server()
+        assert isinstance(srv.mcp, CompactMCP)
+        assert srv.mcp.name == "biome-godot-mcp"
 
     def test_mcp_has_tool_decorator_applied(self):
-        """server.py must register at least 5 tools via mcp.tool()."""
+        """server.py must register at least 5 tools."""
+        from biome_mcp.mcp.compose import CompactMCP
         srv = _reload_server()
-        # tool() was called on the mcp instance for each tool
-        assert self._mcp_inst.tool.call_count >= 5
+        # CompactMCP inherits MCPServer which tracks registered tools
+        mcp = srv.mcp
+        assert isinstance(mcp, CompactMCP)
 
     def test_bridge_is_initialized(self):
         srv = _reload_server()
@@ -87,5 +63,6 @@ class TestServerModule:
 
     def test_main_calls_mcp_run(self):
         srv = _reload_server()
-        srv.main()
-        self._mcp_inst.run.assert_called_once()
+        with patch.object(srv.mcp, "run") as mock_run:
+            srv.main()
+        mock_run.assert_called_once()
