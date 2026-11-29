@@ -12,6 +12,7 @@ import time
 import uuid
 from dataclasses import dataclass
 
+from biome_mcp.errors import BiomeError, ErrorCode
 from biome_mcp.transport.framing import (
     apply_socket_options,
     frame_read_with_timeout,
@@ -153,10 +154,13 @@ class GodotBridge(HeartbeatMixin, SendPipelineMixin):
     # --- Connect / Reconnect ---
 
     async def connect(self) -> None:
-        reader, writer = await asyncio.wait_for(
-            asyncio.open_connection(self._host, self._port),
-            timeout=CONNECT_TIMEOUT,
-        )
+        try:
+            reader, writer = await asyncio.wait_for(
+                asyncio.open_connection(self._host, self._port),
+                timeout=CONNECT_TIMEOUT,
+            )
+        except (OSError, asyncio.TimeoutError) as exc:
+            raise BiomeError(ErrorCode.CONNECTION_LOST, str(exc)) from exc
         apply_socket_options(writer.get_extra_info("socket"))
         try:
             await self._verify_candidate_project(reader, writer, self._port)
@@ -271,7 +275,7 @@ class GodotBridge(HeartbeatMixin, SendPipelineMixin):
                     _, _, _, _, _, op_id, future = self._send_queue.get_nowait()
                     self._ledger.record(op_id, CommandStatus.FAILED)
                     if not future.done():
-                        future.set_exception(ConnectionError("Bridge closed"))
+                        future.set_exception(BiomeError(ErrorCode.CONNECTION_LOST, "Bridge closed"))
                 except asyncio.QueueEmpty:
                     break
         w = self._writer
