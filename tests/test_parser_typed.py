@@ -12,7 +12,7 @@ BIOME_FILE = DSL_DIR / "godot-tools.biome"
 sys.path.insert(0, str(DSL_DIR))
 import parser as biome_parser  # noqa: PLC0415
 
-EXPECTED_TOOLS = 109
+EXPECTED_TOOLS = 126
 
 
 def test_parse_tools_typed_exists():
