@@ -1,11 +1,21 @@
 """MCP server entry point for biome-godot-mcp."""
-from mcp.server.fastmcp import FastMCP
+from biome_mcp.mcp.compose import (
+    CompactMCP,
+    forbid_extra_properties,
+    strip_titles,
+    truncate_descriptions,
+)
 
 from . import resources
 from .bridge import GodotBridge
 from .tools._generated_server import register_all
 
-mcp = FastMCP("biome-godot-mcp")
+mcp = CompactMCP(
+    "biome-godot-mcp",
+    schema_hooks=[strip_titles, forbid_extra_properties, truncate_descriptions(80)],
+    reject_unknown_args=True,
+    etag_cache=False,
+)
 _bridge = GodotBridge()
 
 register_all(mcp, _bridge)
