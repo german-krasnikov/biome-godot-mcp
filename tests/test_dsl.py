@@ -826,3 +826,36 @@ class TestCommandResultAdoption:
         """Tool wrappers should not use json.dumps — CommandResult handles serialisation."""
         src = (TOOLS_DIR / "_generated_server.py").read_text()
         assert "json.dumps" not in src, "_generated_server.py must not use json.dumps in tool wrappers"
+
+
+class TestRequiredArgValidation:
+    """T8: calling tools without required args must raise an error.
+
+    CompactMCP validates required args via Pydantic — no custom ToolError
+    codegen needed. These tests confirm the existing contract.
+    """
+
+    @pytest.mark.asyncio
+    async def test_find_nodes_missing_pattern_raises(self, generated):
+        """find_nodes without required 'pattern' must raise (Pydantic Field required)."""
+        import sys
+        sys.path.insert(0, str(Path(__file__).parent.parent / "server" / "src"))
+        # Purge stale server module to pick up newly generated code
+        for key in list(sys.modules):
+            if key.startswith("godot_mcp.server"):
+                del sys.modules[key]
+        from godot_mcp.server import mcp
+        with pytest.raises(Exception):
+            await mcp.call_tool("find_nodes", {})
+
+    @pytest.mark.asyncio
+    async def test_known_required_arg_error_mentions_field(self, generated):
+        """Missing required arg error must name the missing parameter."""
+        import sys
+        sys.path.insert(0, str(Path(__file__).parent.parent / "server" / "src"))
+        for key in list(sys.modules):
+            if key.startswith("godot_mcp.server"):
+                del sys.modules[key]
+        from godot_mcp.server import mcp
+        with pytest.raises(Exception, match="pattern"):
+            await mcp.call_tool("find_nodes", {})
