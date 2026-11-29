@@ -322,6 +322,32 @@ class TestNoDomainReloadInCode:
         lines = src.read_text(encoding="utf-8").splitlines()
         assert len(lines) < 400, f"bridge/__init__.py has {len(lines)} lines (limit: 400)"
 
+
+# --- T2: BiomeError adoption ---
+
+@pytest.mark.asyncio
+class TestBiomeErrorAdoption:
+    """T2: bridge raises BiomeError on connection failure (not bare ConnectionError)."""
+
+    async def test_connect_raises_biome_error_on_unreachable_port(self):
+        from biome_mcp.errors import BiomeError, ErrorCode
+        bridge = GodotBridge(port=1)  # port 1 always refuses
+        with pytest.raises(BiomeError) as exc_info:
+            await bridge.connect()
+        assert exc_info.value.code == ErrorCode.CONNECTION_LOST
+
+    async def test_close_queue_raises_biome_error_not_bare_connection_error(self):
+        """Queue-drained future should get BiomeError, not bare ConnectionError."""
+        from biome_mcp.errors import BiomeError
+        bridge = GodotBridge()
+        bridge._state = BridgeState.CONNECTED
+        fut = asyncio.get_event_loop().create_future()
+        bridge._send_queue.put_nowait(("ping", {}, {}, 5.0, None, "op-1", fut))
+        await bridge.close()
+        assert fut.done()
+        exc = fut.exception()
+        assert isinstance(exc, BiomeError)
+
     def test_no_state_fact_dict(self):
         """_STATE_FACT dict must not exist — use BridgeState.value directly."""
         src = Path(__file__).parent.parent / "server" / "src" / "godot_mcp" / "bridge" / "__init__.py"
