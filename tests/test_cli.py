@@ -109,6 +109,31 @@ class TestCliMain:
         assert any(t in captured.out for t in ("get_scene_tree", "screenshot", "batch"))
 
 
+# --- T10: BiomeCLI adoption ---
+
+class TestBiomeCLIAdoption:
+    """T10: cli.py must use BiomeCLI backed by GodotToolProvider."""
+
+    def test_list_outputs_all_catalog_tools(self, capsys):
+        """BiomeCLI list uses full 126-tool catalog, not hardcoded 11-tool KNOWN_TOOLS."""
+        from godot_mcp import cli
+        with pytest.raises(SystemExit) as exc:
+            cli.main(["list"])
+        assert exc.value.code == 0
+        out = capsys.readouterr().out
+        # get_groups is in catalog but NOT in the old hardcoded KNOWN_TOOLS list
+        assert "get_groups" in out, "BiomeCLI list must include full catalog; get_groups missing"
+
+    def test_list_has_more_than_11_tools(self, capsys):
+        """Full catalog has 126 tools; hardcoded list had 11."""
+        from godot_mcp import cli
+        with pytest.raises(SystemExit):
+            cli.main(["list"])
+        out = capsys.readouterr().out
+        tool_lines = [l for l in out.splitlines() if l.strip()]
+        assert len(tool_lines) > 11, f"Expected >11 tools, got {len(tool_lines)}"
+
+
 class TestCliCall:
     def test_call_sends_to_latest_editor_port(self, capsys):
         from godot_mcp import cli
