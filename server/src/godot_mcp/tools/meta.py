@@ -1,5 +1,6 @@
 """Meta tools: effort slider (set_effort, get_effort)."""
-from ._generated_effort_levels import EFFORT_LEVELS, ALWAYS_VISIBLE as _ALWAYS_VISIBLE  # noqa: F401
+from ._generated_effort_levels import ALWAYS_VISIBLE as _ALWAYS_VISIBLE
+from ._generated_effort_levels import EFFORT_LEVELS  # noqa: F401
 
 _current_effort: int = 5
 
