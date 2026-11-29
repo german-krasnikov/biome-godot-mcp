@@ -60,20 +60,17 @@ jobs:
 
       - name: Install dependencies
         working-directory: server
-        env:
-          UV_NO_SOURCES: "1"
         run: |
-          uv venv
-          uv pip install "biome-mcp @ git+https://github.com/german-krasnikov/biome-mcp.git"
-          uv pip install "biome-editor-core @ git+https://github.com/german-krasnikov/biome-game-engine-core-mcp.git"
-          uv pip install pytest pytest-asyncio
-          uv pip install -e .
+          pip install "biome-mcp @ git+https://github.com/german-krasnikov/biome-mcp.git"
+          pip install "biome-editor-core @ git+https://github.com/german-krasnikov/biome-game-engine-core-mcp.git"
+          pip install pytest pytest-asyncio
+          pip install -e .
 
       - name: Run tests
         working-directory: server
         env:
           PYTHONWARNDEFAULTENCODING: "1"
-        run: uv run pytest ../tests -q --tb=short
+        run: pytest ../tests -q --tb=short
 
   dsl-check:
     name: DSL freshness
@@ -92,14 +89,11 @@ jobs:
 
       - name: Install deps for parser
         working-directory: server
-        env:
-          UV_NO_SOURCES: "1"
         run: |
-          uv venv
-          uv pip install "biome-editor-core @ git+https://github.com/german-krasnikov/biome-game-engine-core-mcp.git"
-          uv pip install "biome-mcp @ git+https://github.com/german-krasnikov/biome-mcp.git"
-          uv pip install "mcp>=1.28.0"
-          uv pip install -e .
+          pip install "biome-editor-core @ git+https://github.com/german-krasnikov/biome-game-engine-core-mcp.git"
+          pip install "biome-mcp @ git+https://github.com/german-krasnikov/biome-mcp.git"
+          pip install "mcp>=1.28.0"
+          pip install -e .
 
       - name: Check generated files are fresh
         run: python dsl/generate.py --check
