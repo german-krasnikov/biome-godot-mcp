@@ -1,8 +1,7 @@
 """Doctor checks for biome-godot-mcp installation."""
 import socket
 import sys
-from dataclasses import dataclass, field
-from pathlib import Path
+from dataclasses import dataclass
 
 from .constants import DEFAULT_PORT
 

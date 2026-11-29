@@ -2,8 +2,6 @@
 import argparse
 import sys
 
-from .constants import DEFAULT_PORT
-
 VERSION = "0.1.0"
 
 KNOWN_TOOLS = [
@@ -63,6 +61,7 @@ def _cmd_list(_args) -> int:
 def _cmd_call(args) -> int:
     import asyncio
     import json
+
     from .bridge import GodotBridge
 
     async def run() -> dict:

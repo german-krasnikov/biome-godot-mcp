@@ -53,6 +53,7 @@ async def wait_until(path: str, prop: str, expected: str,
                      timeout: float = 10.0, op: str = "==") -> str:
     """Poll a node property until it matches expected value or timeout expires."""
     import asyncio
+
     from godot_mcp.tools.verify import _compare
     deadline = asyncio.get_event_loop().time() + timeout
     while True:

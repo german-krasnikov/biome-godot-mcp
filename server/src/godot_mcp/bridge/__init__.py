@@ -20,12 +20,14 @@ from biome_mcp.transport.framing import (
 
 from ..constants import (
     CONNECT_TIMEOUT,
-    DEFAULT_HOST,
     DEFAULT_PORT,
     MAX_RETRIES,
     SESSION_TIMEOUT,
+    STARTUP_GRACE_S,
 )
-from ..constants import STARTUP_GRACE_S
+from ..constants import (
+    DEFAULT_HOST as DEFAULT_HOST,
+)
 from ._constants import _BACKOFF_MAX_S, _BACKOFF_MIN_S, _HARD_DEADLINE_S, _MAX_FRAME_BYTES
 from .command_ledger import CommandLedger, CommandStatus
 from .editor_identity import EditorIdentity, _CandidateIdentityError

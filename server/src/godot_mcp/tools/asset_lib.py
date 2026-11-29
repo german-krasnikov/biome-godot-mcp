@@ -42,7 +42,6 @@ async def asset_lib_install(asset_id: str, path: str = "res://addons/") -> str:
         with urllib.request.urlopen(req, timeout=10) as resp:
             meta = json.loads(resp.read())
         download_url = meta.get("download_url", "")
-        title = meta.get("title", asset_id)
         if not download_url:
             return f"err: no download URL for asset {asset_id}"
         return await _download_and_extract(download_url, path)
