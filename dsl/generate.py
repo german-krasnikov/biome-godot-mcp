@@ -16,6 +16,9 @@ Outputs:
   godot-plugin/.../Generated/ActionReads.g.cs   — IsRead switch
   godot-plugin/.../Generated/ToolRoster.g.cs    — All / PythonOnly
 
+NOT generated here (owned by biome DSL):
+  godot-plugin/.../Generated/ToolArgs.g.cs      — rendered by biome csargs TEMPLATE
+
 Usage:
     python dsl/generate.py [--biome PATH] [--out-dir PATH]
     python dsl/generate.py --check   # verify generated files match disk, exit 0/1
