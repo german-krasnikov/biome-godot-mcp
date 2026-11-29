@@ -1068,7 +1068,7 @@ TOOL assert_node_state VERIFY RO "Assert a node property matches an expected val
   ARG path str "Scene path of the node"
   ARG prop str "Property name to check"
   ARG expected str "Expected value as string"
-  ARG op str DEFAULT '==' "Comparison operator: ==, !=, >, <, >=, <="
+  ARG op str DEFAULT "==" "Comparison operator: ==, !=, >, <, >=, <="
 END
 
 TOOL runtime_call EDITOR RW "Call a method on a node during Play Mode."
@@ -1090,7 +1090,7 @@ TOOL wait_until EDITOR RO "Poll a node property until it matches expected value 
   ARG prop str "Property name to watch"
   ARG expected str "Expected value as string"
   ARG timeout float DEFAULT 10.0 "Timeout in seconds"
-  ARG op str DEFAULT '==' "Comparison operator: ==, !=, >, <, >=, <="
+  ARG op str DEFAULT "==" "Comparison operator: ==, !=, >, <, >=, <="
 END
 
 TOOL wait_for_node EDITOR RO "Poll the scene tree until a node at path exists or timeout expires."

@@ -48,7 +48,7 @@ public static class ConsoleCommands
 
     private static string GetConsole(string id, string json)
     {
-        int count = JsonHelper.ExtractInt(json, "count", 50);
+        int count = GetConsoleArgs.Count(json);
         lock (_lock)
         {
             int start = Math.Max(0, _entries.Count - count);
@@ -65,7 +65,7 @@ public static class ConsoleCommands
     private static string GetConsoleSince(string id, string json)
     {
         double since = JsonHelper.ExtractDouble(json, "since", 0.0);
-        int count    = JsonHelper.ExtractInt(json, "count", 500);
+        int count    = GetConsoleSinceArgs.Count(json);
         lock (_lock)
         {
             var sb    = new StringBuilder();
