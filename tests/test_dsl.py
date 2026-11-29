@@ -806,10 +806,10 @@ class TestSettingsGenerate:
         assert mod.STATE_PILLS["ChatActive"] == "Chat"
 
     def test_check_mode_includes_settings(self, generated):
-        """generate.py --check must verify 16 files (14 old + 2 new)."""
+        """generate.py --check must verify 15 files (CommandRouter.g.cs owned by biome csrouter)."""
         result = subprocess.run(
             [PYTHON, str(GENERATE_SCRIPT), "--check"],
             capture_output=True, text=True,
         )
         assert result.returncode == 0
-        assert "16 files verified" in result.stdout
+        assert "15 files verified" in result.stdout

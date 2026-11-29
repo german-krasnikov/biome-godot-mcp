@@ -10,13 +10,13 @@ Outputs:
   tools/_generated_reads.py          — ACTION_READS dict
   tools/_generated_expect.py         — EXPECT_RULES dict
   tools/_generated_protocol.py       — wire protocol constants
-  godot-plugin/.../Generated/CommandRouter.g.cs — DispatchGenerated switch
   godot-plugin/.../Generated/Protocol.g.cs      — ProtocolConstants class
   godot-plugin/.../Generated/ToolMeta.g.cs      — IsMutating / BlastRadius
   godot-plugin/.../Generated/ActionReads.g.cs   — IsRead switch
   godot-plugin/.../Generated/ToolRoster.g.cs    — All / PythonOnly
 
 NOT generated here (owned by biome DSL):
+  godot-plugin/.../Generated/CommandRouter.g.cs — rendered by biome csrouter TEMPLATE (G4)
   godot-plugin/.../Generated/ToolArgs.g.cs      — rendered by biome csargs TEMPLATE
 
 Usage:
@@ -31,7 +31,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 import parser as biome_parser  # noqa: E402
 from generate_catalog import (  # noqa: E402
     generate_catalog, generate_effort_levels,
-    generate_help, generate_router, generate_server,
+    generate_help, generate_server,
     generate_tool_meta_cs, generate_action_reads_cs, generate_tool_roster_cs,
 )
 from generate_safety import (  # noqa: E402
@@ -80,7 +80,6 @@ def check_mode(biome: Path, out_dir: Path, router_out: Path,
         (out_dir / "_generated_expect.py", generate_expect(tools)),
         (out_dir / "_generated_protocol.py", generate_protocol_py(consts)),
         (out_dir / "_generated_settings.py", generate_settings_py(settings_data)),
-        (router_out / "CommandRouter.g.cs", generate_router(tools)),
         (router_out / "Protocol.g.cs", generate_protocol_cs(consts)),
         (router_out / "ToolMeta.g.cs", generate_tool_meta_cs(tools)),
         (router_out / "ActionReads.g.cs", generate_action_reads_cs(tools)),
@@ -144,7 +143,6 @@ def main() -> None:
         print(f"  → {out / name}")
 
     cs_files = [
-        ("CommandRouter.g.cs", generate_router(tools)),
         ("Protocol.g.cs", generate_protocol_cs(consts)),
         ("ToolMeta.g.cs", generate_tool_meta_cs(tools)),
         ("ActionReads.g.cs", generate_action_reads_cs(tools)),

@@ -1,10 +1,11 @@
 # Godot MCP DSL project: the tool catalog (dsl/godot-tools.biome) printed through the engine family's shared vocabulary.
 # The shared constructs live in biome-game-engine-core-mcp (sibling checkout; CI clones it at the AT revision).
-# dsl/generate.py still prints the router and the Python registration: the shared csrouter needs a biome-dsl TEMPLATE fix
-# (a sibling ITEM's field such as CMD inside EACH HANDLER), and a product's module list does not belong in the shared pytools.
-TOOLCHAIN 1daed5e003d81f59ac4f7ec90868b9351c5c7ef0
-CONSTRUCTS EXT ../../biome-game-engine-core-mcp/dsl/constructs AT 5916332036570c9d9c0835afbc81b972432dd058
+# G4 (554f2106): ITEM CMD/HANDLER ONCE — CMD field visible inside EACH HANDLER; csrouter moved to shared construct.
+# pytools: P9/P1 deferred to unreal C1 design — dsl/generate.py still handles Python registration.
+TOOLCHAIN 554f210679c645c9aeb0b30c1cee40483bb133e8
+CONSTRUCTS EXT ../../biome-game-engine-core-mcp/dsl/constructs AT 5c707a8cfeeaf62a4aafd38c8ff66645a7df1955
 
+GENERATE cs-router  render {dir}/godot-tools.biome csrouter {dir}/../godot-plugin/addons/biome_mcp/Generated/CommandRouter.g.cs
 GENERATE cs-args    render {dir}/godot-tools.biome csargs   {dir}/../godot-plugin/addons/biome_mcp/Generated/ToolArgs.g.cs
 GENERATE py-params  render {dir}/godot-tools.biome pyparams {dir}/../server/src/godot_mcp/tools/generated/catalog_params.py
 GENERATE md-tools   render {dir}/godot-tools.biome mdtools  {dir}/../docs/tools/index.md#catalog
