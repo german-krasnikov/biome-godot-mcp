@@ -1,130 +1,155 @@
-"""CLI entry point for biome-godot-mcp."""
-import argparse
+"""CLI entry point for biome-godot-mcp — backed by BiomeCLI + GodotToolProvider."""
+import asyncio
+import json
 import sys
+from typing import Any
+
+from biome_mcp.cli.app import BiomeCLI, ToolInfo, ToolProvider
 
 VERSION = "0.1.0"
 
-KNOWN_TOOLS = [
-    "get_scene_tree",
-    "find_nodes",
-    "get_node_properties",
-    "set_property",
-    "create_node",
-    "delete_node",
-    "get_console",
-    "console_mark",
-    "get_console_since",
-    "screenshot",
-    "batch",
-]
 
-
-def _cmd_version(_args) -> int:
-    print(f"biome-godot-mcp {VERSION}")
-    return 0
-
-
-def _cmd_doctor(_args) -> int:
-    from . import doctor
-    results = doctor.run_checks()
-    all_ok = True
-    for r in results:
-        mark = "✓" if r.ok else "✗"
-        detail = f" — {r.detail}" if r.detail else ""
-        print(f"  {mark} {r.name}{detail}")
-        if not r.ok:
-            all_ok = False
-    return 0 if all_ok else 1
-
-
-def _latest_port() -> int | None:
+def _latest_port():
     from .bridge.lockfile import ports_dir
     files = sorted(ports_dir().glob("*.port")) if ports_dir().exists() else []
     return int(max(files, key=lambda p: p.stat().st_mtime).stem) if files else None
 
 
-def _cmd_port(_args) -> int:
-    port = _latest_port()
-    if port is None:
-        print("No port files found", file=sys.stderr)
-        return 1
-    print(port)
-    return 0
+class GodotToolProvider:
+    """ToolProvider backed by the DSL-generated TOOL_CATALOG."""
+
+    def __init__(self):
+        from .tools._generated_catalog import TOOL_CATALOG
+        self._catalog = TOOL_CATALOG
+
+    def list_tools(self) -> list[ToolInfo]:
+        return [
+            ToolInfo(
+                name=t["name"],
+                description=t.get("summary", ""),
+                input_schema={"type": "object", "properties": {}},
+                effect=("write" if t.get("effect") == "RW" else "read"),
+            )
+            for t in self._catalog.values()
+        ]
+
+    def get_tool(self, name: str) -> ToolInfo | None:
+        t = self._catalog.get(name)
+        if t is None:
+            return None
+        return ToolInfo(
+            name=t["name"],
+            description=t.get("summary", ""),
+            input_schema={"type": "object", "properties": {}},
+            effect=("write" if t.get("effect") == "RW" else "read"),
+        )
+
+    def call_tool_sync(self, name: str, args: dict[str, Any]) -> Any:
+        from .bridge import GodotBridge
+
+        async def _run():
+            port = _latest_port()
+            if port is None:
+                raise SystemExit("No Godot editor port file found; pass port")
+            bridge = GodotBridge(port=port)
+            await bridge.connect()
+            try:
+                return await bridge.send(name, args)
+            finally:
+                await bridge.close()
+
+        return asyncio.run(_run())
 
 
-def _cmd_list(_args) -> int:
-    for tool in KNOWN_TOOLS:
-        print(f"  {tool}")
-    return 0
+def _make_version_handler():
+    def handler(argv):
+        print(f"biome-godot-mcp {VERSION}")
+        return 0
+    return handler
 
 
-def _cmd_call(args) -> int:
-    import asyncio
-    import json
+def _make_doctor_handler():
+    def handler(argv):
+        from . import doctor
+        results = doctor.run_checks()
+        ok = True
+        for r in results:
+            mark = "✓" if r.ok else "✗"
+            detail = f" — {r.detail}" if r.detail else ""
+            print(f"  {mark} {r.name}{detail}")
+            if not r.ok:
+                ok = False
+        return 0 if ok else 1
+    return handler
 
-    from .bridge import GodotBridge
 
-    async def run() -> dict:
-        port = args.port or _latest_port()
+def _make_port_handler():
+    def handler(argv):
+        port = _latest_port()
         if port is None:
-            raise SystemExit("No Godot editor port file found; pass --port")
-        bridge = GodotBridge(port=port)
-        await bridge.connect()
-        try:
-            return await bridge.send(args.cmd, json.loads(args.args))
-        finally:
-            await bridge.close()
-
-    result = asyncio.run(run())
-    data = result.get("data", result)
-    print(data if isinstance(data, str) else json.dumps(data, ensure_ascii=False))
-    return 0 if result.get("ok", True) else 1
+            print("No port files found", file=sys.stderr)
+            return 1
+        print(port)
+        return 0
+    return handler
 
 
-def _cmd_headless(args) -> int:
-    from .headless import run_headless
-    output = run_headless(args.project, script=args.script, timeout=args.timeout)
-    print(output, end="")
-    return 0
+def _make_call_handler():
+    """Argparse-compatible call: `call CMD --args '{"k":"v"}'  [--port N]`."""
+    def handler(argv):
+        import argparse
+        p = argparse.ArgumentParser(prog="call", add_help=False)
+        p.add_argument("cmd")
+        p.add_argument("--args", default="{}")
+        p.add_argument("--port", type=int, default=None)
+        args, _ = p.parse_known_args(argv)
+
+        async def run():
+            from .bridge import GodotBridge
+            port = args.port or _latest_port()
+            if port is None:
+                raise SystemExit("No Godot editor port file found; pass --port")
+            bridge = GodotBridge(port=port)
+            await bridge.connect()
+            try:
+                return await bridge.send(args.cmd, json.loads(args.args))
+            finally:
+                await bridge.close()
+
+        result = asyncio.run(run())
+        data = result.get("data", result)
+        print(data if isinstance(data, str) else json.dumps(data, ensure_ascii=False))
+        return 0 if result.get("ok", True) else 1
+
+    return handler
+
+
+def _make_headless_handler():
+    def handler(argv):
+        import argparse
+        p = argparse.ArgumentParser(prog="headless", add_help=False)
+        p.add_argument("--project", required=True)
+        p.add_argument("--script", default=None)
+        p.add_argument("--timeout", type=int, default=300)
+        args, _ = p.parse_known_args(argv)
+        from .headless import run_headless
+        output = run_headless(args.project, script=args.script, timeout=args.timeout)
+        print(output, end="")
+        return 0
+    return handler
 
 
 def main(argv: list[str] | None = None) -> None:
-    parser = argparse.ArgumentParser(
-        prog="biome-godot-mcp",
-        description="Godot Biome MCP — CLI",
+    provider = GodotToolProvider()
+    cli = BiomeCLI(
+        provider,
+        name="biome-godot-mcp",
+        version=VERSION,
     )
-    sub = parser.add_subparsers(dest="command", required=True)
-
-    sub.add_parser("version", help="Print version")
-    sub.add_parser("doctor", help="Run health checks")
-    sub.add_parser("port", help="Print active Godot TCP port")
-    sub.add_parser("list", help="List available MCP tools")
-
-    call_p = sub.add_parser("call", help="Call one Godot command")
-    call_p.add_argument("cmd", help="Command name")
-    call_p.add_argument("--args", default="{}", help="JSON args")
-    call_p.add_argument("--port", type=int, default=None, help="Editor port (default: latest port file)")
-
-    headless_p = sub.add_parser("headless", help="Run Godot headless for CI")
-    headless_p.add_argument("--project", required=True, help="Path to Godot project")
-    headless_p.add_argument("--script", default=None, help="GDScript to run (e.g. res://test.gd)")
-    headless_p.add_argument("--timeout", type=int, default=300, help="Timeout in seconds")
-
-    args = parser.parse_args(argv)
-
-    dispatch = {
-        "version": _cmd_version,
-        "doctor": _cmd_doctor,
-        "port": _cmd_port,
-        "list": _cmd_list,
-        "call": _cmd_call,
-        "headless": _cmd_headless,
-    }
-
-    handler = dispatch.get(args.command)
-    if handler:
-        code = handler(args)
-        sys.exit(code)
-    else:
-        parser.print_help()
-        sys.exit(1)
+    cli.add("serve", lambda _: (__import__("godot_mcp.server", fromlist=["main"]).main(), 0)[1])
+    cli.add("version", _make_version_handler())
+    cli.add("doctor", _make_doctor_handler())
+    cli.add("port", _make_port_handler())
+    cli.add("call", _make_call_handler())
+    cli.add("headless", _make_headless_handler())
+    cli.dispatch(argv)
