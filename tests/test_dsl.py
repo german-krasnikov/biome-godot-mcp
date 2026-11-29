@@ -813,3 +813,16 @@ class TestSettingsGenerate:
         )
         assert result.returncode == 0
         assert "16 files verified" in result.stdout
+
+
+class TestCommandResultAdoption:
+    """T4: generated server must import and use CommandResult."""
+
+    def test_generated_server_imports_command_result(self, generated):
+        src = (TOOLS_DIR / "_generated_server.py").read_text()
+        assert "CommandResult" in src, "_generated_server.py must import CommandResult"
+
+    def test_generated_server_no_bare_json_dumps(self, generated):
+        """Tool wrappers should not use json.dumps — CommandResult handles serialisation."""
+        src = (TOOLS_DIR / "_generated_server.py").read_text()
+        assert "json.dumps" not in src, "_generated_server.py must not use json.dumps in tool wrappers"

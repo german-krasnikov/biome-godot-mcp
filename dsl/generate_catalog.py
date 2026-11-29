@@ -161,6 +161,7 @@ def generate_server(tools: list) -> str:
     bridge_modules = [m for m in modules_seen if m not in no_bridge]
 
     lines = [_HEADER]
+    lines.append("from biome_mcp.models.result import CommandResult\n\n")
     sorted_mods = sorted(modules_seen)
     import_lines = ",\n    ".join(sorted_mods)
     lines.append(f"from . import (\n    {import_lines},\n)\n\n")
@@ -184,7 +185,8 @@ def generate_server(tools: list) -> str:
         lines.append("    @mcp.tool()\n")
         lines.append(f"    async def {t['name']}({sig}) -> str:\n")
         lines.append(f'        """{summary}"""\n')
-        lines.append(f"        return await {mod}.{func}({call})\n\n")
+        lines.append(f"        _r = await {mod}.{func}({call})\n")
+        lines.append(f"        return CommandResult.ok(_r).text if isinstance(_r, str) else CommandResult.from_raw(_r).text\n\n")
 
     return "".join(lines)
 
