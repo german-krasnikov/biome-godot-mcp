@@ -161,8 +161,9 @@ def generate_server(tools: list) -> str:
     bridge_modules = [m for m in modules_seen if m not in no_bridge]
 
     lines = [_HEADER]
-    import_mods = ", ".join(modules_seen)
-    lines.append(f"from . import {import_mods}\n\n")
+    sorted_mods = sorted(modules_seen)
+    import_lines = ",\n    ".join(sorted_mods)
+    lines.append(f"from . import (\n    {import_lines},\n)\n\n")
     lines.append("_BRIDGE_MODULES = [\n")
     for m in bridge_modules:
         lines.append(f"    {m},\n")
