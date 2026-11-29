@@ -17,8 +17,8 @@ from biome_mcp.transport.port_file import (
 
 
 def ports_dir() -> Path:
-    """Return ~/.godot-biome-mcp/ports/ path."""
-    return Path.home() / ".godot-biome-mcp" / "ports"
+    """Return ~/.biome-godot-mcp/ports/ path."""
+    return Path.home() / ".biome-godot-mcp" / "ports"
 
 
 def write_port_file(port: int, project_path: str | None = None) -> Path:

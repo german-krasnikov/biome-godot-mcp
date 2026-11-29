@@ -107,3 +107,51 @@ class TestCliMain:
         captured = capsys.readouterr()
         # Should list known tools
         assert any(t in captured.out for t in ("get_scene_tree", "screenshot", "batch"))
+
+
+class TestCliCall:
+    def test_call_sends_to_latest_editor_port(self, capsys):
+        from godot_mcp import cli
+        sent = {}
+
+        class FakeBridge:
+            def __init__(self, port=None):
+                sent["port"] = port
+
+            async def connect(self):
+                pass
+
+            async def send(self, cmd, args):
+                sent["cmd"], sent["args"] = cmd, args
+                return {"ok": True, "data": "Game [Node2D]"}
+
+            async def close(self):
+                pass
+
+        with patch("godot_mcp.bridge.GodotBridge", FakeBridge), patch.object(cli, "_latest_port", return_value=9700):
+            with pytest.raises(SystemExit) as exc_info:
+                cli.main(["call", "get_node_properties", "--args", '{"path": "Player"}'])
+        assert exc_info.value.code == 0
+        assert sent == {"port": 9700, "cmd": "get_node_properties", "args": {"path": "Player"}}
+        assert capsys.readouterr().out.strip() == "Game [Node2D]"
+
+    def test_call_failure_exits_nonzero(self, capsys):
+        from godot_mcp import cli
+
+        class FailingBridge:
+            def __init__(self, port=None):
+                pass
+
+            async def connect(self):
+                pass
+
+            async def send(self, cmd, args):
+                return {"ok": False, "err": "STATE: Command not registered: x"}
+
+            async def close(self):
+                pass
+
+        with patch("godot_mcp.bridge.GodotBridge", FailingBridge):
+            with pytest.raises(SystemExit) as exc_info:
+                cli.main(["call", "x", "--port", "9700"])
+        assert exc_info.value.code == 1

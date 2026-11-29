@@ -65,7 +65,7 @@ class TestServerModule:
         self._mcp_cls.assert_called_once()
         name_arg = self._mcp_cls.call_args[0][0] if self._mcp_cls.call_args[0] else \
                    self._mcp_cls.call_args[1].get("name", "")
-        assert name_arg == "godot-biome-mcp"
+        assert name_arg == "biome-godot-mcp"
 
     def test_mcp_has_tool_decorator_applied(self):
         """server.py must register at least 5 tools via mcp.tool()."""

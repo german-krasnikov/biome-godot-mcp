@@ -19,7 +19,7 @@ async def asset_lib_search(query: str, category: str = "") -> str:
         params["category"] = category
     url = f"{_API_BASE}/asset?{urllib.parse.urlencode(params)}"
     try:
-        req = urllib.request.Request(url, headers={"User-Agent": "godot-biome-mcp/1.0"})
+        req = urllib.request.Request(url, headers={"User-Agent": "biome-godot-mcp/1.0"})
         with urllib.request.urlopen(req, timeout=10) as resp:
             data = json.loads(resp.read())
         results = data.get("result", [])
@@ -38,7 +38,7 @@ async def asset_lib_install(asset_id: str, path: str = "res://addons/") -> str:
     """Download and install an asset from the Asset Library into the project."""
     url = f"{_API_BASE}/asset/{urllib.parse.quote(str(asset_id), safe='')}"
     try:
-        req = urllib.request.Request(url, headers={"User-Agent": "godot-biome-mcp/1.0"})
+        req = urllib.request.Request(url, headers={"User-Agent": "biome-godot-mcp/1.0"})
         with urllib.request.urlopen(req, timeout=10) as resp:
             meta = json.loads(resp.read())
         download_url = meta.get("download_url", "")
@@ -65,7 +65,7 @@ async def _download_and_extract(download_url: str, dest_path: str) -> str:
         return "error: invalid destination path"
 
     try:
-        req = urllib.request.Request(download_url, headers={"User-Agent": "godot-biome-mcp/1.0"})
+        req = urllib.request.Request(download_url, headers={"User-Agent": "biome-godot-mcp/1.0"})
         with urllib.request.urlopen(req, timeout=30) as resp:
             data = resp.read()
 

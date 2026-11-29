@@ -5,7 +5,7 @@ TDD scenarios from P1.1:
 2. DEFAULT_PORT == 9600
 3. ENV vars read correctly (GODOT_MCP_PORT, GODOT_MCP_HOST)
 4. EditorIdentity anchor = project.godot
-5. Lockfile path = ~/.godot-biome-mcp/ports/
+5. Lockfile path = ~/.biome-godot-mcp/ports/
 6. send("ping") happy path via mock TCP
 7. DOMAIN_RELOADING does not exist in BridgeState
 8. MAX_RETRIES exhausted -> ConnectionError
@@ -93,7 +93,7 @@ class TestEditorIdentity:
 class TestLockfile:
     def test_ports_dir_uses_godot_prefix(self):
         d = ports_dir()
-        assert ".godot-biome-mcp" in str(d)
+        assert ".biome-godot-mcp" in str(d)
         assert "ports" in str(d)
 
     def test_ports_dir_not_unity(self):

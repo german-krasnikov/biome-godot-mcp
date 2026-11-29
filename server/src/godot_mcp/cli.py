@@ -1,4 +1,4 @@
-"""CLI entry point for godot-biome-mcp."""
+"""CLI entry point for biome-godot-mcp."""
 import argparse
 import sys
 
@@ -22,7 +22,7 @@ KNOWN_TOOLS = [
 
 
 def _cmd_version(_args) -> int:
-    print(f"godot-biome-mcp {VERSION}")
+    print(f"biome-godot-mcp {VERSION}")
     return 0
 
 
@@ -39,19 +39,17 @@ def _cmd_doctor(_args) -> int:
     return 0 if all_ok else 1
 
 
-def _cmd_port(_args) -> int:
+def _latest_port() -> int | None:
     from .bridge.lockfile import ports_dir
-    d = ports_dir()
-    if not d.exists():
-        print(f"No port files found in {d}", file=sys.stderr)
+    files = sorted(ports_dir().glob("*.port")) if ports_dir().exists() else []
+    return int(max(files, key=lambda p: p.stat().st_mtime).stem) if files else None
+
+
+def _cmd_port(_args) -> int:
+    port = _latest_port()
+    if port is None:
+        print("No port files found", file=sys.stderr)
         return 1
-    files = sorted(d.glob("*.port"))
-    if not files:
-        print(f"No port files found in {d}", file=sys.stderr)
-        return 1
-    # Print the most recently modified port
-    latest = max(files, key=lambda p: p.stat().st_mtime)
-    port = int(latest.stem)
     print(port)
     return 0
 
@@ -60,6 +58,28 @@ def _cmd_list(_args) -> int:
     for tool in KNOWN_TOOLS:
         print(f"  {tool}")
     return 0
+
+
+def _cmd_call(args) -> int:
+    import asyncio
+    import json
+    from .bridge import GodotBridge
+
+    async def run() -> dict:
+        port = args.port or _latest_port()
+        if port is None:
+            raise SystemExit("No Godot editor port file found; pass --port")
+        bridge = GodotBridge(port=port)
+        await bridge.connect()
+        try:
+            return await bridge.send(args.cmd, json.loads(args.args))
+        finally:
+            await bridge.close()
+
+    result = asyncio.run(run())
+    data = result.get("data", result)
+    print(data if isinstance(data, str) else json.dumps(data, ensure_ascii=False))
+    return 0 if result.get("ok", True) else 1
 
 
 def _cmd_headless(args) -> int:
@@ -71,7 +91,7 @@ def _cmd_headless(args) -> int:
 
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(
-        prog="godot-biome-mcp",
+        prog="biome-godot-mcp",
         description="Godot Biome MCP — CLI",
     )
     sub = parser.add_subparsers(dest="command", required=True)
@@ -84,6 +104,7 @@ def main(argv: list[str] | None = None) -> None:
     call_p = sub.add_parser("call", help="Call one Godot command")
     call_p.add_argument("cmd", help="Command name")
     call_p.add_argument("--args", default="{}", help="JSON args")
+    call_p.add_argument("--port", type=int, default=None, help="Editor port (default: latest port file)")
 
     headless_p = sub.add_parser("headless", help="Run Godot headless for CI")
     headless_p.add_argument("--project", required=True, help="Path to Godot project")
@@ -97,6 +118,7 @@ def main(argv: list[str] | None = None) -> None:
         "doctor": _cmd_doctor,
         "port": _cmd_port,
         "list": _cmd_list,
+        "call": _cmd_call,
         "headless": _cmd_headless,
     }
 
