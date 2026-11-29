@@ -1,5 +1,5 @@
 [project]
-name = "godot-biome-mcp"
+name = "biome-godot-mcp"
 version = "0.1.0"
 description = "MCP server for Godot Editor automation"
 requires-python = ">=3.11"
@@ -23,7 +23,7 @@ build-backend = "hatchling.build"
 packages = ["src/godot_mcp"]
 
 [project.scripts]
-godot-biome-mcp = "godot_mcp.cli:main"
+biome-godot-mcp = "godot_mcp.cli:main"
 gbiome = "godot_mcp.cli:main"
 
 [tool.pytest.ini_options]

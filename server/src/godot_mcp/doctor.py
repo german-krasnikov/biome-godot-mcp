@@ -1,4 +1,4 @@
-"""Doctor checks for godot-biome-mcp installation."""
+"""Doctor checks for biome-godot-mcp installation."""
 import socket
 import sys
 from dataclasses import dataclass, field

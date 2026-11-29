@@ -5,7 +5,7 @@ Checks:
 2. plugin.cfg parses and has required fields
 3. Wire.cs has no Unity/Godot references (pure System.Net)
 4. No `using UnityEngine` or `using UnityEditor` anywhere
-5. PortFileManager uses ~/.godot-biome-mcp/ports/
+5. PortFileManager uses ~/.biome-godot-mcp/ports/
 6. ConnectionHandler uses CallDeferred for Godot API
 7. Dead code (ICommand, PingCommand) is removed
 8. CommandRouter does not duplicate ping (handled in ConnectionHandler fast-path)
@@ -183,8 +183,8 @@ class TestPortFileManager:
     def _read(self) -> str:
         return (PLUGIN_ROOT / "PortFileManager.cs").read_text(encoding="utf-8")
 
-    def test_uses_godot_biome_mcp_dir(self):
-        assert ".godot-biome-mcp" in self._read()
+    def test_uses_biome_godot_mcp_dir(self):
+        assert ".biome-godot-mcp" in self._read()
 
     def test_uses_ports_subdir(self):
         assert '"ports"' in self._read() or "ports" in self._read()

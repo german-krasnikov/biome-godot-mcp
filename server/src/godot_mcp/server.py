@@ -1,11 +1,11 @@
-"""MCP server entry point for godot-biome-mcp."""
+"""MCP server entry point for biome-godot-mcp."""
 from mcp.server.fastmcp import FastMCP
 
 from .bridge import GodotBridge
 from .tools._generated_server import register_all
 from . import resources
 
-mcp = FastMCP("godot-biome-mcp")
+mcp = FastMCP("biome-godot-mcp")
 _bridge = GodotBridge()
 
 register_all(mcp, _bridge)
