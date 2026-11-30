@@ -1,0 +1,5 @@
+# Tool construct examples — pytools template test
+TOOL sample_tool SCENE RO "A sample tool."
+  MODULE scene
+  ARG depth int DEFAULT 3 "Max depth"
+END
