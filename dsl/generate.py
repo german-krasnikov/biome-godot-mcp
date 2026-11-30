@@ -4,7 +4,6 @@ Outputs:
   tools/_generated_catalog.py        — TOOL_CATALOG dict
   tools/_generated_help.py           — TOOL_DOCS dict
   tools/_generated_effort_levels.py  — EFFORT_LEVELS dict
-  tools/_generated_server.py         — register_all(mcp, bridge)
   tools/_generated_blast.py          — BLAST_RADIUS dict
   tools/_generated_tags.py           — TOOL_TAGS dict
   tools/_generated_reads.py          — ACTION_READS dict
@@ -18,6 +17,7 @@ Outputs:
 NOT generated here (owned by biome DSL):
   godot-plugin/.../Generated/CommandRouter.g.cs — rendered by biome csrouter TEMPLATE (G4)
   godot-plugin/.../Generated/ToolArgs.g.cs      — rendered by biome csargs TEMPLATE
+  tools/generated/catalog_tools.py              — rendered by biome pytools TEMPLATE (C1)
 
 Usage:
     python dsl/generate.py [--biome PATH] [--out-dir PATH]
@@ -31,7 +31,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 import parser as biome_parser  # noqa: E402
 from generate_catalog import (  # noqa: E402
     generate_catalog, generate_effort_levels,
-    generate_help, generate_server,
+    generate_help,
     generate_tool_meta_cs, generate_action_reads_cs, generate_tool_roster_cs,
 )
 from generate_safety import (  # noqa: E402
@@ -73,7 +73,6 @@ def check_mode(biome: Path, out_dir: Path, router_out: Path,
         (out_dir / "_generated_catalog.py", generate_catalog(tools)),
         (out_dir / "_generated_help.py", generate_help(tools)),
         (out_dir / "_generated_effort_levels.py", generate_effort_levels(tools)),
-        (out_dir / "_generated_server.py", generate_server(tools)),
         (out_dir / "_generated_blast.py", generate_blast(tools)),
         (out_dir / "_generated_tags.py", generate_tags(tools)),
         (out_dir / "_generated_reads.py", generate_reads(tools)),
@@ -130,7 +129,6 @@ def main() -> None:
         ("_generated_catalog.py", generate_catalog(tools)),
         ("_generated_help.py", generate_help(tools)),
         ("_generated_effort_levels.py", generate_effort_levels(tools)),
-        ("_generated_server.py", generate_server(tools)),
         ("_generated_blast.py", generate_blast(tools)),
         ("_generated_tags.py", generate_tags(tools)),
         ("_generated_reads.py", generate_reads(tools)),
