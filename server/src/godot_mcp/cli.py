@@ -4,19 +4,13 @@ import sys
 
 VERSION = "0.1.0"
 
-KNOWN_TOOLS = [
-    "get_scene_tree",
-    "find_nodes",
-    "get_node_properties",
-    "set_property",
-    "create_node",
-    "delete_node",
-    "get_console",
-    "console_mark",
-    "get_console_since",
-    "screenshot",
-    "batch",
-]
+# Import KNOWN_TOOLS from generated catalog — do not hand-edit this list (P7).
+try:
+    from godot_mcp.tools.generated.catalog_params import PARAM_DESCRIPTIONS as _CATALOG
+    KNOWN_TOOLS = list(_CATALOG.keys())
+except ImportError:
+    # Fallback for environments where the generated module is not yet installed.
+    KNOWN_TOOLS = []
 
 
 def _cmd_version(_args) -> int:
