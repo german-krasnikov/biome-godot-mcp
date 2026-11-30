@@ -94,6 +94,38 @@ def check_mode(biome: Path, out_dir: Path, router_out: Path,
     return 0
 
 
+def _write_lock(out_dir: Path, router_out: Path, dsl_dir: Path) -> None:
+    """Write dsl/biome.project and dsl/content-lock.json with SHA256 of generated files."""
+    import hashlib
+    import json
+
+    # biome.project — toolchain pin (informational)
+    biome_project = dsl_dir / "biome.project"
+    biome_project.write_text(
+        "# biome-godot-mcp dsl pin\n"
+        "TOOLCHAIN biome-dsl VERSION 1.0.0\n"
+        f"GENERATE {out_dir.relative_to(dsl_dir.parent)} FROM dsl/godot-tools.biome\n"
+        f"GENERATE {router_out.relative_to(dsl_dir.parent)} FROM dsl/godot-tools.biome\n",
+        encoding="utf-8",
+    )
+    print(f"  → {biome_project}")
+
+    # Collect targets: all generated files
+    targets = {}
+    for path in sorted(out_dir.glob("_generated_*.py")):
+        rel = str(path.relative_to(dsl_dir.parent))
+        targets[rel] = "sha256:" + hashlib.sha256(path.read_bytes()).hexdigest()
+    for path in sorted(router_out.glob("*.g.cs")):
+        rel = str(path.relative_to(dsl_dir.parent))
+        targets[rel] = "sha256:" + hashlib.sha256(path.read_bytes()).hexdigest()
+
+    lock = {"schema": 1, "sources": {"dsl/godot-tools.biome": "sha256:" + hashlib.sha256(
+        (dsl_dir / "godot-tools.biome").read_bytes()).hexdigest()}, "targets": targets}
+    lock_path = dsl_dir / "content-lock.json"
+    lock_path.write_bytes(json.dumps(lock, indent=2).encode("utf-8") + b"\n")
+    print(f"  → {lock_path}")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="Generate tool catalog from .biome file")
     ap.add_argument("--biome", default=str(_DEFAULT_BIOME))
@@ -102,6 +134,7 @@ def main() -> None:
     ap.add_argument("--out-dir", default=str(_DEFAULT_OUT))
     ap.add_argument("--router-out", default=str(_DEFAULT_ROUTER_OUT))
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--write-lock", action="store_true", help="Write dsl/biome.project and content-lock.json")
     args = ap.parse_args()
 
     biome = Path(args.biome)
@@ -151,6 +184,10 @@ def main() -> None:
     for name, content in cs_files:
         (router_out / name).write_text(content)
         print(f"  → {router_out / name}")
+
+    if args.write_lock:
+        _write_lock(out, router_out, biome.parent)
+
     print("Done.")
 
 

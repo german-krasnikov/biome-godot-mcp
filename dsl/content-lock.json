@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "sources": {
+    "dsl/godot-tools.biome": "sha256:2d98eebc317b93fd584e6df88e4013cff26968d1cd41b1eeb7f81b7d8abe7bb7"
+  },
+  "targets": {
+    "server/src/godot_mcp/tools/_generated_blast.py": "sha256:897229f9d3b9e834a3923537dadc06d3d9c6748d715ba5e955f20fb93e5a63a1",
+    "server/src/godot_mcp/tools/_generated_catalog.py": "sha256:7c8e7caf9e5a743ae5c432aa7e04b7c8b3fc90ddd6da2ed5ee32f5d6d293ae4e",
+    "server/src/godot_mcp/tools/_generated_effort_levels.py": "sha256:24205343d9e9e975efdce770f1b4b0a3a7ed2b4c30630b8564e3bf9373850ab9",
+    "server/src/godot_mcp/tools/_generated_expect.py": "sha256:0c46ed923a235cdc2dc85202e24dba295b8915737290c6df4af88d4f9e25337b",
+    "server/src/godot_mcp/tools/_generated_help.py": "sha256:bb25e775ae01138833393292743ce22cc779075a0ed0cc3f7ee78faa04c34f13",
+    "server/src/godot_mcp/tools/_generated_protocol.py": "sha256:84d738e0f872889bf670d623d91f9ea93bb2e02c711e0d8151544598ab2c477a",
+    "server/src/godot_mcp/tools/_generated_reads.py": "sha256:41934b0fb8d54388fa0177f45d539464afc266d4c875d1a225bff7ea8d98d2dd",
+    "server/src/godot_mcp/tools/_generated_server.py": "sha256:903985452e6a69c3107ad7dd628d62bc990436aaf11527076039aff203254311",
+    "server/src/godot_mcp/tools/_generated_settings.py": "sha256:4e5a9a489bcc9085924e9aad1021f5a11438b26149aa7b22d881e52aeef27065",
+    "server/src/godot_mcp/tools/_generated_tags.py": "sha256:ed09ceb387431367d07328389be69566a798be70bf5b3e14ff3b0d1020d1f365",
+    "godot-plugin/addons/biome_mcp/Generated/ActionReads.g.cs": "sha256:adaa6aca2ecccf4c420ea4a86bb6a2502ec847a2c2f6af2af3dcf0bb634d5558",
+    "godot-plugin/addons/biome_mcp/Generated/CommandRouter.g.cs": "sha256:f83188db3ffde8aebfdbdb0440414eb0eee650eca6a682d965f4f3d325c35f72",
+    "godot-plugin/addons/biome_mcp/Generated/Protocol.g.cs": "sha256:b0d99954cfb3e0bf89ef5a1370017177bba9a978f5eb2825a030bc04181c9c55",
+    "godot-plugin/addons/biome_mcp/Generated/Settings.g.cs": "sha256:ff19500ac5fa0851add1e0b965c4d2180deecae8d5d7d9c8939ed63c649d0f3a",
+    "godot-plugin/addons/biome_mcp/Generated/ToolMeta.g.cs": "sha256:b5f2faef6399e5539be9e2560c9405431a388b1e62d2fa2cbd70cb0356d9a7e2",
+    "godot-plugin/addons/biome_mcp/Generated/ToolRoster.g.cs": "sha256:aeffbb0e9160726cc7a4f5f98e8e40082e80d164bbc25c46ab2abc9daa2e5554"
+  }
+}

@@ -815,6 +815,42 @@ class TestSettingsGenerate:
         assert "16 files verified" in result.stdout
 
 
+class TestContentLock:
+    """T12: DSL biome.project pin + content-lock CI gate."""
+
+    def test_biome_project_file_exists(self):
+        assert (DSL_DIR / "biome.project").exists(), (
+            "dsl/biome.project not found — run python dsl/generate.py --write-lock"
+        )
+
+    def test_content_lock_exists(self):
+        assert (DSL_DIR / "content-lock.json").exists(), (
+            "dsl/content-lock.json not found — run python dsl/generate.py --write-lock"
+        )
+
+    def test_content_lock_schema_version(self):
+        import json
+        lock = json.loads((DSL_DIR / "content-lock.json").read_bytes())
+        assert lock.get("schema") == 1
+
+    def test_content_lock_has_targets(self):
+        import json
+        lock = json.loads((DSL_DIR / "content-lock.json").read_bytes())
+        assert "targets" in lock
+        assert len(lock["targets"]) > 0
+
+    def test_content_lock_matches_generated_files(self):
+        import hashlib
+        import json
+        lock = json.loads((DSL_DIR / "content-lock.json").read_bytes())
+        for rel_path, expected in lock.get("targets", {}).items():
+            abs_path = ROOT / rel_path
+            actual = "sha256:" + hashlib.sha256(abs_path.read_bytes()).hexdigest()
+            assert actual == expected, (
+                f"{rel_path} SHA256 mismatch — run python dsl/generate.py --write-lock"
+            )
+
+
 class TestCommandResultAdoption:
     """T4: generated server must import and use CommandResult."""
 
