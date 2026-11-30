@@ -1,0 +1,4 @@
+# biome-godot-mcp dsl pin
+TOOLCHAIN biome-dsl VERSION 1.0.0
+GENERATE server/src/godot_mcp/tools FROM dsl/godot-tools.biome
+GENERATE godot-plugin/addons/biome_mcp/Generated FROM dsl/godot-tools.biome
