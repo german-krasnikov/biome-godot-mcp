@@ -127,11 +127,11 @@ def _make_call_handler():
 def _make_headless_handler():
     def handler(argv):
         import argparse
-        p = argparse.ArgumentParser(prog="headless", add_help=False)
+        p = argparse.ArgumentParser(prog="biome-godot-mcp headless")
         p.add_argument("--project", required=True)
         p.add_argument("--script", default=None)
         p.add_argument("--timeout", type=int, default=300)
-        args, _ = p.parse_known_args(argv)
+        args = p.parse_args(argv)
         from .headless import run_headless
         output = run_headless(args.project, script=args.script, timeout=args.timeout)
         print(output, end="")
