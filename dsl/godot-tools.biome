@@ -29,6 +29,7 @@ TOOL get_scene_tree SCENE RO "Get the scene tree with optional depth limit."
 END
 
 TOOL find_nodes SCENE RO "Find nodes matching a glob pattern and optional type filter."
+  IFACE find_nodes
   FORWARD
   HANDLER SceneCommands
   MODULE scene
@@ -38,6 +39,7 @@ TOOL find_nodes SCENE RO "Find nodes matching a glob pattern and optional type f
 END
 
 TOOL instance_scene SCENE RW "Instance a PackedScene as child of a node."
+  IFACE instance_scene
   FORWARD
   HANDLER SceneManagementCommands
   MODULE scene_ops
@@ -50,6 +52,7 @@ TOOL instance_scene SCENE RW "Instance a PackedScene as child of a node."
 END
 
 TOOL open_scene SCENE RW "Open a .tscn file in the editor."
+  IFACE open_scene
   FORWARD
   HANDLER SceneManagementCommands
   MODULE scene_ops
@@ -60,6 +63,7 @@ TOOL open_scene SCENE RW "Open a .tscn file in the editor."
 END
 
 TOOL save_scene SCENE RW "Save the current scene."
+  IFACE save_scene
   FORWARD
   HANDLER SceneManagementCommands
   MODULE scene_ops
@@ -79,6 +83,7 @@ TOOL get_node_properties OBJECTS RO "Get all properties of a node at the given s
 END
 
 TOOL set_property OBJECTS RW "Set a property on a node."
+  IFACE set_property
   FORWARD
   HANDLER NodeCommands
   MODULE objects
@@ -92,6 +97,7 @@ TOOL set_property OBJECTS RW "Set a property on a node."
 END
 
 TOOL create_node OBJECTS RW "Create a new node under parent path."
+  IFACE create_node
   FORWARD
   HANDLER NodeCommands
   MODULE objects
@@ -105,6 +111,7 @@ TOOL create_node OBJECTS RW "Create a new node under parent path."
 END
 
 TOOL delete_node OBJECTS RW "Delete (QueueFree) the node at the given scene path."
+  IFACE delete_node
   FORWARD
   HANDLER NodeCommands
   MODULE objects
@@ -152,6 +159,7 @@ TOOL duplicate_node OBJECTS RW "Duplicate a node, optionally renaming the copy."
 END
 
 TOOL call_method OBJECTS RW "Call a method on a node. args is comma-separated values."
+  IFACE call_method
   FORWARD
   HANDLER NodeCommands
   MODULE objects
@@ -198,6 +206,7 @@ TOOL move_node_transform OBJECTS RW "Set position/rotation/scale on a 2D or 3D n
 END
 
 TOOL get_spatial_context OBJECTS RO "Get spatial info: global position and nearby siblings within radius."
+  IFACE get_spatial_context
   FORWARD
   HANDLER TransformCommands
   MODULE transform
@@ -262,6 +271,7 @@ TOOL godot_screenshot SCREENSHOT RO "Capture the editor viewport as base64 PNG."
 END
 
 TOOL screenshot_game SCREENSHOT RO "Capture a screenshot from the game viewport (Play Mode only)."
+  IFACE screenshot_game
   FORWARD
   HANDLER ScreenshotCommands
   MODULE screenshot
@@ -285,6 +295,7 @@ END
 # ── Signals ───────────────────────────────────────────────────────────────────
 
 TOOL list_signals SIGNALS RO "List all signals defined on the node at path."
+  IFACE list_signals
   FORWARD
   HANDLER SignalCommands
   MODULE signals
@@ -316,6 +327,7 @@ TOOL get_signal_connections SIGNALS RO "Get all connections for the named signal
 END
 
 TOOL disconnect_signal SIGNALS RW "Disconnect a signal from a target node method."
+  IFACE disconnect_signal
   FORWARD
   HANDLER SignalCommands
   MODULE signals
@@ -332,6 +344,7 @@ END
 # ── Assets ────────────────────────────────────────────────────────────────────
 
 TOOL list_assets ASSETS RO "List assets in a folder, optionally filtered by extension."
+  IFACE list_assets
   FORWARD
   HANDLER AssetCommands
   MODULE assets
@@ -341,6 +354,7 @@ TOOL list_assets ASSETS RO "List assets in a folder, optionally filtered by exte
 END
 
 TOOL get_asset_info ASSETS RO "Get type and dependency info for an asset."
+  IFACE get_asset_info
   FORWARD
   HANDLER AssetCommands
   MODULE assets
@@ -373,6 +387,7 @@ END
 # ── Materials ─────────────────────────────────────────────────────────────────
 
 TOOL get_material MATERIALS RO "Get properties of the material at the given resource path."
+  IFACE get_material
   FORWARD
   HANDLER MaterialCommands
   MODULE materials
@@ -381,6 +396,7 @@ TOOL get_material MATERIALS RO "Get properties of the material at the given reso
 END
 
 TOOL set_material_property MATERIALS RW "Set a property on a material resource and save it."
+  IFACE set_material_property
   FORWARD
   HANDLER MaterialCommands
   MODULE materials
@@ -393,6 +409,7 @@ TOOL set_material_property MATERIALS RW "Set a property on a material resource a
 END
 
 TOOL create_material MATERIALS RW "Create a new material resource."
+  IFACE create_material
   MODULE materials
   LEVEL 2
   BLAST 2
@@ -402,6 +419,7 @@ TOOL create_material MATERIALS RW "Create a new material resource."
 END
 
 TOOL assign_material MATERIALS RW "Assign material to a mesh slot."
+  IFACE assign_material
   MODULE materials
   LEVEL 2
   BLAST 2
@@ -412,6 +430,7 @@ TOOL assign_material MATERIALS RW "Assign material to a mesh slot."
 END
 
 TOOL list_material_properties MATERIALS RO "List all properties of a material."
+  IFACE list_material_properties
   MODULE materials
   LEVEL 2
   ARG path str "Material resource path"
@@ -435,6 +454,7 @@ END
 # ── Testing ───────────────────────────────────────────────────────────────────
 
 TOOL run_tests TESTING RW "Run GUT tests. Returns run_id for use with get_test_run."
+  IFACE run_tests
   FORWARD
   HANDLER TestCommands
   MODULE testing
@@ -446,6 +466,7 @@ TOOL run_tests TESTING RW "Run GUT tests. Returns run_id for use with get_test_r
 END
 
 TOOL get_test_run TESTING RO "Get results for a previously started test run."
+  IFACE get_test_run
   FORWARD
   HANDLER TestCommands
   MODULE testing
@@ -491,6 +512,7 @@ END
 # ── Verify ────────────────────────────────────────────────────────────────────
 
 TOOL verify_after_change VERIFY RO "Verify the project after a mutation: script errors + compile status."
+  IFACE verify_after_change
   FORWARD
   HANDLER VerifyCommands
   MODULE verify
@@ -498,6 +520,7 @@ TOOL verify_after_change VERIFY RO "Verify the project after a mutation: script 
 END
 
 TOOL validate_references VERIFY RO "Scan scene and resource files for broken ExtResource references."
+  IFACE validate_references
   FORWARD
   HANDLER VerifyCommands
   MODULE verify
@@ -613,6 +636,7 @@ TOOL undo_last EDITOR RW "Undo the last editor action."
 END
 
 TOOL get_selection EDITOR RO "Get the currently selected nodes in the editor."
+  IFACE get_selection
   FORWARD
   HANDLER SelectionCommands
   MODULE selection
@@ -620,6 +644,7 @@ TOOL get_selection EDITOR RO "Get the currently selected nodes in the editor."
 END
 
 TOOL select_node EDITOR RW "Select a node in the editor's SceneTree."
+  IFACE select_node
   FORWARD
   HANDLER SelectionCommands
   MODULE selection
@@ -632,6 +657,7 @@ END
 # ── Reflection ────────────────────────────────────────────────────────────────
 
 TOOL describe_class EDITOR RO "List properties, methods, and signals of a Godot class via ClassDB."
+  IFACE describe_class
   FORWARD
   HANDLER ReflectionCommands
   MODULE reflection
@@ -642,6 +668,7 @@ END
 # ── Filesystem ────────────────────────────────────────────────────────────────
 
 TOOL read_file EDITOR RO "Read any file from res://. Path must start with res://."
+  IFACE read_file
   FORWARD
   HANDLER FilesystemCommands
   MODULE filesystem
@@ -650,6 +677,7 @@ TOOL read_file EDITOR RO "Read any file from res://. Path must start with res://
 END
 
 TOOL list_dir EDITOR RO "List directory contents with file type indicators."
+  IFACE list_dir
   FORWARD
   HANDLER FilesystemCommands
   MODULE filesystem
@@ -658,6 +686,7 @@ TOOL list_dir EDITOR RO "List directory contents with file type indicators."
 END
 
 TOOL search_files EDITOR RO "Search for files matching a glob pattern in the project."
+  IFACE search_files
   FORWARD
   HANDLER FilesystemCommands
   MODULE filesystem
@@ -784,6 +813,7 @@ END
 # ── P2 Batch 4+5 ──────────────────────────────────────────────────────────────
 
 TOOL scan_scene VERIFY RO "Full scene audit: orphan nodes, missing scripts, naming conventions."
+  IFACE scan_scene
   FORWARD
   HANDLER ScanCommands
   MODULE verify
@@ -1136,12 +1166,14 @@ END
 # ── Animation ────────────────────────────────────────────────────────────────
 
 TOOL list_animations ANIMATION RO "List animations on an AnimationPlayer."
+  IFACE list_animations
   MODULE animation
   LEVEL 2
   ARG path str "AnimationPlayer node path"
 END
 
 TOOL play_animation ANIMATION RW "Play an animation."
+  IFACE play_animation
   MODULE animation
   LEVEL 2
   BLAST 2
@@ -1152,6 +1184,7 @@ TOOL play_animation ANIMATION RW "Play an animation."
 END
 
 TOOL stop_animation ANIMATION RW "Stop the current animation."
+  IFACE stop_animation
   MODULE animation
   LEVEL 2
   BLAST 1
@@ -1160,6 +1193,7 @@ TOOL stop_animation ANIMATION RW "Stop the current animation."
 END
 
 TOOL get_animation ANIMATION RO "Get animation details (tracks, length)."
+  IFACE get_animation
   MODULE animation
   LEVEL 2
   ARG path str "AnimationPlayer node path"
@@ -1241,6 +1275,7 @@ TOOL get_timeline_keys TIMELINE RO "Get keyframes from a track."
 END
 
 TOOL play_timeline TIMELINE RW "Play an animation from a given time."
+  IFACE play_timeline
   MODULE animation
   LEVEL 2
   BLAST 2
@@ -1251,6 +1286,7 @@ TOOL play_timeline TIMELINE RW "Play an animation from a given time."
 END
 
 TOOL stop_timeline TIMELINE RW "Stop timeline playback."
+  IFACE stop_timeline
   MODULE animation
   LEVEL 2
   BLAST 1
