@@ -3,7 +3,7 @@ from mcp.server.fastmcp import FastMCP
 
 from . import resources
 from .bridge import GodotBridge
-from .tools._generated_server import register_all
+from .tools.generated.catalog_tools import register_all
 
 mcp = FastMCP("biome-godot-mcp")
 _bridge = GodotBridge()
