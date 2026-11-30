@@ -40,6 +40,37 @@ async def _audit_log_resource() -> str:
     return await resources.audit_log_resource()
 
 
+# ── MCP Skills: Prompts + Resources for LLM self-discovery ──────────────
+
+def _register_skills() -> None:
+    from .tools._generated_catalog import TOOL_CATALOG
+
+    by_cat: dict[str, list[str]] = {}
+    for name, info in TOOL_CATALOG.items():
+        cat = info.get("category", "OTHER")
+        by_cat.setdefault(cat, []).append(name)
+    catalog_lines = [f"{cat}: {', '.join(by_cat[cat])}" for cat in sorted(by_cat)]
+    catalog_text = "\n".join(catalog_lines)
+
+    @mcp.resource("biome://catalog")
+    def catalog_resource() -> str:
+        """Compact tool catalog grouped by category."""
+        return catalog_text
+
+    @mcp.prompt()
+    def batch_guide() -> str:
+        """Batch DSL syntax: send multiple commands in one call."""
+        return (
+            "# Batch DSL\n"
+            "Send JSON array to `godot_batch` tool:\n"
+            '  [{"cmd":"get_scene_tree"},{"cmd":"get_console"}]\n'
+            f"\n# Available categories ({len(by_cat)}):\n{catalog_text}"
+        )
+
+
+_register_skills()
+
+
 def main() -> None:
     mcp.run()
 
