@@ -1,0 +1,69 @@
+# biome-godot-mcp
+
+MCP server for Godot 4 Editor automation. 126 tools across 22 categories,
+powered by the [biome-mcp](https://github.com/german-krasnikov/biome-mcp) framework.
+
+## Architecture
+
+```
+MCP client ──stdio──> Python MCP server ──TCP 9600──> C# Godot editor plugin
+                        │                                │
+                  CompactMCP + BiomeCLI            CommandRouter (126 handlers)
+                  CommandResult + BiomeError        GDScript/C# integration
+                  DSL codegen (_generated_*)        16 generated C# files
+```
+
+- **126 tools** generated from `dsl/godot-tools.biome` (single source of truth)
+- **22 tool categories**: Scene, Objects, Console, Screenshot, Batch, Signals, Assets, Materials, Playtest, Testing, Compile, Verify, Scripts, Editor, Meta, Media, Render, Animation, VFX, Timeline + more
+- **21 core ABC adapters** from [biome-game-engine-core-mcp](https://github.com/german-krasnikov/biome-game-engine-core-mcp)
+- **MCP Skills**: `biome://catalog` resource + `batch_guide` prompt
+- **1059+ Python tests**, CI on GitHub Actions
+
+## biome-mcp Integration
+
+| Module | Usage |
+|---|---|
+| `CompactMCP` | Server with `strip_titles` + `forbid_extra_properties` + `truncate_descriptions(80)` |
+| `CommandResult` | Typed responses via `.text` |
+| `BiomeError` | Error taxonomy with `ErrorCode` enum |
+| `BiomeCLI` + `ToolProvider` | CLI framework (`list`, `call`, `describe`, `batch`, `shell`) |
+| `Transport` | TCP framing, heartbeat, command ledger (re-exports) |
+| `SendPipelineMixin` | Shared send queue (re-export) |
+
+## Requirements
+
+- Godot 4.x with C# support
+- Python 3.11+, [uv](https://docs.astral.sh/uv/)
+- biome-mcp (sibling directory or git dependency)
+
+## Quick Start
+
+1. **Install the plugin.** Copy `godot-plugin/addons/biome_mcp/` to your Godot project.
+2. **Enable the plugin** in Project Settings > Plugins.
+3. **Install the server:**
+   ```bash
+   cd server && uv sync --extra core
+   ```
+4. **CLI:**
+   ```bash
+   godot-biome-mcp version        # biome-godot-mcp 0.1.0
+   godot-biome-mcp list           # 126 tools
+   godot-biome-mcp call ping      # pong
+   godot-biome-mcp doctor         # health check
+   godot-biome-mcp serve          # start MCP server (stdio)
+   ```
+
+## Development
+
+```bash
+cd server && uv run pytest ../tests -q           # Python tests
+python3 dsl/generate.py --check                   # verify generated files
+python3 dsl/generate.py                           # regenerate from DSL
+```
+
+## Related Projects
+
+- [biome-mcp](https://github.com/german-krasnikov/biome-mcp) — shared MCP/CLI framework
+- [biome-game-engine-core-mcp](https://github.com/german-krasnikov/biome-game-engine-core-mcp) — shared editor ABCs
+- [unity-biome-mcp](https://github.com/german-krasnikov/unity-biome-mcp) — Unity MCP server
+- [biome-unreal-mcp](https://github.com/german-krasnikov/biome-unreal-mcp) — Unreal MCP server
