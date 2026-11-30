@@ -1,4 +1,4 @@
-"""Batch command execution tool."""
+"""Batch command execution tool with metrics."""
 _bridge = None
 
 
@@ -10,7 +10,10 @@ def register(bridge) -> None:
 async def batch(ops: list[str]) -> str:
     """Execute multiple commands in one round-trip. Each op is a command string."""
     result = await _bridge.send("batch", {"ops": ops})
-    return result.get("data", "")
+    n = len(ops) if isinstance(ops, list) else 1
+    rtt_saved = max(0, n - 1)
+    data = result.get("data", "")
+    return f"{data}\nbatch: {n} cmds, {rtt_saved} rtt saved"
 
 
 async def batch_execute_atomic(ops: str) -> str:
