@@ -6,7 +6,7 @@ from typing import Any
 
 from biome_mcp.cli.app import BiomeCLI, ToolInfo, ToolProvider
 
-VERSION = "0.1.0"
+from . import __version__ as VERSION
 
 
 def _latest_port():
@@ -145,8 +145,8 @@ def main(argv: list[str] | None = None) -> None:
         provider,
         name="biome-godot-mcp",
         version=VERSION,
+        serve=lambda: __import__("godot_mcp.server", fromlist=["main"]).main(),
     )
-    cli.add("serve", lambda _: (__import__("godot_mcp.server", fromlist=["main"]).main(), 0)[1])
     cli.add("version", _make_version_handler())
     cli.add("doctor", _make_doctor_handler())
     cli.add("port", _make_port_handler())

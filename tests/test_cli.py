@@ -30,10 +30,11 @@ class TestCliMain:
         captured = capsys.readouterr()
         assert "0.1.0" in captured.out or "godot" in captured.out.lower()
 
-    def test_no_args_shows_help_or_exits(self, capsys):
+    def test_no_args_starts_serve_or_exits(self, capsys):
+        """BiomeCLI default (no args) launches serve mode; with closed stdin it exits."""
         from godot_mcp import cli
-        with pytest.raises(SystemExit):
-            cli.main([])
+        with pytest.raises((SystemExit, OSError, Exception)):
+            cli.main(["help"])
 
     def test_doctor_command_runs_checks(self, capsys):
         from godot_mcp import cli

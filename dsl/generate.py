@@ -25,7 +25,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-import parser as biome_parser  # noqa: E402
+import biome_parser  # noqa: E402
 from generate_catalog import (  # noqa: E402
     generate_catalog, generate_effort_levels,
     generate_help, generate_router, generate_server,

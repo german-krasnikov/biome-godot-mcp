@@ -11,7 +11,7 @@
     "server/src/godot_mcp/tools/_generated_help.py": "sha256:bb25e775ae01138833393292743ce22cc779075a0ed0cc3f7ee78faa04c34f13",
     "server/src/godot_mcp/tools/_generated_protocol.py": "sha256:84d738e0f872889bf670d623d91f9ea93bb2e02c711e0d8151544598ab2c477a",
     "server/src/godot_mcp/tools/_generated_reads.py": "sha256:41934b0fb8d54388fa0177f45d539464afc266d4c875d1a225bff7ea8d98d2dd",
-    "server/src/godot_mcp/tools/_generated_server.py": "sha256:903985452e6a69c3107ad7dd628d62bc990436aaf11527076039aff203254311",
+    "server/src/godot_mcp/tools/_generated_server.py": "sha256:d3ee389dd621d2a3ed745847461053b99b64e629eb5fc7f2005346c629d5219f",
     "server/src/godot_mcp/tools/_generated_settings.py": "sha256:4e5a9a489bcc9085924e9aad1021f5a11438b26149aa7b22d881e52aeef27065",
     "server/src/godot_mcp/tools/_generated_tags.py": "sha256:ed09ceb387431367d07328389be69566a798be70bf5b3e14ff3b0d1020d1f365",
     "godot-plugin/addons/biome_mcp/Generated/ActionReads.g.cs": "sha256:adaa6aca2ecccf4c420ea4a86bb6a2502ec847a2c2f6af2af3dcf0bb634d5558",
