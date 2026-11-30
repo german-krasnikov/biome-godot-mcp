@@ -272,30 +272,30 @@ class TestCodegenKeywords:
 
 
 class TestGenerateServer:
-    """generate.py must produce _generated_server.py with register_all()."""
+    """biome pytools TEMPLATE must produce catalog_tools.py with register_all()."""
 
-    def test_generated_server_file_created(self, generated):
-        assert (TOOLS_DIR / "_generated_server.py").exists(), (
-            "_generated_server.py not found after generate.py"
+    def test_catalog_tools_file_created(self):
+        assert (TOOLS_DIR / "generated" / "catalog_tools.py").exists(), (
+            "tools/generated/catalog_tools.py not found — run: biome generate --project dsl/biome.project py-tools"
         )
 
-    def test_generated_server_has_register_all(self, generated):
-        text = (TOOLS_DIR / "_generated_server.py").read_text()
+    def test_catalog_tools_has_register_all(self):
+        text = (TOOLS_DIR / "generated" / "catalog_tools.py").read_text()
         assert "def register_all(" in text
 
-    def test_generated_server_tool_count(self, generated):
-        text = (TOOLS_DIR / "_generated_server.py").read_text()
+    def test_catalog_tools_tool_count(self):
+        text = (TOOLS_DIR / "generated" / "catalog_tools.py").read_text()
         count = text.count("@mcp.tool()")
         assert count == EXPECTED_TOOLS, (
-            f"Expected {EXPECTED_TOOLS} @mcp.tool() in _generated_server.py, got {count}"
+            f"Expected {EXPECTED_TOOLS} @mcp.tool() in catalog_tools.py, got {count}"
         )
 
-    def test_generated_server_has_known_tool(self, generated):
-        text = (TOOLS_DIR / "_generated_server.py").read_text()
+    def test_catalog_tools_has_known_tool(self):
+        text = (TOOLS_DIR / "generated" / "catalog_tools.py").read_text()
         assert "async def get_scene_tree(" in text
 
-    def test_generated_server_has_pure_python_tool(self, generated):
-        text = (TOOLS_DIR / "_generated_server.py").read_text()
+    def test_catalog_tools_has_pure_python_tool(self):
+        text = (TOOLS_DIR / "generated" / "catalog_tools.py").read_text()
         assert "async def set_effort(" in text
 
 
@@ -806,10 +806,10 @@ class TestSettingsGenerate:
         assert mod.STATE_PILLS["ChatActive"] == "Chat"
 
     def test_check_mode_includes_settings(self, generated):
-        """generate.py --check must verify 15 files (CommandRouter.g.cs owned by biome csrouter)."""
+        """generate.py --check must verify 14 files (catalog_tools.py + CommandRouter.g.cs owned by biome)."""
         result = subprocess.run(
             [PYTHON, str(GENERATE_SCRIPT), "--check"],
             capture_output=True, text=True,
         )
         assert result.returncode == 0
-        assert "15 files verified" in result.stdout
+        assert "14 files verified" in result.stdout
