@@ -10,7 +10,7 @@ DSL_DIR = Path(__file__).parent.parent / "dsl"
 BIOME_FILE = DSL_DIR / "godot-tools.biome"
 
 sys.path.insert(0, str(DSL_DIR))
-import parser as biome_parser  # noqa: PLC0415
+import biome_parser  # noqa: PLC0415
 
 EXPECTED_TOOLS = 126
 

@@ -16,7 +16,7 @@ BIOME_FILE = DSL_DIR / "godot-tools.biome"
 
 def _parse_biome():
     sys.path.insert(0, str(DSL_DIR))
-    from parser import parse_biome
+    from biome_parser import parse_biome
     return parse_biome(BIOME_FILE)
 
 

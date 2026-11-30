@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-import parser as biome_parser  # noqa: E402
+import biome_parser  # noqa: E402
 
 _DEFAULT_BIOME = Path(__file__).parent / "godot-tools.biome"
 _DEFAULT_SERVER = (
