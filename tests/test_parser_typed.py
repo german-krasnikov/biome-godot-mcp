@@ -1,4 +1,4 @@
-"""TDD tests for parse_tools_typed — returns ToolSchema instances."""
+"""Tests for read_tool_catalog — returns list[dict] with correct shapes."""
 from __future__ import annotations
 
 import sys
@@ -8,65 +8,45 @@ import pytest
 
 DSL_DIR = Path(__file__).parent.parent / "dsl"
 BIOME_FILE = DSL_DIR / "godot-tools.biome"
+CORE = DSL_DIR.parent.parent / "biome-game-engine-core-mcp/dsl"
+sys.path.insert(0, str(CORE))
+from product_codegen import read_tool_catalog  # noqa: E402
 
-sys.path.insert(0, str(DSL_DIR))
-import parser as biome_parser  # noqa: PLC0415
-
+_NO_DEFAULT = object()
 EXPECTED_TOOLS = 126
 
 
-def test_parse_tools_typed_exists():
-    assert hasattr(biome_parser, "parse_tools_typed"), "parse_tools_typed not found in parser"
-
-
-def test_parse_tools_typed_returns_tool_schema_list():
-    from biome_editor import ToolSchema
-    tools = biome_parser.parse_tools_typed(BIOME_FILE)
+def test_returns_list_of_dicts():
+    tools = read_tool_catalog(BIOME_FILE, _NO_DEFAULT)
     assert isinstance(tools, list)
-    assert all(isinstance(t, ToolSchema) for t in tools)
+    assert all(isinstance(t, dict) for t in tools)
 
 
-def test_parse_tools_typed_count_matches_dicts():
-    tools = biome_parser.parse_tools_typed(BIOME_FILE)
-    dicts = biome_parser.parse_biome(BIOME_FILE)
-    assert len(tools) == len(dicts) == EXPECTED_TOOLS
+def test_count():
+    tools = read_tool_catalog(BIOME_FILE, _NO_DEFAULT)
+    assert len(tools) == EXPECTED_TOOLS
 
 
-def test_parse_tools_typed_name_and_category():
-    from biome_editor import ToolSchema
-    tools = biome_parser.parse_tools_typed(BIOME_FILE)
-    first = tools[0]
-    assert isinstance(first, ToolSchema)
-    assert first.name  # non-empty
-    assert first.category  # non-empty
-
-
-def test_parse_tools_typed_effect_is_enum():
-    from biome_editor import ToolEffect
-    tools = biome_parser.parse_tools_typed(BIOME_FILE)
+def test_required_fields():
+    tools = read_tool_catalog(BIOME_FILE, _NO_DEFAULT)
     for t in tools:
-        assert isinstance(t.effect, ToolEffect)
+        for field in ("name", "category", "effect", "summary", "args"):
+            assert field in t, f"Tool missing '{field}': {t.get('name')}"
 
 
-def test_parse_tools_typed_args_are_arg_schema():
-    from biome_editor import ArgSchema
-    tools = biome_parser.parse_tools_typed(BIOME_FILE)
-    # find a tool with args
-    with_args = [t for t in tools if t.args]
-    assert with_args, "Expected at least one tool with args"
-    for arg in with_args[0].args:
-        assert isinstance(arg, ArgSchema)
-
-
-def test_parse_tools_typed_preserves_level():
-    tools = biome_parser.parse_tools_typed(BIOME_FILE)
-    # levels are int or "ALWAYS"
+def test_args_shape():
+    tools = read_tool_catalog(BIOME_FILE, _NO_DEFAULT)
     for t in tools:
-        assert isinstance(t.level, (int, str, type(None)))
+        for a in t["args"]:
+            for field in ("name", "type", "required", "description"):
+                assert field in a, f"Arg missing '{field}' in {t['name']}"
 
 
-def test_parse_tools_typed_does_not_break_parse_biome():
-    """parse_biome still returns list[dict] after the new function is added."""
-    dicts = biome_parser.parse_biome(BIOME_FILE)
-    assert isinstance(dicts[0], dict)
-    assert "name" in dicts[0]
+def test_required_args_have_sentinel():
+    tools = read_tool_catalog(BIOME_FILE, _NO_DEFAULT)
+    for t in tools:
+        for a in t["args"]:
+            if a["required"]:
+                assert a["default"] is _NO_DEFAULT, (
+                    f"{t['name']}.{a['name']}: required arg should have sentinel default"
+                )

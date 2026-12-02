@@ -15,6 +15,14 @@ TOOLS_DIR = ROOT / "server" / "src" / "godot_mcp" / "tools"
 PLUGIN_DIR = ROOT / "godot-plugin" / "addons" / "biome_mcp"
 PYTHON = sys.executable
 
+CORE = ROOT.parent / "biome-game-engine-core-mcp/dsl"
+sys.path.insert(0, str(CORE))
+sys.path.insert(0, str(DSL_DIR))
+from product_codegen import read_tool_catalog  # noqa: E402
+from generate_protocol import parse_protocol  # noqa: E402
+from generate_settings import parse_settings  # noqa: E402
+_NO_DEFAULT = object()
+
 EXPECTED_TOOLS = 126  # +17 (create_material, assign_material, list_material_properties, animation_list/play/stop/get, vfx_get/set/play/stop, timeline_list_tracks/add_track/set_key/get_keys/play/stop)
 EXPECTED_FORWARD_TOOLS = 92  # tools forwarded to C# (109 - 17 pure-Python; new tools are pure-Python only)
 PURE_PYTHON_TOOLS = {"console_mark", "set_effort", "get_effort", "godot_help", "build_csharp"}
@@ -31,17 +39,14 @@ def _load_module(path: Path, name: str):
 @pytest.fixture(scope="module")
 def parsed_tools():
     """Parse godot-tools.biome once for the whole module."""
-    sys.path.insert(0, str(DSL_DIR))
-    import parser as biome_parser  # noqa: PLC0415
-    tools = biome_parser.parse_biome(BIOME_FILE)
-    return tools
+    return read_tool_catalog(BIOME_FILE, _NO_DEFAULT)
 
 
 @pytest.fixture(scope="module")
 def generated(tmp_path_factory):
     """Run generate.py once for the module; return returncode + stderr."""
     result = subprocess.run(
-        [PYTHON, str(GENERATE_SCRIPT)],
+        [PYTHON, str(GENERATE_SCRIPT), "--native"],
         capture_output=True, text=True,
     )
     return result
@@ -471,9 +476,7 @@ class TestSafetyGenerate:
 
     def test_blast_only_has_rw_tools(self, generated):
         """BLAST_RADIUS must only contain RW tools."""
-        sys.path.insert(0, str(DSL_DIR))
-        import parser as biome_parser  # noqa: PLC0415
-        tools = biome_parser.parse_biome(BIOME_FILE)
+        tools = read_tool_catalog(BIOME_FILE, _NO_DEFAULT)
         ro_names = {t["name"] for t in tools if t["effect"] == "RO"}
         mod = _load_module(TOOLS_DIR / "_generated_blast.py", "_gen_blast4")
         for name in mod.BLAST_RADIUS:
@@ -523,51 +526,36 @@ TOOL_ROSTER_CS = PLUGIN_DIR / "Generated" / "ToolRoster.g.cs"
 class TestProtocolParse:
     """parse_protocol() must parse CONST entries from protocol.biome."""
 
+    @pytest.fixture(scope="class")
+    def consts(self):
+        return {c["name"]: c for c in parse_protocol(PROTOCOL_BIOME)}
+
     def test_protocol_biome_exists(self):
         assert PROTOCOL_BIOME.exists(), "dsl/protocol.biome not found"
 
     def test_parse_protocol_returns_list(self):
-        sys.path.insert(0, str(DSL_DIR))
-        import parser as biome_parser  # noqa: PLC0415
-        result = biome_parser.parse_protocol(PROTOCOL_BIOME)
+        result = parse_protocol(PROTOCOL_BIOME)
         assert isinstance(result, list)
 
-    def test_parse_protocol_has_default_port(self):
-        sys.path.insert(0, str(DSL_DIR))
-        import parser as biome_parser  # noqa: PLC0415
-        consts = {c["name"]: c for c in biome_parser.parse_protocol(PROTOCOL_BIOME)}
+    def test_parse_protocol_has_default_port(self, consts):
         assert "DEFAULT_PORT" in consts
 
-    def test_parse_protocol_default_port_is_int(self):
-        sys.path.insert(0, str(DSL_DIR))
-        import parser as biome_parser  # noqa: PLC0415
-        consts = {c["name"]: c for c in biome_parser.parse_protocol(PROTOCOL_BIOME)}
+    def test_parse_protocol_default_port_is_int(self, consts):
         assert consts["DEFAULT_PORT"]["type"] == "int"
 
-    def test_parse_protocol_default_port_value_is_9600(self):
-        sys.path.insert(0, str(DSL_DIR))
-        import parser as biome_parser  # noqa: PLC0415
-        consts = {c["name"]: c for c in biome_parser.parse_protocol(PROTOCOL_BIOME)}
+    def test_parse_protocol_default_port_value_is_9600(self, consts):
         assert consts["DEFAULT_PORT"]["value"] == 9600
 
-    def test_parse_protocol_float_value(self):
-        sys.path.insert(0, str(DSL_DIR))
-        import parser as biome_parser  # noqa: PLC0415
-        consts = {c["name"]: c for c in biome_parser.parse_protocol(PROTOCOL_BIOME)}
+    def test_parse_protocol_float_value(self, consts):
         assert consts["BACKOFF_MIN_S"]["type"] == "float"
         assert consts["BACKOFF_MIN_S"]["value"] == 0.5
 
-    def test_parse_protocol_string_value(self):
-        sys.path.insert(0, str(DSL_DIR))
-        import parser as biome_parser  # noqa: PLC0415
-        consts = {c["name"]: c for c in biome_parser.parse_protocol(PROTOCOL_BIOME)}
+    def test_parse_protocol_string_value(self, consts):
         assert consts["ENGINE"]["type"] == "str"
         assert consts["ENGINE"]["value"] == "godot"
 
     def test_parse_protocol_has_fourteen_constants(self):
-        sys.path.insert(0, str(DSL_DIR))
-        import parser as biome_parser  # noqa: PLC0415
-        result = biome_parser.parse_protocol(PROTOCOL_BIOME)
+        result = parse_protocol(PROTOCOL_BIOME)
         assert len(result) == 18
 
 
@@ -713,9 +701,7 @@ class TestSettingsParse:
 
     @pytest.fixture(scope="class")
     def parsed_settings(self):
-        sys.path.insert(0, str(DSL_DIR))
-        import parser as biome_parser
-        return biome_parser.parse_settings(SETTINGS_FILE)
+        return parse_settings(SETTINGS_FILE)
 
     def test_settings_count(self, parsed_settings):
         assert len(parsed_settings["settings"]) == 4
