@@ -9,10 +9,12 @@ import re
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).parent))
-import parser as biome_parser  # noqa: E402
+_DSL = Path(__file__).resolve().parent
+sys.path.insert(0, str(_DSL.parent.parent / "biome-game-engine-core-mcp/dsl"))
+from product_codegen import read_tool_catalog  # noqa: E402
+_NO_DEFAULT = object()
 
-_DEFAULT_BIOME = Path(__file__).parent / "godot-tools.biome"
+_DEFAULT_BIOME = _DSL / "godot-tools.biome"
 _DEFAULT_SERVER = (
     Path(__file__).parent.parent
     / "server" / "src" / "godot_mcp" / "tools" / "generated" / "catalog_tools.py"
@@ -48,7 +50,7 @@ def main() -> None:
     biome = Path(args.biome)
     server = Path(args.server)
 
-    biome_tools = biome_parser.parse_biome(biome)
+    biome_tools = read_tool_catalog(biome, _NO_DEFAULT)
     server_tools = get_server_tools(server)
 
     issues = check_parity(biome_tools, server_tools)
