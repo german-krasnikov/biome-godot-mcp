@@ -21,6 +21,7 @@ SURFACE tools
 # ── Scene ────────────────────────────────────────────────────────────────────
 
 TOOL get_scene_tree SCENE RO "Get the scene tree with optional depth limit."
+  IFACE get_tree
   FORWARD
   HANDLER GetSceneTreeCommand
   MODULE scene
@@ -318,6 +319,7 @@ TOOL wire_signal SIGNALS RW "Connect a signal on a node to a method on another n
 END
 
 TOOL get_signal_connections SIGNALS RO "Get all connections for the named signal on the node at path."
+  IFACE get_connections
   FORWARD
   HANDLER SignalCommands
   MODULE signals
@@ -489,6 +491,7 @@ END
 # ── Compile ───────────────────────────────────────────────────────────────────
 
 TOOL get_script_errors COMPILE RO "Get GDScript parse errors for a specific file or the whole project."
+  IFACE get_errors
   FORWARD
   HANDLER CompileCommands
   MODULE compile
@@ -698,6 +701,7 @@ END
 # ── Project Settings ──────────────────────────────────────────────────────────
 
 TOOL get_project_setting EDITOR RO "Read a ProjectSettings value by key."
+  IFACE get_setting
   FORWARD
   HANDLER SettingsCommands
   MODULE settings
@@ -706,6 +710,7 @@ TOOL get_project_setting EDITOR RO "Read a ProjectSettings value by key."
 END
 
 TOOL set_project_setting EDITOR RW "Set a ProjectSettings value and save the project."
+  IFACE set_setting
   FORWARD
   HANDLER SettingsCommands
   MODULE settings
@@ -893,6 +898,7 @@ TOOL ui_snapshot EDITOR RO "Get Control hierarchy as text with rect info."
 END
 
 TOOL batch_execute_atomic BATCH RW "Execute multiple commands atomically; undo all on first error."
+  IFACE execute_batch
   FORWARD
   HANDLER BatchCommand
   MODULE batch
@@ -1154,6 +1160,7 @@ END
 # ── Sync ─────────────────────────────────────────────────────────────────────
 
 TOOL sync_godot EDITOR RW "Build C# project and reload assembly — Godot equivalent of sync_unity."
+  IFACE sync
   FORWARD
   HANDLER SyncCommands
   MODULE sync
