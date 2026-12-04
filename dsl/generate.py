@@ -128,6 +128,7 @@ def _write_lock(out_dir: Path, router_out: Path, dsl_dir: Path) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="Generate tool catalog from .biome file")
+    ap.add_argument("mode", nargs="?", choices=["check"])
     ap.add_argument("--biome", default=str(_DEFAULT_BIOME))
     ap.add_argument("--protocol-biome", default=str(_DEFAULT_PROTOCOL_BIOME))
     ap.add_argument("--settings-biome", default=str(_DEFAULT_SETTINGS_BIOME))
@@ -144,7 +145,7 @@ def main() -> None:
 
     settings_biome = Path(args.settings_biome)
 
-    if args.check:
+    if args.check or args.mode == "check":
         sys.exit(check_mode(biome, out, router_out, protocol_biome, settings_biome))
 
     out.mkdir(parents=True, exist_ok=True)
