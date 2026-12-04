@@ -1,4 +1,3 @@
-# biome-godot-mcp dsl pin
-TOOLCHAIN biome-dsl VERSION 1.0.0
-GENERATE server/src/godot_mcp/tools FROM dsl/godot-tools.biome
-GENERATE godot-plugin/addons/biome_mcp/Generated FROM dsl/godot-tools.biome
+# biome-godot-mcp: tools, protocol, settings → Python + GDScript + C# generated files
+TOOLCHAIN b5466d2a4bff0cabfe30846567c4af92c0796d8f
+GENERATE catalog script --exec python3 {dir}/generate.py
