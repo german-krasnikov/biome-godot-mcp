@@ -1,3 +1,3 @@
 # biome-godot-mcp: tools, protocol, settings → Python + GDScript + C# generated files
-TOOLCHAIN 9af6279267f3292db8471dd2af213aca86077b4a
+TOOLCHAIN 3f74e7c491fd988029e712ba03f0ee6e3186adbe
 GENERATE catalog script --exec python3 {dir}/generate.py
