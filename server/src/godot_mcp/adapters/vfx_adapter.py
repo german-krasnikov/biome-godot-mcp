@@ -3,10 +3,7 @@ from __future__ import annotations
 
 from typing import Any
 
-try:
-    from biome_editor.interfaces import IVFXSystem
-except ImportError:
-    from abc import ABC as IVFXSystem
+from biome_editor.interfaces import IVFXSystem
 
 
 class GodotVFXAdapter(IVFXSystem):

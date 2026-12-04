@@ -43,7 +43,7 @@ MCP client ──stdio──> Python MCP server ──TCP 9600──> C# Godot e
 3. **Install the server:**
    ```bash
    cd server
-   uv sync --locked --extra core
+   uv sync --locked
    source .venv/bin/activate
    ```
 4. **CLI:**

@@ -3,10 +3,7 @@ from __future__ import annotations
 
 from typing import Any
 
-try:
-    from biome_editor.interfaces import ITimelineSystem
-except ImportError:
-    from abc import ABC as ITimelineSystem
+from biome_editor.interfaces import ITimelineSystem
 
 
 class GodotTimelineAdapter(ITimelineSystem):

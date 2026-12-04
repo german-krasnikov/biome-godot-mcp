@@ -60,13 +60,13 @@ jobs:
 
       - name: Install dependencies
         working-directory: server
-        run: uv sync --locked --extra core
+        run: uv sync --locked
 
       - name: Run tests
         working-directory: server
         env:
           PYTHONWARNDEFAULTENCODING: "1"
-        run: uv run --locked --extra core pytest ../tests -q --tb=short
+        run: uv run --locked pytest ../tests -q --tb=short
 
   dsl-check:
     name: DSL freshness
@@ -85,7 +85,7 @@ jobs:
 
       - name: Install deps for parser
         working-directory: server
-        run: uv sync --locked --extra core
+        run: uv sync --locked
 
       - name: Check generated files are fresh
         run: python dsl/generate.py --check

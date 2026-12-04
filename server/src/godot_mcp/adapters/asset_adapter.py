@@ -1,10 +1,7 @@
 """GodotAssetAdapter — IAssetManager backed by GodotBridge."""
 from __future__ import annotations
 
-try:
-    from biome_editor.interfaces import IAssetManager
-except ImportError:
-    from abc import ABC as IAssetManager
+from biome_editor.interfaces import IAssetManager
 
 
 class GodotAssetAdapter(IAssetManager):

@@ -170,10 +170,11 @@ class TestBatchAdapter:
 class TestVerifyAdapter:
     async def test_validate_references(self):
         from godot_mcp.adapters.verify_adapter import GodotVerifyAdapter
-        b = _make_bridge()
+        report = {"missing_refs": 0, "errors": 0}
+        b = _make_bridge({"ok": True, "data": report})
         a = GodotVerifyAdapter(b)
-        await a.validate_references()
-        b.send.assert_called_once()
+        assert await a.validate_references() == report
+        b.send.assert_awaited_once_with("validate_references", {})
 
     async def test_scan_scene(self):
         from godot_mcp.adapters.verify_adapter import GodotVerifyAdapter

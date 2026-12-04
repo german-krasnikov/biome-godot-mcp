@@ -1,4 +1,8 @@
 """Verification tools: post-change checks and reference validation."""
+import json
+
+from ..adapters.verify_adapter import GodotVerifyAdapter
+
 _bridge = None
 
 
@@ -13,10 +17,12 @@ async def verify_after_change() -> str:
     return result.get("data", "")
 
 
-async def validate_references() -> str:
+async def validate_references() -> str | dict:
     """Scan scene/resource files for broken ExtResource references."""
-    result = await _bridge.send("validate_references", {})
-    return result.get("data", "")
+    report = await GodotVerifyAdapter(_bridge).validate_references()
+    if report.get("ok") is False:
+        return report
+    return json.dumps(report)
 
 
 async def scan_scene() -> str:

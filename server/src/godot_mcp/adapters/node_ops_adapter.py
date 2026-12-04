@@ -3,10 +3,7 @@ from __future__ import annotations
 
 from typing import Any
 
-try:
-    from biome_editor.interfaces import INodeOps
-except ImportError:
-    from abc import ABC as INodeOps
+from biome_editor.interfaces import INodeOps
 
 
 class GodotNodeOpsAdapter(INodeOps):

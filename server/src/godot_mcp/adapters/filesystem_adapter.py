@@ -1,10 +1,7 @@
 """GodotFilesystemAdapter — IFilesystem backed by GodotBridge."""
 from __future__ import annotations
 
-try:
-    from biome_editor.interfaces import IFilesystem
-except ImportError:
-    from abc import ABC as IFilesystem
+from biome_editor.interfaces import IFilesystem
 
 
 class GodotFilesystemAdapter(IFilesystem):
