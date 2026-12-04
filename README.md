@@ -58,10 +58,13 @@ MCP client ──stdio──> Python MCP server ──TCP 9600──> C# Godot e
 
 ## Development
 
+Run from the repository root with the sibling `biome-dsl` checkout at the
+revision pinned in `dsl/biome.project`.
+
 ```bash
-cd server && uv run pytest ../tests -q           # Python tests
-python3 dsl/generate.py --check                   # verify generated files
-python3 dsl/generate.py                           # regenerate from DSL
+(cd server && uv run --locked python -m pytest ../tests -q)
+node ../biome-dsl/implementations/typescript/packages/biome/src/bin.mjs generate --project dsl
+node ../biome-dsl/implementations/typescript/packages/biome/src/bin.mjs generate --project dsl --check
 ```
 
 ## Related Projects
