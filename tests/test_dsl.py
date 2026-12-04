@@ -285,9 +285,9 @@ class TestGenerateServer:
 
     def test_generated_server_tool_count(self, generated):
         text = (TOOLS_DIR / "_generated_server.py").read_text()
-        count = text.count("@mcp.tool()")
+        count = text.count("@mcp.tool(output_schema=None)")
         assert count == EXPECTED_TOOLS, (
-            f"Expected {EXPECTED_TOOLS} @mcp.tool() in _generated_server.py, got {count}"
+            f"Expected {EXPECTED_TOOLS} @mcp.tool(output_schema=None) in _generated_server.py, got {count}"
         )
 
     def test_generated_server_has_known_tool(self, generated):

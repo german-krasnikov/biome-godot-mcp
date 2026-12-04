@@ -40,39 +40,25 @@ async def _audit_log_resource() -> str:
     return await resources.audit_log_resource()
 
 
-# ── MCP Skills: Prompts + Resources for LLM self-discovery ──────────────
-
 def _register_skills() -> None:
+    from biome_mcp.mcp.skills import register_skills
+
+    from .skills import BATCH_SKILL
     from .tools._generated_catalog import TOOL_CATALOG
 
-    by_cat: dict[str, list[str]] = {}
-    for name, info in TOOL_CATALOG.items():
-        cat = info.get("category", "OTHER")
-        by_cat.setdefault(cat, []).append(name)
-    catalog_lines = [f"{cat}: {', '.join(by_cat[cat])}" for cat in sorted(by_cat)]
-    catalog_text = "\n".join(catalog_lines)
-
-    @mcp.resource("biome://catalog")
-    def catalog_resource() -> str:
-        """Compact tool catalog grouped by category."""
-        return catalog_text
-
-    @mcp.prompt()
-    def batch_guide() -> str:
-        """Batch DSL syntax: send multiple commands in one call."""
-        return (
-            "# Batch DSL\n"
-            "Send JSON array to `godot_batch` tool:\n"
-            '  [{"cmd":"get_scene_tree"},{"cmd":"get_console"}]\n'
-            f"\n# Available categories ({len(by_cat)}):\n{catalog_text}"
-        )
+    groups: dict[str, list[str]] = {}
+    for name, tool in TOOL_CATALOG.items():
+        groups.setdefault(tool["category"], []).append(name)
+    namespace_help = {key: ", ".join(sorted(names)) for key, names in sorted(groups.items())}
+    catalog = "\n".join(f"{key}: {names}" for key, names in namespace_help.items())
+    register_skills(mcp, batch=BATCH_SKILL, catalog_text=catalog, namespace_help=namespace_help)
 
 
 _register_skills()
 
 
 def main() -> None:
-    mcp.run()
+    mcp.run(transport="stdio", show_banner=False)
 
 
 if __name__ == "__main__":

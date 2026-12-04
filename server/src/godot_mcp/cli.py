@@ -4,7 +4,7 @@ import json
 import sys
 from typing import Any
 
-from biome_mcp.cli.app import BiomeCLI, ToolInfo, ToolProvider
+from biome_mcp.cli.app import BiomeCLI, ToolInfo
 
 from . import __version__ as VERSION
 
@@ -139,6 +139,20 @@ def _make_headless_handler():
     return handler
 
 
+def _skills(argv: list[str]) -> int:
+    import argparse
+
+    from .skills import BATCH_SKILL
+
+    parser = argparse.ArgumentParser(prog="gbiome skills")
+    parser.add_argument("name", nargs="?", choices=[BATCH_SKILL.name])
+    if parser.parse_args(argv).name:
+        print(BATCH_SKILL.instructions.rstrip())
+    else:
+        print(f"{BATCH_SKILL.name}  {BATCH_SKILL.description}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> None:
     provider = GodotToolProvider()
     cli = BiomeCLI(
@@ -147,6 +161,7 @@ def main(argv: list[str] | None = None) -> None:
         version=VERSION,
         serve=lambda: __import__("godot_mcp.server", fromlist=["main"]).main(),
     )
+    cli.add("skills", _skills)
     cli.add("version", _make_version_handler())
     cli.add("doctor", _make_doctor_handler())
     cli.add("port", _make_port_handler())
