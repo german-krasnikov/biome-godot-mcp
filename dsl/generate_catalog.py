@@ -182,7 +182,7 @@ def generate_server(tools: list) -> str:
         call = _call_args(t["args"])
         summary = t["summary"]
 
-        lines.append("    @mcp.tool()\n")
+        lines.append("    @mcp.tool(output_schema=None)\n")
         lines.append(f"    async def {t['name']}({sig}) -> str:\n")
         lines.append(f'        """{summary}"""\n')
         lines.append(f"        _r = await {mod}.{func}({call})\n")

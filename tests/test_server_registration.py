@@ -134,11 +134,20 @@ class TestCompactMCPAdoption:
             f"Expected CompactMCP, got {type(mcp).__name__}"
         )
 
-    def test_resource_manager_non_empty(self):
-        """CompactMCP resources registered via @mcp.resource must still work."""
+    @pytest.mark.asyncio
+    async def test_native_client_reads_skill_and_receives_plain_text(self):
+        from fastmcp import Client
+        from fastmcp.skills.client import SkillsClientExtension
         from godot_mcp.server import mcp
-        rm = getattr(mcp, "_resource_manager", None)
-        assert rm is not None, "mcp._resource_manager not found"
+        from godot_mcp.skills import BATCH_SKILL
+
+        async with Client(mcp, extensions=[SkillsClientExtension()]) as client:
+            tools = await client.list_tools()
+            assert len(tools) == 126
+            assert all(tool.output_schema is None for tool in tools)
+            assert "godot_batch" in (await client.read_resource("biome://catalog"))[0].text
+            skill = await client.read_skill(f"skill://{BATCH_SKILL.name}/SKILL.md")
+            assert BATCH_SKILL.instructions.strip() in skill.files["SKILL.md"].decode()
 
     def test_server_name_unchanged(self):
         from godot_mcp.server import mcp

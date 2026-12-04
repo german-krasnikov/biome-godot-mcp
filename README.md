@@ -16,7 +16,7 @@ MCP client ──stdio──> Python MCP server ──TCP 9600──> C# Godot e
 - **126 tools** generated from `dsl/godot-tools.biome` (single source of truth)
 - **22 tool categories**: Scene, Objects, Console, Screenshot, Batch, Signals, Assets, Materials, Playtest, Testing, Compile, Verify, Scripts, Editor, Meta, Media, Render, Animation, VFX, Timeline + more
 - **21 core ABC adapters** from [biome-game-engine-core-mcp](https://github.com/german-krasnikov/biome-game-engine-core-mcp)
-- **MCP Skills**: `biome://catalog` resource + `batch_guide` prompt
+- **MCP Skills**: `godot-batch` via native FastMCP Skills, `biome://skills/godot-batch`, the `batch_guide` prompt and `gbiome skills godot-batch`
 - **1059+ Python tests**, CI on GitHub Actions
 
 ## biome-mcp Integration
@@ -34,7 +34,7 @@ MCP client ──stdio──> Python MCP server ──TCP 9600──> C# Godot e
 
 - Godot 4.x with C# support
 - Python 3.11+, [uv](https://docs.astral.sh/uv/)
-- biome-mcp (sibling directory or git dependency)
+- FastMCP 4.2.6 via biome-mcp 0.2.0. The uv lock pins the framework and editor contracts by Git revision.
 
 ## Quick Start
 
@@ -42,15 +42,18 @@ MCP client ──stdio──> Python MCP server ──TCP 9600──> C# Godot e
 2. **Enable the plugin** in Project Settings > Plugins.
 3. **Install the server:**
    ```bash
-   cd server && uv sync --extra core
+   cd server
+   uv sync --locked --extra core
+   source .venv/bin/activate
    ```
 4. **CLI:**
    ```bash
-   godot-biome-mcp version        # biome-godot-mcp 0.1.0
-   godot-biome-mcp list           # 126 tools
-   godot-biome-mcp call ping      # pong
-   godot-biome-mcp doctor         # health check
-   godot-biome-mcp serve          # start MCP server (stdio)
+   biome-godot-mcp skills godot-batch
+   biome-godot-mcp version        # biome-godot-mcp 0.1.0
+   biome-godot-mcp list           # 126 tools
+   biome-godot-mcp call ping      # pong
+   biome-godot-mcp doctor         # health check
+   biome-godot-mcp serve          # start MCP server (stdio)
    ```
 
 ## Development

@@ -95,20 +95,9 @@ def check_mode(biome: Path, out_dir: Path, router_out: Path,
 
 
 def _write_lock(out_dir: Path, router_out: Path, dsl_dir: Path) -> None:
-    """Write dsl/biome.project and dsl/content-lock.json with SHA256 of generated files."""
+    """Write dsl/content-lock.json with SHA256 of generated files."""
     import hashlib
     import json
-
-    # biome.project — toolchain pin (informational)
-    biome_project = dsl_dir / "biome.project"
-    biome_project.write_text(
-        "# biome-godot-mcp dsl pin\n"
-        "TOOLCHAIN biome-dsl VERSION 1.0.0\n"
-        f"GENERATE {out_dir.relative_to(dsl_dir.parent)} FROM dsl/godot-tools.biome\n"
-        f"GENERATE {router_out.relative_to(dsl_dir.parent)} FROM dsl/godot-tools.biome\n",
-        encoding="utf-8",
-    )
-    print(f"  → {biome_project}")
 
     # Collect targets: all generated files
     targets = {}
@@ -135,7 +124,7 @@ def main() -> None:
     ap.add_argument("--out-dir", default=str(_DEFAULT_OUT))
     ap.add_argument("--router-out", default=str(_DEFAULT_ROUTER_OUT))
     ap.add_argument("--check", action="store_true")
-    ap.add_argument("--write-lock", action="store_true", help="Write dsl/biome.project and content-lock.json")
+    ap.add_argument("--write-lock", action="store_true", help="Write content-lock.json")
     args = ap.parse_args()
 
     biome = Path(args.biome)
