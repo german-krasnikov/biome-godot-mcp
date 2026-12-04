@@ -3,10 +3,7 @@ from __future__ import annotations
 
 import base64
 
-try:
-    from biome_editor.interfaces import IViewportCapture
-except ImportError:
-    from abc import ABC as IViewportCapture
+from biome_editor.interfaces import IViewportCapture
 
 
 class GodotViewportAdapter(IViewportCapture):

@@ -1,10 +1,7 @@
 """GodotTransformAdapter — ITransformSystem backed by GodotBridge."""
 from __future__ import annotations
 
-try:
-    from biome_editor.interfaces import ITransformSystem
-except ImportError:
-    from abc import ABC as ITransformSystem
+from biome_editor.interfaces import ITransformSystem
 
 
 class GodotTransformAdapter(ITransformSystem):

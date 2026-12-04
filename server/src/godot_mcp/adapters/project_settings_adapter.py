@@ -3,10 +3,7 @@ from __future__ import annotations
 
 from typing import Any
 
-try:
-    from biome_editor.interfaces import IProjectSettings
-except ImportError:
-    from abc import ABC as IProjectSettings
+from biome_editor.interfaces import IProjectSettings
 
 
 class GodotProjectSettingsAdapter(IProjectSettings):

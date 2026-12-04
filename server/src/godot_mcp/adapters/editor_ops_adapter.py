@@ -1,10 +1,7 @@
 """GodotEditorOpsAdapter — IEditorOps backed by GodotBridge."""
 from __future__ import annotations
 
-try:
-    from biome_editor.interfaces import IEditorOps
-except ImportError:
-    from abc import ABC as IEditorOps
+from biome_editor.interfaces import IEditorOps
 
 
 class GodotEditorOpsAdapter(IEditorOps):

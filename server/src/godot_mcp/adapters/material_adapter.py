@@ -3,17 +3,7 @@ from __future__ import annotations
 
 from typing import Any
 
-try:
-    from biome_editor.interfaces import IMaterialSystem, MaterialPropertyInfo
-except ImportError:
-    from abc import ABC as IMaterialSystem
-    from dataclasses import dataclass
-
-    @dataclass(frozen=True)
-    class MaterialPropertyInfo:
-        name: str
-        type: str
-        value: Any = None
+from biome_editor.interfaces import IMaterialSystem, MaterialPropertyInfo
 
 
 class GodotMaterialAdapter(IMaterialSystem):
