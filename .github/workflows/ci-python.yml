@@ -75,20 +75,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - id: compiler
-        shell: bash
-        run: awk '$1 == "TOOLCHAIN" {print "ref=" $2}' dsl/biome.project >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          repository: german-krasnikov/biome-dsl
-          ref: ${{ steps.compiler.outputs.ref }}
-          path: .dsl-deps/biome-dsl
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24'
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: npm ci --prefix .dsl-deps/biome-dsl/implementations/typescript --no-audit --no-fund
       - name: Check generated files are fresh
-        run: node .dsl-deps/biome-dsl/implementations/typescript/packages/biome/src/bin.mjs generate --project dsl --check
+        run: python3 dsl/generate.py --check
