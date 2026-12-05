@@ -1,14 +1,14 @@
 # Biome Godot MCP
 
-Read the open Godot scene from the terminal through its C# add-on.
+Add a spawn marker in Godot and verify its scene path.
 
-![Claude Code running the CLI through Bash](docs/assets/cli-claude-code.svg)
+![Claude Code-style workflow replay](docs/assets/cli-claude-code.svg)
 
-Captured from actual Claude Code Bash calls to the installed CLI on a disposable fixture.
+Illustrated Claude Code workflow based on verified CLI results. Prompts are paraphrased. The [captured commands and output](docs/cli-examples.md#captured-claude-code-bash-calls) are below the previews.
 
 ![Illustrative Claude Desktop-style replay](docs/assets/cli-claude.svg)
 
-Illustrative conversation with manually pasted CLI output, not a screenshot. There is no native MCP call in this replay.
+Illustrated Claude Desktop-style conversation with manually relayed Godot CLI results. This is not a native MCP recording.
 
 ![Verified system-shell walkthrough](docs/assets/cli-terminal.svg)
 
