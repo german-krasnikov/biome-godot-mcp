@@ -16,6 +16,7 @@ theme:
 nav:
   - Home: index.md
   - Get started: getting-started.md
+  - Verified CLI examples: cli-examples.md
   - Tool catalog: tools/index.md
   - Verification: verification.md
   - Developer guide: developer-guide.md
