@@ -1,5 +1,7 @@
 # Godot .NET CLI examples
 
+The terminal replay uses the installed `gbiome` launcher. Captured transcripts retain the original `biome-godot-mcp` spelling. Both names invoke the same CLI.
+
 Install the CLI and C# add-on using the [README setup](../README.md#quickstart). Open the sample scene below in Godot 4.7.2 .NET and leave only that test editor connected. Use a disposable project for the last example, which edits the scene without saving. If multiple editors are running, add `--port` with the test editor’s port to each call.
 
 ## Claude Code via Bash

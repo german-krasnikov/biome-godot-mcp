@@ -1,5 +1,7 @@
 # Godot contributor guide
 
+Use `server/.venv/bin/gbiome` after setup. It runs the same CLI as `biome-godot-mcp`.
+
 The [C# add-on](../godot-plugin/addons/biome_mcp) hosts the editor TCP bridge. The [Python CLI](../server/src/godot_mcp/cli.py) calls that bridge directly. The separate [stdio entry point](../server/src/godot_mcp/server.py) is currently blocked. An offline tool listing proves neither a live editor connection nor a working stdio server.
 
 Use the [quickstart](../README.md#quickstart) to test the CLI without mutable sibling checkouts. Build the [add-on project](../godot-plugin/GodotPlugin.csproj) against the matching Godot .NET SDK, then exercise the tool in a disposable editor project. Review the [verification guide](../docs/verification.md) for the known dependency and generated-module limitations.
