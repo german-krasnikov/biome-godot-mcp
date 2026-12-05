@@ -1,10 +1,10 @@
 # Biome Godot MCP
 
-Add a spawn marker in Godot and verify its scene path.
+Build a spawn point and a trigger area in Godot, then verify the live scene.
 
 ![Claude Code-style workflow replay](docs/assets/cli-claude-code.svg)
 
-Illustrated Claude Code workflow based on verified CLI results. Prompts are paraphrased. The [captured commands and output](docs/cli-examples.md#captured-claude-code-bash-calls) are below the previews.
+Illustrated from an actual Claude Code session. The [recorded requests and CLI results](docs/cli-examples.md#recorded-workflow) are below the previews.
 
 ![Illustrative Claude Desktop-style replay](docs/assets/cli-claude.svg)
 

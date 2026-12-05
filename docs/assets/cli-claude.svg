@@ -37,76 +37,76 @@
  <g class="question1">
  <rect x="39" y="48" width="361" height="72" rx="17" fill="#f0dbc8"/>
  <text x="51" y="67" fill="#654d3c" class="role" font-size="12" font-weight="750">You</text>
- <text x="51" y="88" fill="#503527" class="u1" font-size="19" font-weight="500">Add a spawn point under Player.</text>
+ <text x="51" y="88" fill="#503527" class="u1" font-size="19" font-weight="500">Add a spawn point to the scene.</text>
  </g>
  <g class="outcome1">
  <rect x="16" y="126" width="384" height="102" rx="12" fill="#fff9f3"/>
  <text x="27" y="147" fill="#654d3c" class="role" font-size="12" font-weight="700">Manual relay · verified result</text>
- <text x="27" y="171" fill="#3b281d" class="answer1" font-size="19" font-weight="500">Added SpawnPoint as a Marker2D.</text>
+ <text x="27" y="171" fill="#3b281d" class="answer1" font-size="19" font-weight="500">Added a Marker2D named SpawnPoint.</text>
  </g>
  <g class="delta1">
  <path d="M27 205h362" stroke="#d3baa4" stroke-opacity=".44"/>
- <text x="27" y="222" fill="#ad6540" class="delta" font-size="15" font-weight="700">Player → SpawnPoint</text>
+ <text x="27" y="222" fill="#ad6540" class="delta" font-size="15" font-weight="700">Smoke → SpawnPoint</text>
  </g></g><g class="frame f2">
  <text x="366" y="25" fill="#654d3c" class="counter" font-size="13" font-weight="650">2/5</text>
  <g class="question2">
  <rect x="39" y="48" width="361" height="72" rx="17" fill="#f0dbc8"/>
  <text x="51" y="67" fill="#654d3c" class="role" font-size="12" font-weight="750">You</text>
- <text x="51" y="88" fill="#503527" class="u2" font-size="19" font-weight="500">Show me where it landed.</text>
+ <text x="51" y="88" fill="#503527" class="u2" font-size="19" font-weight="500">Move the spawn point to (128, 64).</text>
  </g>
  <g class="outcome2">
  <rect x="16" y="126" width="384" height="102" rx="12" fill="#fff9f3"/>
  <text x="27" y="147" fill="#654d3c" class="role" font-size="12" font-weight="700">Manual relay · verified result</text>
- <text x="27" y="171" fill="#3b281d" class="answer2" font-size="19" font-weight="500">The lookup confirmed its full path.</text>
+ <text x="27" y="171" fill="#3b281d" class="answer2" font-size="19" font-weight="500">Moved the marker in local space.</text>
  </g>
  <g class="delta2">
  <path d="M27 205h362" stroke="#d3baa4" stroke-opacity=".44"/>
- <text x="27" y="222" fill="#ad6540" class="delta" font-size="15" font-weight="700">/Main/Player/SpawnPoint</text>
+ <text x="27" y="222" fill="#ad6540" class="delta" font-size="15" font-weight="700">Position: (128, 64)</text>
  </g></g><g class="frame f3">
  <text x="366" y="25" fill="#654d3c" class="counter" font-size="13" font-weight="650">3/5</text>
  <g class="question3">
  <rect x="39" y="48" width="361" height="72" rx="17" fill="#f0dbc8"/>
  <text x="51" y="67" fill="#654d3c" class="role" font-size="12" font-weight="750">You</text>
- <text x="51" y="88" fill="#503527" class="u3" font-size="19" font-weight="500">Which Player did you use?</text>
+ <text x="51" y="88" fill="#503527" class="u3" font-size="19" font-weight="500">Add a trigger area under the spawn</text><text x="51" y="112" fill="#503527" class="u3" font-size="19" font-weight="500">point.</text>
  </g>
  <g class="outcome3">
  <rect x="16" y="126" width="384" height="102" rx="12" fill="#fff9f3"/>
  <text x="27" y="147" fill="#654d3c" class="role" font-size="12" font-weight="700">Manual relay · verified result</text>
- <text x="27" y="171" fill="#3b281d" class="answer3" font-size="19" font-weight="500">Player is a child of Main.</text>
+ <text x="27" y="171" fill="#3b281d" class="answer3" font-size="19" font-weight="500">Added an Area2D named Trigger.</text>
  </g>
  <g class="delta3">
  <path d="M27 205h362" stroke="#d3baa4" stroke-opacity=".44"/>
- <text x="27" y="222" fill="#ad6540" class="delta" font-size="15" font-weight="700">Main → Player</text>
+ <text x="27" y="222" fill="#ad6540" class="delta" font-size="15" font-weight="700">SpawnPoint → Trigger</text>
  </g></g><g class="frame f4">
  <text x="366" y="25" fill="#654d3c" class="counter" font-size="13" font-weight="650">4/5</text>
  <g class="question4">
  <rect x="39" y="48" width="361" height="72" rx="17" fill="#f0dbc8"/>
  <text x="51" y="67" fill="#654d3c" class="role" font-size="12" font-weight="750">You</text>
- <text x="51" y="88" fill="#503527" class="u4" font-size="19" font-weight="500">Did Player already have children?</text>
+ <text x="51" y="88" fill="#503527" class="u4" font-size="19" font-weight="500">Rename the spawn point to</text><text x="51" y="112" fill="#503527" class="u4" font-size="19" font-weight="500">EastSpawn.</text>
  </g>
  <g class="outcome4">
  <rect x="16" y="126" width="384" height="102" rx="12" fill="#fff9f3"/>
  <text x="27" y="147" fill="#654d3c" class="role" font-size="12" font-weight="700">Manual relay · verified result</text>
- <text x="27" y="171" fill="#3b281d" class="answer4" font-size="19" font-weight="500">Before the edit, Player had none.</text>
+ <text x="27" y="171" fill="#3b281d" class="answer4" font-size="19" font-weight="500">Renamed the marker to EastSpawn.</text>
  </g>
  <g class="delta4">
  <path d="M27 205h362" stroke="#d3baa4" stroke-opacity=".44"/>
- <text x="27" y="222" fill="#ad6540" class="delta" font-size="15" font-weight="700">Before: 0 children</text>
+ <text x="27" y="222" fill="#ad6540" class="delta" font-size="15" font-weight="700">SpawnPoint → EastSpawn</text>
  </g></g><g class="frame f5">
  <text x="366" y="25" fill="#654d3c" class="counter" font-size="13" font-weight="650">5/5</text>
  <g class="question5">
  <rect x="39" y="48" width="361" height="72" rx="17" fill="#f0dbc8"/>
  <text x="51" y="67" fill="#654d3c" class="role" font-size="12" font-weight="750">You</text>
- <text x="51" y="88" fill="#503527" class="u5" font-size="19" font-weight="500">What was the original scene root?</text>
+ <text x="51" y="88" fill="#503527" class="u5" font-size="19" font-weight="500">Verify the spawn position and</text><text x="51" y="112" fill="#503527" class="u5" font-size="19" font-weight="500">trigger path.</text>
  </g>
  <g class="outcome5">
  <rect x="16" y="126" width="384" height="102" rx="12" fill="#fff9f3"/>
  <text x="27" y="147" fill="#654d3c" class="role" font-size="12" font-weight="700">Manual relay · verified result</text>
- <text x="27" y="171" fill="#3b281d" class="answer5" font-size="19" font-weight="500">The open scene was rooted at Main.</text>
+ <text x="27" y="171" fill="#3b281d" class="answer5" font-size="19" font-weight="500">The moved marker still owns Trigger.</text>
  </g>
  <g class="delta5">
  <path d="M27 205h362" stroke="#d3baa4" stroke-opacity=".44"/>
- <text x="27" y="222" fill="#ad6540" class="delta" font-size="15" font-weight="700">Root: Main</text>
+ <text x="27" y="222" fill="#ad6540" class="delta" font-size="15" font-weight="700">(128, 64) · EastSpawn/Trigger</text>
  </g></g>
 </g>
 </svg>
