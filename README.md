@@ -1,7 +1,43 @@
-# biome-godot-mcp
+# Biome Godot MCP
 
-MCP server for Godot Editor automation. See the [tool catalog](docs/tools/index.md).
+Inspect the scene open in the Godot editor and automate editor operations with Biome. A C# add-on runs inside Godot and exposes a local TCP bridge. The Python CLI can talk directly to that bridge.
+
+The source checkout supports an offline tool catalog and a direct CLI path. The current default branch's [MCP stdio entry point does not start](docs/verification.md#mcp-stdio-status).
+
+## Quickstart
+
+Install Git, Python 3.11 or later, and [uv](https://docs.astral.sh/uv/). Run these commands from a POSIX shell to install the CLI from source and list the available tools.
+
+```sh
+git clone https://github.com/german-krasnikov/biome-godot-mcp.git
+cd biome-godot-mcp
+uv venv --python 3.12 server/.venv
+uv pip install --no-sources --python server/.venv/bin/python \
+  'biome-mcp @ git+https://github.com/german-krasnikov/biome-mcp.git@8bfba788e90ed666bc4f1562d25bc38eefd4f33f' \
+  -e ./server
+server/.venv/bin/biome-godot-mcp list
+```
+
+Look for `get_scene_tree` near the top. This check does not need Godot running. The Git pin supplies the shared TCP transport without depending on sibling checkouts.
+
+### Read an open scene
+
+Use the Godot **4.7.2 .NET** editor, matching the [add-on project](godot-plugin/GodotPlugin.csproj), with the .NET 8 SDK or a later SDK that supports `net8.0`. Use the same architecture for Godot and .NET. The standard non-.NET editor cannot run this C# add-on, even if the rest of your game uses GDScript.
+
+1. Copy [`godot-plugin/addons/biome_mcp`](godot-plugin/addons/biome_mcp) into `addons/biome_mcp` in your Godot project.
+2. Build the project's C# solution. If the project does not have one yet, create it from **Project → Tools → C# → Create C# solution** first.
+3. Enable **Biome MCP** in **Project Settings → Plugins**. Open a scene and leave the editor running.
+
+From the MCP repository, run the following with only your test editor instance connected.
+
+```sh
+server/.venv/bin/biome-godot-mcp call get_scene_tree --args '{"depth":2}'
+```
+
+The command shows the scene root and up to two levels of its descendants. It uses the newest port record in `~/.biome-godot-mcp/ports/`. If you have multiple editors or stale records, pass the target editor's port with `--port` rather than relying on that default. If no port record appears, check the plugin status and build output in Godot.
+
+[Tool catalog](docs/tools/index.md) · [Verification and known limitations](docs/verification.md)
 
 ## Playable demo
 
-Play [Knight Platformer](https://german-krasnikov.github.io/biome-html/godot/godot.html) in your browser or view the [Godot demo gallery](https://german-krasnikov.github.io/biome-html/godot/).
+Play [Knight Platformer](https://german-krasnikov.github.io/biome-html/godot/godot.html) or browse the [Godot demo gallery](https://german-krasnikov.github.io/biome-html/godot/). The browser builds are standalone games. Trying the editor bridge requires a local Godot .NET project.
