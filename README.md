@@ -20,12 +20,14 @@ The source checkout supports an offline tool catalog and a direct CLI path. The 
 
 ## Quickstart
 
+Use the installed `gbiome` command. The original `biome-godot-mcp` launcher remains available.
+
 ### Read an open scene
 
 With a scene open in Godot .NET and the add-on enabled, read two levels of the scene hierarchy from this repository.
 
 ```sh
-server/.venv/bin/biome-godot-mcp call get_scene_tree --args '{"depth":2}'
+server/.venv/bin/gbiome call get_scene_tree --args '{"depth":2}'
 ```
 
 ```text
@@ -50,7 +52,7 @@ uv pip install --no-sources --python server/.venv/bin/python \
 ```
 
 The Git pin supplies the shared TCP transport without depending on sibling
-checkouts. Run `server/.venv/bin/biome-godot-mcp list` for the offline catalog.
+checkouts. Run `server/.venv/bin/gbiome list` for the offline catalog.
 
 **Editor and add-on prerequisites**
 
