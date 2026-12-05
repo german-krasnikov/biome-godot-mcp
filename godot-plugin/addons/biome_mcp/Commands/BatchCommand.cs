@@ -49,7 +49,7 @@ public static class BatchCommand
             var opStr  = opsJson[i];
             // Inject batch sub-id if missing
             if (!opStr.Contains("\"id\""))
-                opStr = opStr.TrimEnd('}') + $",\"id\":\"b{i + 1}\"}}";
+                opStr = opStr[..^1] + $",\"id\":\"b{i + 1}\"}}";
             var result  = CommandRouter.Dispatch(opStr);
             var ok      = result.Contains("\"ok\":true");
             var payload = ok

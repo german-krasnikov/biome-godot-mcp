@@ -1,4 +1,4 @@
-"""Tests for _generated_server.py — verify all 126 tools registered via DSL codegen."""
+"""Tests for _generated_server.py — verify all 127 tools registered via DSL codegen."""
 from __future__ import annotations
 
 import sys
@@ -33,7 +33,7 @@ class TestServerRegistration:
         register_all(mcp, bridge)
         assert mcp.tool.called
 
-    def test_register_all_creates_126_tools(self):
+    def test_register_all_creates_127_tools(self):
         from godot_mcp.tools._generated_server import register_all
         mcp = MagicMock()
         registered = []
@@ -41,7 +41,7 @@ class TestServerRegistration:
         bridge = MagicMock()
         bridge.send = AsyncMock()
         register_all(mcp, bridge)
-        assert len(registered) == 126, f"Expected 126 tools, got {len(registered)}"
+        assert len(registered) == 127, f"Expected 127 tools, got {len(registered)}"
 
     @pytest.mark.dsl_compiler
     def test_tool_names_match_dsl(self):
@@ -144,7 +144,7 @@ class TestCompactMCPAdoption:
 
         async with Client(mcp, extensions=[SkillsClientExtension()]) as client:
             tools = await client.list_tools()
-            assert len(tools) == 126
+            assert len(tools) == 127
             assert all(tool.output_schema is None for tool in tools)
             assert "godot_batch" in (await client.read_resource("biome://catalog"))[0].text
             skill = await client.read_skill(f"skill://{BATCH_SKILL.name}/SKILL.md")

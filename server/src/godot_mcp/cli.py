@@ -153,7 +153,22 @@ def _skills(argv: list[str]) -> int:
     return 0
 
 
+def _serve(argv: list[str]) -> int:
+    import argparse
+
+    parser = argparse.ArgumentParser(prog="biome-godot-mcp serve")
+    parser.add_argument("--profile", choices=("full", "compact"), default="full")
+    options = parser.parse_args(argv)
+    from .server import main
+
+    main(compact=options.profile == "compact")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> None:
+    argv = sys.argv[1:] if argv is None else argv
+    if argv and argv[0] == "serve":
+        raise SystemExit(_serve(argv[1:]))
     provider = GodotToolProvider()
     cli = BiomeCLI(
         provider,

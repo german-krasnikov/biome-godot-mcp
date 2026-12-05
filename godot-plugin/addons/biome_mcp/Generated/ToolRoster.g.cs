@@ -8,6 +8,7 @@ public static class ToolRoster
     public static readonly string[] All = new[]
     {
         "get_scene_tree",
+        "get_node_children",
         "find_nodes",
         "instance_scene",
         "open_scene",
@@ -228,6 +229,7 @@ public static class ToolRoster
         ("RENDER", "debug_draw"),
         ("RENDER", "render_probe"),
         ("SCENE", "find_nodes"),
+        ("SCENE", "get_node_children"),
         ("SCENE", "get_scene_tree"),
         ("SCENE", "instance_scene"),
         ("SCENE", "open_scene"),
