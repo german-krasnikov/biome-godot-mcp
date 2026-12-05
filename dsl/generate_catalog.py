@@ -102,6 +102,11 @@ def generate_catalog(tools: list) -> str:
             f"    }},\n"
         )
     lines.append("}\n")
+    lines.append("\nNATIVE_COMMANDS: dict[str, str] = {\n")
+    for t in tools:
+        if t["forward"] or t.get("cmd"):
+            lines.append(f"    {t['name']!r}: {(t.get('cmd') or t['name'])!r},\n")
+    lines.append("}\n")
     return "".join(lines)
 
 
@@ -269,7 +274,7 @@ def generate_tool_roster_cs(tools: list) -> str:
     python_only = [t["name"] for t in tools if not t.get("forward")]
 
     lines = [_CS_HEADER]
-    lines.append("using System.Collections.Generic;\n\n")
+    lines.append("#nullable enable\nusing System.Collections.Generic;\n\n")
     lines.append("public static class ToolRoster\n{\n")
 
     # All tools array
@@ -288,7 +293,12 @@ def generate_tool_roster_cs(tools: list) -> str:
     lines.append("    public static readonly HashSet<string> PythonOnly = new()\n    {\n")
     for name in python_only:
         lines.append(f'        "{name}",\n')
-    lines.append("    };\n")
+    lines.append("    };\n\n")
+
+    lines.append("    internal static string? PreviousPreferenceKey(string name) => name switch\n    {\n")
+    for previous, canonical in sorted(biome_parser.retired_public_names().items()):
+        lines.append(f'        "{canonical}" => "{previous}",\n')
+    lines.append("        _ => null,\n    };\n")
 
     lines.append("}\n")
     return "".join(lines)

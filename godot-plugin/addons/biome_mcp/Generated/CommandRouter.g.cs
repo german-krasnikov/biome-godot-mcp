@@ -71,7 +71,7 @@ public static partial class CommandRouter
             "get_project_setting" => SettingsCommands.Handle(json),
             "set_project_setting" => SettingsCommands.Handle(json),
             "animation_player" => AnimationCommands.Handle(json),
-            "particle_system" => ParticleCommands.Handle(json),
+            "restart_particles" => ParticleCommands.Handle(json),
             "environment" => EnvironmentCommands.Handle(json),
             "rescan_filesystem" => AssetCommands.Handle(json),
             "fingerprint" => FingerprintCommands.Handle(json),

@@ -1,4 +1,5 @@
-"""Console log tools: get_console, console_mark, get_console_since."""
+"""Console logs and typed watermark parsing."""
+import math
 import time
 
 _bridge = None
@@ -24,12 +25,22 @@ async def console_mark(label: str = "") -> str:
     return f"{ts}:{label}" if label else ts
 
 
-async def get_console_since(mark_id: str, count: int = 500) -> str:
-    """Get console entries after the watermark created by console_mark()."""
+def mark_timestamp(mark_id: str) -> float:
     try:
         part = mark_id.split(":")[1] if mark_id.startswith("mark:") else mark_id
-        since = float(part)
-    except (IndexError, ValueError):
+        timestamp = float(part)
+    except (AttributeError, IndexError, TypeError, ValueError) as error:
+        raise ValueError("invalid mark_id") from error
+    if not math.isfinite(timestamp):
+        raise ValueError("invalid mark_id")
+    return timestamp
+
+
+async def get_console_since(mark_id: str, count: int = 500) -> str:
+    """Get console entries after the watermark created by mark_console."""
+    try:
+        since = mark_timestamp(mark_id)
+    except ValueError:
         return "err: invalid mark_id"
     result = await _bridge.send("get_console_since", {"since": since, "count": count})
     return result.get("data", "")

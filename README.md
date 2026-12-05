@@ -73,6 +73,21 @@ Use `get_node_children(path=..., page_size=...)` for a wide branch. Pass its
 `next_cursor` back as `cursor` to continue. If the parent's children change,
 restart without a cursor.
 
+## Public commands and batches
+
+Use the canonical names from `gbiome list` or MCP discovery. For example, use
+`set_node_property` for a general node property and `get_console_logs` for the
+editor log. `execute_batch` reports rejected operations in order and continues
+with valid ones. `execute_batch_atomic` accepts a comma-separated list or a
+JSON string array of public command names and validates them before invoking the
+editor transaction.
+
+For CPU or GPU particle nodes, use `get_particle_system`,
+`set_particle_property`, `play_particles`, `stop_particles`, and
+`restart_particles`. Supply property values as text matching the Godot type.
+For example, set `amount` with `"64"`, `emitting` with `"true"`, or
+`lifetime` with `"2.5"`. Read the particle system afterward to verify the change.
+
 ## Development
 
 Keep `biome-dsl` and `biome-game-engine-core-mcp` as sibling checkouts at

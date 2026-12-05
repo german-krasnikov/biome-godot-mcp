@@ -92,7 +92,7 @@ TOOL get_node_properties OBJECTS RO "Get all properties of a node at the given s
   ARG path str "Scene path like /root/Enemy"
 END
 
-TOOL set_property OBJECTS RW "Set a property on a node."
+TOOL set_node_property OBJECTS RW "Set a property on a node."
   FORWARD
   HANDLER NodeCommands
   MODULE objects
@@ -103,6 +103,8 @@ TOOL set_property OBJECTS RW "Set a property on a node."
   ARG path str "Scene path"
   ARG prop str "Property name"
   ARG value str "New value"
+  CMD set_property
+  FUNC set_property
 END
 
 TOOL create_node OBJECTS RW "Create a new node under parent path."
@@ -197,7 +199,7 @@ TOOL set_active OBJECTS RW "Enable or disable a node's processing via process_mo
   ARG active bool "True to enable (Inherit), False to disable (Disabled)"
 END
 
-TOOL move_node_transform OBJECTS RW "Set position/rotation/scale on a 2D or 3D node."
+TOOL set_transform OBJECTS RW "Set position/rotation/scale on a 2D or 3D node."
   FORWARD
   HANDLER TransformCommands
   MODULE transform
@@ -209,6 +211,8 @@ TOOL move_node_transform OBJECTS RW "Set position/rotation/scale on a 2D or 3D n
   ARG position str DEFAULT '' "Comma-separated position (e.g. 1,2,3)"
   ARG rotation str DEFAULT '' "Comma-separated rotation in degrees"
   ARG scale str DEFAULT '' "Comma-separated scale"
+  CMD move_node_transform
+  FUNC move_node_transform
 END
 
 TOOL get_spatial_context OBJECTS RO "Get spatial info: global position and nearby siblings within radius."
@@ -230,29 +234,34 @@ END
 
 # ── Console ───────────────────────────────────────────────────────────────────
 
-TOOL get_console CONSOLE RO "Get the last N console log entries from Godot."
+TOOL get_console_logs CONSOLE RO "Get the last N console log entries from Godot."
   FORWARD
   HANDLER ConsoleCommands
   MODULE console
   LEVEL 1
   ARG count int DEFAULT 50 "Number of entries"
+  CMD get_console
+  FUNC get_console
 END
 
-TOOL console_mark CONSOLE RW "Create a console watermark. Returns mark_id."
+TOOL mark_console CONSOLE RW "Create a console watermark. Returns mark_id."
   MODULE console
   LEVEL 5
   BLAST 1
   EXPECT "mark:"
   ARG label str DEFAULT '' "Optional label"
+  FUNC console_mark
 END
 
-TOOL get_console_since CONSOLE RO "Get console entries after a watermark."
+TOOL get_console_logs_since CONSOLE RO "Get console entries after a watermark."
   FORWARD
   HANDLER ConsoleCommands
   MODULE console
   LEVEL 5
-  ARG mark_id str "Mark ID from console_mark"
+  ARG mark_id str "Mark ID from mark_console"
   ARG count int DEFAULT 500 "Max entries"
+  CMD get_console_since
+  FUNC get_console_since
 END
 
 TOOL console_clear CONSOLE RW "Clear the in-memory console log buffer."
@@ -284,7 +293,7 @@ END
 
 # ── Batch ─────────────────────────────────────────────────────────────────────
 
-TOOL godot_batch BATCH RW "Execute multiple commands in one round-trip."
+TOOL execute_batch BATCH RW "Execute multiple commands in one round-trip."
   FORWARD
   HANDLER BatchCommand
   MODULE batch
@@ -306,7 +315,7 @@ TOOL list_signals SIGNALS RO "List all signals defined on the node at path."
   ARG path str "Scene path"
 END
 
-TOOL wire_signal SIGNALS RW "Connect a signal on a node to a method on another node."
+TOOL connect_signal SIGNALS RW "Connect a signal on a node to a method on another node."
   FORWARD
   HANDLER SignalCommands
   MODULE signals
@@ -318,15 +327,19 @@ TOOL wire_signal SIGNALS RW "Connect a signal on a node to a method on another n
   ARG signal str "Signal name"
   ARG target_path str "Target node path"
   ARG target_method str "Method name on target"
+  CMD wire_signal
+  FUNC wire_signal
 END
 
-TOOL get_signal_connections SIGNALS RO "Get all connections for the named signal on the node at path."
+TOOL get_connections SIGNALS RO "Get all connections for the named signal on the node at path."
   FORWARD
   HANDLER SignalCommands
   MODULE signals
   LEVEL 3
   ARG path str "Scene path"
   ARG signal str "Signal name"
+  CMD get_signal_connections
+  FUNC get_signal_connections
 END
 
 TOOL disconnect_signal SIGNALS RW "Disconnect a signal from a target node method."
@@ -413,6 +426,7 @@ TOOL create_material MATERIALS RW "Create a new material resource."
   EXPECT "created:"
   ARG path str "Resource path for the new material"
   ARG shader str DEFAULT 'StandardMaterial3D' "Shader/material type"
+  CMD create_material
 END
 
 TOOL assign_material MATERIALS RW "Assign material to a mesh slot."
@@ -423,12 +437,14 @@ TOOL assign_material MATERIALS RW "Assign material to a mesh slot."
   ARG path str "Object path in scene"
   ARG material str "Material resource path or type name"
   ARG slot int DEFAULT 0 "Material slot index"
+  CMD assign_material
 END
 
 TOOL list_material_properties MATERIALS RO "List all properties of a material."
   MODULE materials
   LEVEL 2
   ARG path str "Material resource path"
+  CMD list_material_properties
 END
 
 # ── Playtest ──────────────────────────────────────────────────────────────────
@@ -575,7 +591,7 @@ TOOL get_project_path EDITOR RO "Get the absolute path of the currently open God
   LEVEL 4
 END
 
-TOOL play_scene EDITOR RW "Start Play Mode. Empty scene_path plays the current scene."
+TOOL enter_play_mode EDITOR RW "Start Play Mode. Empty scene_path plays the current scene."
   FORWARD
   HANDLER PlayCommands
   MODULE play
@@ -583,15 +599,19 @@ TOOL play_scene EDITOR RW "Start Play Mode. Empty scene_path plays the current s
   BLAST 2
   EXPECT "ok"
   ARG scene_path str DEFAULT '' "res:// path to scene (empty = current scene)"
+  CMD play_scene
+  FUNC play_scene
 END
 
-TOOL stop_scene EDITOR RW "Stop Play Mode."
+TOOL exit_play_mode EDITOR RW "Stop Play Mode."
   FORWARD
   HANDLER PlayCommands
   MODULE play
   LEVEL 2
   BLAST 1
   EXPECT "ok"
+  CMD stop_scene
+  FUNC stop_scene
 END
 
 TOOL get_play_state EDITOR RO "Check if Play Mode is running. Returns 'playing' or 'stopped'."
@@ -617,13 +637,15 @@ TOOL get_performance_monitors EDITOR RO "Get Godot Performance counters: FPS, dr
   ARG monitors str DEFAULT '' "Comma-separated monitor names (empty = all common ones)"
 END
 
-TOOL undo_last EDITOR RW "Undo the last editor action."
+TOOL undo EDITOR RW "Undo the last editor action."
   FORWARD
   HANDLER HeadlessCommands
   MODULE editor
   LEVEL 3
   BLAST 1
   EXPECT "ok"
+  CMD undo_last
+  FUNC undo_last
 END
 
 TOOL get_selection EDITOR RO "Get the currently selected nodes in the editor."
@@ -741,19 +763,14 @@ TOOL animation_player MEDIA RW "Control AnimationPlayer: list clips, play, stop,
   ARG time float DEFAULT 0.0 "Seek position in seconds"
 END
 
-TOOL particle_system MEDIA RW "Control GPUParticles2D/3D: get params, set param, restart, stop."
+TOOL restart_particles MEDIA RW "Restart an addressed particle system."
   FORWARD
   HANDLER ParticleCommands
   MODULE particles
   LEVEL 4
   BLAST 2
-  EXPECT "ok"
-  ACTION get set restart stop
-  READ get
-  ARG path str "Scene path to GPUParticles2D or GPUParticles3D node"
-  ARG action str DEFAULT 'get' "Action: get, set, restart, stop"
-  ARG param str DEFAULT '' "Particle parameter name (for set)"
-  ARG value str DEFAULT '' "New value for the parameter (for set)"
+  EXPECT "restarted"
+  ARG path str "Scene path or ID of a particle node"
 END
 
 TOOL environment MEDIA RW "Get or set WorldEnvironment / Camera3D environment properties."
@@ -876,7 +893,7 @@ TOOL ui_snapshot EDITOR RO "Get Control hierarchy as text with rect info."
   ARG path str DEFAULT '' "Scene path of root Control node (empty = whole scene)"
 END
 
-TOOL batch_execute_atomic BATCH RW "Execute multiple commands atomically; undo all on first error."
+TOOL execute_batch_atomic BATCH RW "Execute multiple commands atomically; undo all on first error."
   FORWARD
   HANDLER BatchCommand
   MODULE batch
@@ -884,6 +901,8 @@ TOOL batch_execute_atomic BATCH RW "Execute multiple commands atomically; undo a
   BLAST 2
   EXPECT "ok"
   ARG ops str "Comma-separated commands or JSON array"
+  CMD batch_execute_atomic
+  FUNC batch_execute_atomic
 END
 
 TOOL runtime_get_property EDITOR RO "Read a node property value during Play Mode."
@@ -1137,7 +1156,7 @@ END
 
 # ── Sync ─────────────────────────────────────────────────────────────────────
 
-TOOL sync_godot EDITOR RW "Build C# project and reload assembly — Godot equivalent of sync_unity."
+TOOL sync_compilation EDITOR RW "Build C# project and reload assembly — Godot equivalent of sync_unity."
   FORWARD
   HANDLER SyncCommands
   MODULE sync
@@ -1145,6 +1164,8 @@ TOOL sync_godot EDITOR RW "Build C# project and reload assembly — Godot equiva
   BLAST 2
   EXPECT "ok"
   ARG timeout float DEFAULT 60.0 "Build timeout in seconds"
+  CMD sync_godot
+  FUNC sync_godot
 END
 
 # ── Animation ────────────────────────────────────────────────────────────────
@@ -1153,6 +1174,7 @@ TOOL list_animations ANIMATION RO "List animations on an AnimationPlayer."
   MODULE animation
   LEVEL 2
   ARG path str "AnimationPlayer node path"
+  CMD list_animations
 END
 
 TOOL play_animation ANIMATION RW "Play an animation."
@@ -1163,6 +1185,7 @@ TOOL play_animation ANIMATION RW "Play an animation."
   ARG path str "AnimationPlayer node path"
   ARG name str "Animation name"
   ARG speed float DEFAULT 1.0 "Playback speed"
+  CMD play_animation
 END
 
 TOOL stop_animation ANIMATION RW "Stop the current animation."
@@ -1171,6 +1194,7 @@ TOOL stop_animation ANIMATION RW "Stop the current animation."
   BLAST 1
   EXPECT "ok"
   ARG path str "AnimationPlayer node path"
+  CMD stop_animation
 END
 
 TOOL get_animation ANIMATION RO "Get animation details (tracks, length)."
@@ -1178,52 +1202,63 @@ TOOL get_animation ANIMATION RO "Get animation details (tracks, length)."
   LEVEL 2
   ARG path str "AnimationPlayer node path"
   ARG name str "Animation name"
+  CMD get_animation
 END
 
 # ── VFX ───────────────────────────────────────────────────────────────────────
 
-TOOL get_vfx VFX RO "Get particle system properties."
+TOOL get_particle_system VFX RO "Get particle system properties."
   MODULE particles
   LEVEL 2
-  ARG path str "GPUParticles3D/CPUParticles3D node path"
+  ARG path str "Scene path or ID of a GPU or CPU particle node"
+  CMD get_vfx
+  FUNC get_vfx
 END
 
-TOOL set_vfx VFX RW "Set a particle system property."
+TOOL set_particle_property VFX RW "Set a particle system property."
   MODULE particles
   LEVEL 2
   BLAST 2
   EXPECT "ok"
   ARG path str "Particle node path"
   ARG prop str "Property name"
-  ARG value str "New value"
+  ARG value str "Typed value: boolean, integer, float, or comma-separated visibility bounds"
+  CMD set_vfx
+  FUNC set_vfx
 END
 
-TOOL play_vfx VFX RW "Start emitting particles."
+TOOL play_particles VFX RW "Start emitting particles."
   MODULE particles
   LEVEL 2
   BLAST 1
   EXPECT "ok"
   ARG path str "Particle node path"
+  CMD play_vfx
+  FUNC play_vfx
 END
 
-TOOL stop_vfx VFX RW "Stop emitting particles."
+TOOL stop_particles VFX RW "Stop emitting particles."
   MODULE particles
   LEVEL 2
   BLAST 1
   EXPECT "ok"
   ARG path str "Particle node path"
+  CMD stop_vfx
+  FUNC stop_vfx
 END
 
 # ── Timeline ──────────────────────────────────────────────────────────────────
 
-TOOL list_timeline_tracks TIMELINE RO "List tracks in an animation."
+TOOL list_tracks TIMELINE RO "List tracks in an animation."
   MODULE animation
   LEVEL 2
   ARG path str "AnimationPlayer node path"
   ARG animation str "Animation name"
+  CMD list_timeline_tracks
+  FUNC list_timeline_tracks
 END
 
-TOOL add_timeline_track TIMELINE RW "Add a track to an animation."
+TOOL add_track TIMELINE RW "Add a track to an animation."
   MODULE animation
   LEVEL 2
   BLAST 2
@@ -1232,9 +1267,11 @@ TOOL add_timeline_track TIMELINE RW "Add a track to an animation."
   ARG animation str "Animation name"
   ARG type str "Track type (value, method, bezier)"
   ARG target str "Target node:property path"
+  CMD add_timeline_track
+  FUNC add_timeline_track
 END
 
-TOOL set_timeline_key TIMELINE RW "Set a keyframe on a track."
+TOOL set_keyframe TIMELINE RW "Set a keyframe on a track."
   MODULE animation
   LEVEL 2
   BLAST 2
@@ -1244,14 +1281,18 @@ TOOL set_timeline_key TIMELINE RW "Set a keyframe on a track."
   ARG track int "Track index"
   ARG time float "Time in seconds"
   ARG value str "Keyframe value"
+  CMD set_timeline_key
+  FUNC set_timeline_key
 END
 
-TOOL get_timeline_keys TIMELINE RO "Get keyframes from a track."
+TOOL get_keyframes TIMELINE RO "Get keyframes from a track."
   MODULE animation
   LEVEL 2
   ARG path str "AnimationPlayer node path"
   ARG animation str "Animation name"
   ARG track int "Track index"
+  CMD get_timeline_keys
+  FUNC get_timeline_keys
 END
 
 TOOL play_timeline TIMELINE RW "Play an animation from a given time."
@@ -1262,6 +1303,7 @@ TOOL play_timeline TIMELINE RW "Play an animation from a given time."
   ARG path str "AnimationPlayer node path"
   ARG animation str "Animation name"
   ARG from_time float DEFAULT 0.0 "Start time in seconds"
+  CMD play_timeline
 END
 
 TOOL stop_timeline TIMELINE RW "Stop timeline playback."
@@ -1270,4 +1312,5 @@ TOOL stop_timeline TIMELINE RW "Stop timeline playback."
   BLAST 1
   EXPECT "ok"
   ARG path str "AnimationPlayer node path"
+  CMD stop_timeline
 END

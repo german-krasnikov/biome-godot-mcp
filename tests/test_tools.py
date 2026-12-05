@@ -285,14 +285,14 @@ class TestBatch:
         from godot_mcp.tools import batch as m
         bridge = _make_bridge({"ok": True, "data": "[1] ok:"})
         m.register(bridge)
-        await m.batch(ops=["get_scene_tree", "screenshot"])
+        await m.batch(ops=["get_scene_tree", "godot_screenshot"])
         assert bridge.send.call_args[0][0] == "batch"
 
     async def test_forwards_ops(self):
         from godot_mcp.tools import batch as m
         bridge = _make_bridge({"ok": True, "data": "[1] ok:"})
         m.register(bridge)
-        ops = ["get_scene_tree depth=2", "screenshot"]
+        ops = [{"cmd": "get_scene_tree", "args": {"depth": 2}}, "godot_screenshot"]
         await m.batch(ops=ops)
         a = bridge.send.call_args[0][1]
-        assert a["ops"] == ops
+        assert a["ops"] == [ops[0], {"cmd": "screenshot"}]

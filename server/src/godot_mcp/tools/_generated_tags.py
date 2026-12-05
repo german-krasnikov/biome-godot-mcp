@@ -2,15 +2,15 @@
 # Source: dsl/godot-tools.biome
 
 TOOL_TAGS: dict = {
-    'set_property': {'undo'},
+    'set_node_property': {'undo'},
     'create_node': {'undo'},
     'delete_node': {'undo'},
     'rename_node': {'undo'},
     'reparent_node': {'undo'},
     'duplicate_node': {'undo'},
     'set_active': {'undo'},
-    'move_node_transform': {'undo'},
-    'wire_signal': {'undo'},
+    'set_transform': {'undo'},
+    'connect_signal': {'undo'},
     'disconnect_signal': {'undo'},
     'attach_script': {'undo'},
     'animation_player': {'undo'},

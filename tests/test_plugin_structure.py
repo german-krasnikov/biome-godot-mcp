@@ -377,8 +377,8 @@ class TestCommandRouterP13:
     def test_handles_get_console(self):
         assert "get_console" in self._read()
 
-    def test_handles_console_mark(self):
-        assert "console_mark" in self._read()
+    def test_does_not_dispatch_python_only_mark_console(self):
+        assert '"mark_console" =>' not in self._read()
 
     def test_handles_get_console_since(self):
         assert "get_console_since" in self._read()
@@ -410,8 +410,8 @@ class TestBatchCommand:
         # Result format: [1] ok:... or [N]
         assert "[{i" in content or "[i +" in content or '"[{"' in content or "i + 1" in content
 
-    def test_uses_extract_string_array(self):
-        assert "ExtractStringArray" in self._read()
+    def test_reads_nested_batch_arguments_as_json(self):
+        assert 'args["ops"] is not JsonArray' in self._read()
 
 
 class TestNodeCommandsUndoRedo:

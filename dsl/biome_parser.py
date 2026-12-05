@@ -20,16 +20,26 @@ def _require_checkout(path: Path, expected: str) -> None:
         raise RuntimeError(f"Checkout at {path} is {actual}, expected {expected}")
 
 
-def parse_biome(filepath: Path | str) -> list[dict]:
-    """Read TOOL and its arguments through the pinned core DSL reader."""
+def _core_codegen():
     manifest = (_DSL / "biome.project").read_text(encoding="utf-8").splitlines()
-    compiler_pin = next(line.split()[1] for line in manifest if line.startswith("TOOLCHAIN "))
     _, _, constructs, _, core_pin = next(
         line.split() for line in manifest if line.startswith("CONSTRUCTS EXT ")
     )
     core_dsl = (_DSL / constructs).resolve().parent
     _require_checkout(core_dsl, core_pin)
+    reader = importlib.util.spec_from_file_location("product_codegen", core_dsl / "product_codegen.py")
+    if reader is None or reader.loader is None:
+        raise RuntimeError(f"Cannot load the core TOOL reader from {core_dsl}")
+    module = importlib.util.module_from_spec(reader)
+    reader.loader.exec_module(module)
+    return module
 
+
+
+def parse_biome(filepath: Path | str) -> list[dict]:
+    """Read TOOL and its arguments through the pinned core DSL reader."""
+    manifest = (_DSL / "biome.project").read_text(encoding="utf-8").splitlines()
+    compiler_pin = next(line.split()[1] for line in manifest if line.startswith("TOOLCHAIN "))
     toolchain = Path(os.environ.get("BIOME_DSL_ROOT", _DSL.parent.parent / "biome-dsl"))
     cli = Path(os.environ.get(
         "BIOME_CLI", toolchain / "implementations/typescript/packages/biome/src/bin.mjs"
@@ -38,12 +48,11 @@ def parse_biome(filepath: Path | str) -> list[dict]:
         raise RuntimeError(f"Expected the Biome DSL checkout CLI at {cli}; set BIOME_DSL_ROOT")
     _require_checkout(cli.parent, compiler_pin)
 
-    reader = importlib.util.spec_from_file_location("product_codegen", core_dsl / "product_codegen.py")
-    if reader is None or reader.loader is None:
-        raise RuntimeError(f"Cannot load the core TOOL reader from {core_dsl}")
-    module = importlib.util.module_from_spec(reader)
-    reader.loader.exec_module(module)
-    return module.read_tool_catalog(filepath, _NO_DEFAULT)
+    return _core_codegen().read_tool_catalog(filepath, _NO_DEFAULT)
+
+
+def retired_public_names() -> dict[str, str]:
+    return _core_codegen().retired_public_names("godot")
 
 
 def parse_protocol(filepath: Path | str) -> list[dict]:

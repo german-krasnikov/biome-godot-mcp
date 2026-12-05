@@ -5,6 +5,10 @@ import sys
 from typing import Any
 
 from biome_mcp.cli.app import BiomeCLI, ToolInfo
+from biome_mcp.errors import BiomeError, ErrorCode
+from biome_mcp.models.result import CommandResult
+from fastmcp.exceptions import ToolError, ValidationError
+from mcp_types import TextContent
 
 from . import __version__ as VERSION
 
@@ -44,21 +48,37 @@ class GodotToolProvider:
             effect=("write" if t.get("effect") == "RW" else "read"),
         )
 
-    def call_tool_sync(self, name: str, args: dict[str, Any]) -> Any:
-        from .bridge import GodotBridge
+    def call_tool_sync(self, name: str, args: dict[str, Any]) -> CommandResult:
+        return _call_public(name, args)
 
-        async def _run():
-            port = _latest_port()
-            if port is None:
-                raise SystemExit("No Godot editor port file found; pass port")
-            bridge = GodotBridge(port=port)
-            await bridge.connect()
-            try:
-                return await bridge.send(name, args)
-            finally:
-                await bridge.close()
 
-        return asyncio.run(_run())
+def _call_public(name: str, args: dict, port: int | None = None) -> CommandResult:
+    from .bridge import GodotBridge
+    from .tools._generated_catalog import TOOL_CATALOG
+
+    if name not in TOOL_CATALOG:
+        raise BiomeError(ErrorCode.COMMAND_NOT_FOUND, f"Unknown public tool: {name}")
+    port = port or _latest_port()
+    if port is None:
+        raise BiomeError(ErrorCode.CONNECTION_LOST, "No Godot editor port file found; pass port")
+
+    async def run():
+        from .server import create_server
+
+        bridge = GodotBridge(port=port)
+        await bridge.connect()
+        try:
+            result = await create_server(bridge).call_tool(name, args)
+            text = "\n".join(item.text for item in result.content if isinstance(item, TextContent))
+            if result.is_error:
+                raise BiomeError(ErrorCode.INTERNAL_ERROR, text)
+            return CommandResult.ok(text, data=result.structured_content)
+        except (ToolError, ValidationError) as error:
+            raise BiomeError(ErrorCode.INVALID_ARGUMENTS, str(error)) from error
+        finally:
+            await bridge.close()
+
+    return asyncio.run(run())
 
 
 def _make_version_handler():
@@ -104,22 +124,16 @@ def _make_call_handler():
         p.add_argument("--port", type=int, default=None)
         args, _ = p.parse_known_args(argv)
 
-        async def run():
-            from .bridge import GodotBridge
-            port = args.port or _latest_port()
-            if port is None:
-                raise SystemExit("No Godot editor port file found; pass --port")
-            bridge = GodotBridge(port=port)
-            await bridge.connect()
-            try:
-                return await bridge.send(args.cmd, json.loads(args.args))
-            finally:
-                await bridge.close()
-
-        result = asyncio.run(run())
-        data = result.get("data", result)
-        print(data if isinstance(data, str) else json.dumps(data, ensure_ascii=False))
-        return 0 if result.get("ok", True) else 1
+        try:
+            arguments = json.loads(args.args)
+            if not isinstance(arguments, dict):
+                raise ValueError("Tool arguments must be a JSON object")
+            result = _call_public(args.cmd, arguments, args.port)
+        except (BiomeError, ValueError, OSError) as error:
+            print(str(error), file=sys.stderr)
+            return 1
+        print(result.text)
+        return 0
 
     return handler
 

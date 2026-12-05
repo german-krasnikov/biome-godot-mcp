@@ -146,7 +146,7 @@ class TestCompactMCPAdoption:
             tools = await client.list_tools()
             assert len(tools) == 127
             assert all(tool.output_schema is None for tool in tools)
-            assert "godot_batch" in (await client.read_resource("biome://catalog"))[0].text
+            assert "execute_batch" in (await client.read_resource("biome://catalog"))[0].text
             skill = await client.read_skill(f"skill://{BATCH_SKILL.name}/SKILL.md")
             assert BATCH_SKILL.instructions.strip() in skill.files["SKILL.md"].decode()
 

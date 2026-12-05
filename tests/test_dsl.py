@@ -17,7 +17,7 @@ PYTHON = sys.executable
 
 EXPECTED_TOOLS = 127
 EXPECTED_FORWARD_TOOLS = 93
-PURE_PYTHON_TOOLS = {"console_mark", "set_effort", "get_effort", "godot_help", "build_csharp"}
+PURE_PYTHON_TOOLS = {"mark_console", "set_effort", "get_effort", "godot_help", "build_csharp"}
 
 
 def _load_module(path: Path, name: str):
@@ -184,8 +184,8 @@ class TestGenerate:
 
     def test_effort_level_1_contains_essentials(self):
         mod = _load_module(TOOLS_DIR / "_generated_effort_levels.py", "_gen_eff5")
-        essentials = {"get_scene_tree", "set_property", "godot_screenshot",
-                      "get_console", "godot_batch"}
+        essentials = {"get_scene_tree", "set_node_property", "godot_screenshot",
+                      "get_console_logs", "execute_batch"}
         assert essentials.issubset(set(mod.EFFORT_LEVELS[1]))
 
 
@@ -266,8 +266,8 @@ class TestCodegenKeywords:
         ss = next(t for t in parsed_tools if t["name"] == "godot_screenshot")
         assert ss.get("cmd") == "screenshot"
 
-    def test_cmd_override_for_godot_batch(self, parsed_tools):
-        b = next(t for t in parsed_tools if t["name"] == "godot_batch")
+    def test_cmd_override_for_execute_batch(self, parsed_tools):
+        b = next(t for t in parsed_tools if t["name"] == "execute_batch")
         assert b.get("cmd") == "batch"
 
     def test_arg_internal_name_for_create_node(self, parsed_tools):
@@ -387,15 +387,15 @@ class TestExtendedKeywords:
             assert isinstance(t["actions"], list)
 
     def test_set_property_has_blast_1(self, parsed_tools):
-        sp = next(t for t in parsed_tools if t["name"] == "set_property")
+        sp = next(t for t in parsed_tools if t["name"] == "set_node_property")
         assert sp["blast"] == 1
 
     def test_set_property_has_tag_undo(self, parsed_tools):
-        sp = next(t for t in parsed_tools if t["name"] == "set_property")
+        sp = next(t for t in parsed_tools if t["name"] == "set_node_property")
         assert "undo" in sp["tags"]
 
     def test_set_property_has_expect_ok(self, parsed_tools):
-        sp = next(t for t in parsed_tools if t["name"] == "set_property")
+        sp = next(t for t in parsed_tools if t["name"] == "set_node_property")
         assert sp["expect"] == "ok"
 
     def test_delete_node_has_blast_4(self, parsed_tools):
@@ -458,7 +458,7 @@ class TestSafetyGenerate:
 
     def test_blast_set_property_is_1(self):
         mod = _load_module(TOOLS_DIR / "_generated_blast.py", "_gen_blast2")
-        assert mod.BLAST_RADIUS["set_property"] == 1
+        assert mod.BLAST_RADIUS["set_node_property"] == 1
 
     def test_blast_delete_node_is_4(self):
         mod = _load_module(TOOLS_DIR / "_generated_blast.py", "_gen_blast3")
@@ -466,11 +466,11 @@ class TestSafetyGenerate:
 
     def test_tags_set_property_has_undo(self):
         mod = _load_module(TOOLS_DIR / "_generated_tags.py", "_gen_tags2")
-        assert "undo" in mod.TOOL_TAGS["set_property"]
+        assert "undo" in mod.TOOL_TAGS["set_node_property"]
 
     def test_expect_set_property_is_ok(self):
         mod = _load_module(TOOLS_DIR / "_generated_expect.py", "_gen_expect2")
-        assert mod.EXPECT_RULES["set_property"] == "ok"
+        assert mod.EXPECT_RULES["set_node_property"] == "ok"
 
     def test_reads_animation_player_has_get(self):
         mod = _load_module(TOOLS_DIR / "_generated_reads.py", "_gen_reads2")
@@ -670,7 +670,7 @@ class TestCSharpMeta:
     def test_tool_roster_cs_has_python_only_set(self):
         text = TOOL_ROSTER_CS.read_text()
         assert "PythonOnly" in text
-        assert "console_mark" in text
+        assert "mark_console" in text
 
     @pytest.mark.dsl_compiler
     def test_check_mode_includes_new_files(self):

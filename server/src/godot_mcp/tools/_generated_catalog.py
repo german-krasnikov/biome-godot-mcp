@@ -79,8 +79,8 @@ TOOL_CATALOG: dict = {
             {'name': 'path', 'type': 'str', 'default': None, 'description': 'Scene path like /root/Enemy', 'required': True}
         ],
     },
-    'set_property': {
-        'name': 'set_property',
+    'set_node_property': {
+        'name': 'set_node_property',
         'category': 'OBJECTS',
         'effect': 'RW',
         'summary': 'Set a property on a node.',
@@ -179,8 +179,8 @@ TOOL_CATALOG: dict = {
             {'name': 'active', 'type': 'bool', 'default': None, 'description': 'True to enable (Inherit), False to disable (Disabled)', 'required': True}
         ],
     },
-    'move_node_transform': {
-        'name': 'move_node_transform',
+    'set_transform': {
+        'name': 'set_transform',
         'category': 'OBJECTS',
         'effect': 'RW',
         'summary': 'Set position/rotation/scale on a 2D or 3D node.',
@@ -213,8 +213,8 @@ TOOL_CATALOG: dict = {
             {'name': 'paths', 'type': 'str', 'default': None, 'description': 'Comma-separated scene paths', 'required': True}
         ],
     },
-    'get_console': {
-        'name': 'get_console',
+    'get_console_logs': {
+        'name': 'get_console_logs',
         'category': 'CONSOLE',
         'effect': 'RO',
         'summary': 'Get the last N console log entries from Godot.',
@@ -223,8 +223,8 @@ TOOL_CATALOG: dict = {
             {'name': 'count', 'type': 'int', 'default': 50, 'description': 'Number of entries', 'required': False}
         ],
     },
-    'console_mark': {
-        'name': 'console_mark',
+    'mark_console': {
+        'name': 'mark_console',
         'category': 'CONSOLE',
         'effect': 'RW',
         'summary': 'Create a console watermark. Returns mark_id.',
@@ -233,14 +233,14 @@ TOOL_CATALOG: dict = {
             {'name': 'label', 'type': 'str', 'default': '', 'description': 'Optional label', 'required': False}
         ],
     },
-    'get_console_since': {
-        'name': 'get_console_since',
+    'get_console_logs_since': {
+        'name': 'get_console_logs_since',
         'category': 'CONSOLE',
         'effect': 'RO',
         'summary': 'Get console entries after a watermark.',
         'level': 5,
         'args': [
-            {'name': 'mark_id', 'type': 'str', 'default': None, 'description': 'Mark ID from console_mark', 'required': True},
+            {'name': 'mark_id', 'type': 'str', 'default': None, 'description': 'Mark ID from mark_console', 'required': True},
             {'name': 'count', 'type': 'int', 'default': 500, 'description': 'Max entries', 'required': False}
         ],
     },
@@ -268,8 +268,8 @@ TOOL_CATALOG: dict = {
         'level': 4,
         'args': [],
     },
-    'godot_batch': {
-        'name': 'godot_batch',
+    'execute_batch': {
+        'name': 'execute_batch',
         'category': 'BATCH',
         'effect': 'RW',
         'summary': 'Execute multiple commands in one round-trip.',
@@ -288,8 +288,8 @@ TOOL_CATALOG: dict = {
             {'name': 'path', 'type': 'str', 'default': None, 'description': 'Scene path', 'required': True}
         ],
     },
-    'wire_signal': {
-        'name': 'wire_signal',
+    'connect_signal': {
+        'name': 'connect_signal',
         'category': 'SIGNALS',
         'effect': 'RW',
         'summary': 'Connect a signal on a node to a method on another node.',
@@ -301,8 +301,8 @@ TOOL_CATALOG: dict = {
             {'name': 'target_method', 'type': 'str', 'default': None, 'description': 'Method name on target', 'required': True}
         ],
     },
-    'get_signal_connections': {
-        'name': 'get_signal_connections',
+    'get_connections': {
+        'name': 'get_connections',
         'category': 'SIGNALS',
         'effect': 'RO',
         'summary': 'Get all connections for the named signal on the node at path.',
@@ -571,8 +571,8 @@ TOOL_CATALOG: dict = {
         'level': 4,
         'args': [],
     },
-    'play_scene': {
-        'name': 'play_scene',
+    'enter_play_mode': {
+        'name': 'enter_play_mode',
         'category': 'EDITOR',
         'effect': 'RW',
         'summary': 'Start Play Mode. Empty scene_path plays the current scene.',
@@ -581,8 +581,8 @@ TOOL_CATALOG: dict = {
             {'name': 'scene_path', 'type': 'str', 'default': '', 'description': 'res:// path to scene (empty = current scene)', 'required': False}
         ],
     },
-    'stop_scene': {
-        'name': 'stop_scene',
+    'exit_play_mode': {
+        'name': 'exit_play_mode',
         'category': 'EDITOR',
         'effect': 'RW',
         'summary': 'Stop Play Mode.',
@@ -617,8 +617,8 @@ TOOL_CATALOG: dict = {
             {'name': 'monitors', 'type': 'str', 'default': '', 'description': 'Comma-separated monitor names (empty = all common ones)', 'required': False}
         ],
     },
-    'undo_last': {
-        'name': 'undo_last',
+    'undo': {
+        'name': 'undo',
         'category': 'EDITOR',
         'effect': 'RW',
         'summary': 'Undo the last editor action.',
@@ -746,17 +746,14 @@ TOOL_CATALOG: dict = {
             {'name': 'time', 'type': 'float', 'default': 0.0, 'description': 'Seek position in seconds', 'required': False}
         ],
     },
-    'particle_system': {
-        'name': 'particle_system',
+    'restart_particles': {
+        'name': 'restart_particles',
         'category': 'MEDIA',
         'effect': 'RW',
-        'summary': 'Control GPUParticles2D/3D: get params, set param, restart, stop.',
+        'summary': 'Restart an addressed particle system.',
         'level': 4,
         'args': [
-            {'name': 'path', 'type': 'str', 'default': None, 'description': 'Scene path to GPUParticles2D or GPUParticles3D node', 'required': True},
-            {'name': 'action', 'type': 'str', 'default': 'get', 'description': 'Action: get, set, restart, stop', 'required': False},
-            {'name': 'param', 'type': 'str', 'default': '', 'description': 'Particle parameter name (for set)', 'required': False},
-            {'name': 'value', 'type': 'str', 'default': '', 'description': 'New value for the parameter (for set)', 'required': False}
+            {'name': 'path', 'type': 'str', 'default': None, 'description': 'Scene path or ID of a particle node', 'required': True}
         ],
     },
     'environment': {
@@ -894,8 +891,8 @@ TOOL_CATALOG: dict = {
             {'name': 'path', 'type': 'str', 'default': '', 'description': 'Scene path of root Control node (empty = whole scene)', 'required': False}
         ],
     },
-    'batch_execute_atomic': {
-        'name': 'batch_execute_atomic',
+    'execute_batch_atomic': {
+        'name': 'execute_batch_atomic',
         'category': 'BATCH',
         'effect': 'RW',
         'summary': 'Execute multiple commands atomically; undo all on first error.',
@@ -1179,8 +1176,8 @@ TOOL_CATALOG: dict = {
         'level': 3,
         'args': [],
     },
-    'sync_godot': {
-        'name': 'sync_godot',
+    'sync_compilation': {
+        'name': 'sync_compilation',
         'category': 'EDITOR',
         'effect': 'RW',
         'summary': 'Build C# project and reload assembly — Godot equivalent of sync_unity.',
@@ -1232,18 +1229,18 @@ TOOL_CATALOG: dict = {
             {'name': 'name', 'type': 'str', 'default': None, 'description': 'Animation name', 'required': True}
         ],
     },
-    'get_vfx': {
-        'name': 'get_vfx',
+    'get_particle_system': {
+        'name': 'get_particle_system',
         'category': 'VFX',
         'effect': 'RO',
         'summary': 'Get particle system properties.',
         'level': 2,
         'args': [
-            {'name': 'path', 'type': 'str', 'default': None, 'description': 'GPUParticles3D/CPUParticles3D node path', 'required': True}
+            {'name': 'path', 'type': 'str', 'default': None, 'description': 'Scene path or ID of a GPU or CPU particle node', 'required': True}
         ],
     },
-    'set_vfx': {
-        'name': 'set_vfx',
+    'set_particle_property': {
+        'name': 'set_particle_property',
         'category': 'VFX',
         'effect': 'RW',
         'summary': 'Set a particle system property.',
@@ -1251,11 +1248,11 @@ TOOL_CATALOG: dict = {
         'args': [
             {'name': 'path', 'type': 'str', 'default': None, 'description': 'Particle node path', 'required': True},
             {'name': 'prop', 'type': 'str', 'default': None, 'description': 'Property name', 'required': True},
-            {'name': 'value', 'type': 'str', 'default': None, 'description': 'New value', 'required': True}
+            {'name': 'value', 'type': 'str', 'default': None, 'description': 'Typed value: boolean, integer, float, or comma-separated visibility bounds', 'required': True}
         ],
     },
-    'play_vfx': {
-        'name': 'play_vfx',
+    'play_particles': {
+        'name': 'play_particles',
         'category': 'VFX',
         'effect': 'RW',
         'summary': 'Start emitting particles.',
@@ -1264,8 +1261,8 @@ TOOL_CATALOG: dict = {
             {'name': 'path', 'type': 'str', 'default': None, 'description': 'Particle node path', 'required': True}
         ],
     },
-    'stop_vfx': {
-        'name': 'stop_vfx',
+    'stop_particles': {
+        'name': 'stop_particles',
         'category': 'VFX',
         'effect': 'RW',
         'summary': 'Stop emitting particles.',
@@ -1274,8 +1271,8 @@ TOOL_CATALOG: dict = {
             {'name': 'path', 'type': 'str', 'default': None, 'description': 'Particle node path', 'required': True}
         ],
     },
-    'list_timeline_tracks': {
-        'name': 'list_timeline_tracks',
+    'list_tracks': {
+        'name': 'list_tracks',
         'category': 'TIMELINE',
         'effect': 'RO',
         'summary': 'List tracks in an animation.',
@@ -1285,8 +1282,8 @@ TOOL_CATALOG: dict = {
             {'name': 'animation', 'type': 'str', 'default': None, 'description': 'Animation name', 'required': True}
         ],
     },
-    'add_timeline_track': {
-        'name': 'add_timeline_track',
+    'add_track': {
+        'name': 'add_track',
         'category': 'TIMELINE',
         'effect': 'RW',
         'summary': 'Add a track to an animation.',
@@ -1298,8 +1295,8 @@ TOOL_CATALOG: dict = {
             {'name': 'target', 'type': 'str', 'default': None, 'description': 'Target node:property path', 'required': True}
         ],
     },
-    'set_timeline_key': {
-        'name': 'set_timeline_key',
+    'set_keyframe': {
+        'name': 'set_keyframe',
         'category': 'TIMELINE',
         'effect': 'RW',
         'summary': 'Set a keyframe on a track.',
@@ -1312,8 +1309,8 @@ TOOL_CATALOG: dict = {
             {'name': 'value', 'type': 'str', 'default': None, 'description': 'Keyframe value', 'required': True}
         ],
     },
-    'get_timeline_keys': {
-        'name': 'get_timeline_keys',
+    'get_keyframes': {
+        'name': 'get_keyframes',
         'category': 'TIMELINE',
         'effect': 'RO',
         'summary': 'Get keyframes from a track.',
@@ -1346,4 +1343,117 @@ TOOL_CATALOG: dict = {
             {'name': 'path', 'type': 'str', 'default': None, 'description': 'AnimationPlayer node path', 'required': True}
         ],
     },
+}
+
+NATIVE_COMMANDS: dict[str, str] = {
+    'get_scene_tree': 'get_scene_tree',
+    'get_node_children': 'get_node_children',
+    'find_nodes': 'find_nodes',
+    'instance_scene': 'instance_scene',
+    'open_scene': 'open_scene',
+    'save_scene': 'save_scene',
+    'get_node_properties': 'get_node_properties',
+    'set_node_property': 'set_property',
+    'create_node': 'create_node',
+    'delete_node': 'delete_node',
+    'rename_node': 'rename_node',
+    'reparent_node': 'reparent_node',
+    'duplicate_node': 'duplicate_node',
+    'call_method': 'call_method',
+    'describe_node': 'describe_node',
+    'set_active': 'set_active',
+    'set_transform': 'move_node_transform',
+    'get_spatial_context': 'get_spatial_context',
+    'inspect': 'inspect',
+    'get_console_logs': 'get_console',
+    'get_console_logs_since': 'get_console_since',
+    'console_clear': 'console_clear',
+    'godot_screenshot': 'screenshot',
+    'screenshot_game': 'screenshot_game',
+    'execute_batch': 'batch',
+    'list_signals': 'list_signals',
+    'connect_signal': 'wire_signal',
+    'get_connections': 'get_signal_connections',
+    'disconnect_signal': 'disconnect_signal',
+    'list_assets': 'list_assets',
+    'get_asset_info': 'get_asset_info',
+    'create_resource': 'create_resource',
+    'import_asset': 'import_asset',
+    'get_material': 'get_material',
+    'set_material_property': 'set_material_property',
+    'create_material': 'create_material',
+    'assign_material': 'assign_material',
+    'list_material_properties': 'list_material_properties',
+    'run_playtest': 'run_playtest',
+    'run_tests': 'run_tests',
+    'get_test_run': 'get_test_run',
+    'run_tests_wait': 'run_tests_wait',
+    'get_script_errors': 'get_script_errors',
+    'is_compiling': 'is_compiling',
+    'verify_after_change': 'verify_after_change',
+    'validate_references': 'validate_references',
+    'read_script': 'read_script',
+    'write_script': 'write_script',
+    'attach_script': 'attach_script',
+    'validate_script': 'validate_script',
+    'get_editor_mode': 'get_editor_mode',
+    'get_project_path': 'get_project_path',
+    'enter_play_mode': 'play_scene',
+    'exit_play_mode': 'stop_scene',
+    'get_play_state': 'get_play_state',
+    'get_remote_tree': 'get_remote_tree',
+    'get_performance_monitors': 'get_performance_monitors',
+    'undo': 'undo_last',
+    'get_selection': 'get_selection',
+    'select_node': 'select_node',
+    'describe_class': 'describe_class',
+    'read_file': 'read_file',
+    'list_dir': 'list_dir',
+    'search_files': 'search_files',
+    'get_project_setting': 'get_project_setting',
+    'set_project_setting': 'set_project_setting',
+    'animation_player': 'animation_player',
+    'restart_particles': 'restart_particles',
+    'environment': 'environment',
+    'rescan_filesystem': 'rescan_filesystem',
+    'fingerprint': 'fingerprint',
+    'scan_scene': 'scan_scene',
+    'render_probe': 'render_probe',
+    'debug_draw': 'debug_draw',
+    'simulate_input': 'simulate_input',
+    'export_project': 'export_project',
+    'ui_snapshot': 'ui_snapshot',
+    'execute_batch_atomic': 'batch_execute_atomic',
+    'runtime_get_property': 'runtime_get_property',
+    'get_project_statistics': 'get_project_statistics',
+    'find_unused_resources': 'find_unused_resources',
+    'scatter_nodes': 'scatter_nodes',
+    'click_button_by_text': 'click_button_by_text',
+    'click_control': 'click_control',
+    'monitor_properties': 'monitor_properties',
+    'shader_manage': 'shader_manage',
+    'navigation_bake': 'navigation_bake',
+    'audio_bus': 'audio_bus',
+    'tilemap_edit': 'tilemap_edit',
+    'runtime_set_property': 'runtime_set_property',
+    'record_input': 'record_input',
+    'replay_input': 'replay_input',
+    'runtime_call': 'runtime_call',
+    'game_logs': 'game_logs',
+    'get_groups': 'get_groups',
+    'sync_compilation': 'sync_godot',
+    'list_animations': 'list_animations',
+    'play_animation': 'play_animation',
+    'stop_animation': 'stop_animation',
+    'get_animation': 'get_animation',
+    'get_particle_system': 'get_vfx',
+    'set_particle_property': 'set_vfx',
+    'play_particles': 'play_vfx',
+    'stop_particles': 'stop_vfx',
+    'list_tracks': 'list_timeline_tracks',
+    'add_track': 'add_timeline_track',
+    'set_keyframe': 'set_timeline_key',
+    'get_keyframes': 'get_timeline_keys',
+    'play_timeline': 'play_timeline',
+    'stop_timeline': 'stop_timeline',
 }

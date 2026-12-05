@@ -44,10 +44,10 @@ TOOL_DOCS: dict = {
         'example': "get_node_properties(path='example')",
         'related': [],
     },
-    'set_property': {
+    'set_node_property': {
         'summary': 'Set a property on a node.',
         'args': {'path': 'Scene path', 'prop': 'Property name', 'value': 'New value'},
-        'example': "set_property(path='example')",
+        'example': "set_node_property(path='example')",
         'related': [],
     },
     'create_node': {
@@ -98,10 +98,10 @@ TOOL_DOCS: dict = {
         'example': "set_active(path='example')",
         'related': [],
     },
-    'move_node_transform': {
+    'set_transform': {
         'summary': 'Set position/rotation/scale on a 2D or 3D node.',
         'args': {'path': 'Scene path of the node', 'position': "Comma-separated position (e.g. 1,2,3) (default '')", 'rotation': "Comma-separated rotation in degrees (default '')", 'scale': "Comma-separated scale (default '')"},
-        'example': "move_node_transform(path='example')",
+        'example': "set_transform(path='example')",
         'related': [],
     },
     'get_spatial_context': {
@@ -116,22 +116,22 @@ TOOL_DOCS: dict = {
         'example': "inspect(paths='example')",
         'related': [],
     },
-    'get_console': {
+    'get_console_logs': {
         'summary': 'Get the last N console log entries from Godot.',
         'args': {'count': 'Number of entries (default 50)'},
-        'example': 'get_console(count=1)',
+        'example': 'get_console_logs(count=1)',
         'related': [],
     },
-    'console_mark': {
+    'mark_console': {
         'summary': 'Create a console watermark. Returns mark_id.',
         'args': {'label': "Optional label (default '')"},
-        'example': "console_mark(label='example')",
+        'example': "mark_console(label='example')",
         'related': [],
     },
-    'get_console_since': {
+    'get_console_logs_since': {
         'summary': 'Get console entries after a watermark.',
-        'args': {'mark_id': 'Mark ID from console_mark', 'count': 'Max entries (default 500)'},
-        'example': "get_console_since(mark_id='example')",
+        'args': {'mark_id': 'Mark ID from mark_console', 'count': 'Max entries (default 500)'},
+        'example': "get_console_logs_since(mark_id='example')",
         'related': [],
     },
     'console_clear': {
@@ -152,10 +152,10 @@ TOOL_DOCS: dict = {
         'example': 'screenshot_game()',
         'related': [],
     },
-    'godot_batch': {
+    'execute_batch': {
         'summary': 'Execute multiple commands in one round-trip.',
         'args': {'ops': 'List of operation dicts'},
-        'example': 'godot_batch(ops=[])',
+        'example': 'execute_batch(ops=[])',
         'related': [],
     },
     'list_signals': {
@@ -164,16 +164,16 @@ TOOL_DOCS: dict = {
         'example': "list_signals(path='example')",
         'related': [],
     },
-    'wire_signal': {
+    'connect_signal': {
         'summary': 'Connect a signal on a node to a method on another node.',
         'args': {'path': 'Source node path', 'signal': 'Signal name', 'target_path': 'Target node path', 'target_method': 'Method name on target'},
-        'example': "wire_signal(path='example')",
+        'example': "connect_signal(path='example')",
         'related': [],
     },
-    'get_signal_connections': {
+    'get_connections': {
         'summary': 'Get all connections for the named signal on the node at path.',
         'args': {'path': 'Scene path', 'signal': 'Signal name'},
-        'example': "get_signal_connections(path='example')",
+        'example': "get_connections(path='example')",
         'related': [],
     },
     'disconnect_signal': {
@@ -326,16 +326,16 @@ TOOL_DOCS: dict = {
         'example': 'get_project_path()',
         'related': [],
     },
-    'play_scene': {
+    'enter_play_mode': {
         'summary': 'Start Play Mode. Empty scene_path plays the current scene.',
         'args': {'scene_path': "res:// path to scene (empty = current scene) (default '')"},
-        'example': "play_scene(scene_path='example')",
+        'example': "enter_play_mode(scene_path='example')",
         'related': [],
     },
-    'stop_scene': {
+    'exit_play_mode': {
         'summary': 'Stop Play Mode.',
         'args': {},
-        'example': 'stop_scene()',
+        'example': 'exit_play_mode()',
         'related': [],
     },
     'get_play_state': {
@@ -356,10 +356,10 @@ TOOL_DOCS: dict = {
         'example': "get_performance_monitors(monitors='example')",
         'related': [],
     },
-    'undo_last': {
+    'undo': {
         'summary': 'Undo the last editor action.',
         'args': {},
-        'example': 'undo_last()',
+        'example': 'undo()',
         'related': [],
     },
     'get_selection': {
@@ -434,10 +434,10 @@ TOOL_DOCS: dict = {
         'example': "animation_player(path='example')",
         'related': [],
     },
-    'particle_system': {
-        'summary': 'Control GPUParticles2D/3D: get params, set param, restart, stop.',
-        'args': {'path': 'Scene path to GPUParticles2D or GPUParticles3D node', 'action': "Action: get, set, restart, stop (default 'get')", 'param': "Particle parameter name (for set) (default '')", 'value': "New value for the parameter (for set) (default '')"},
-        'example': "particle_system(path='example')",
+    'restart_particles': {
+        'summary': 'Restart an addressed particle system.',
+        'args': {'path': 'Scene path or ID of a particle node'},
+        'example': "restart_particles(path='example')",
         'related': [],
     },
     'environment': {
@@ -518,10 +518,10 @@ TOOL_DOCS: dict = {
         'example': "ui_snapshot(path='example')",
         'related': [],
     },
-    'batch_execute_atomic': {
+    'execute_batch_atomic': {
         'summary': 'Execute multiple commands atomically; undo all on first error.',
         'args': {'ops': 'Comma-separated commands or JSON array'},
-        'example': "batch_execute_atomic(ops='example')",
+        'example': "execute_batch_atomic(ops='example')",
         'related': [],
     },
     'runtime_get_property': {
@@ -674,10 +674,10 @@ TOOL_DOCS: dict = {
         'example': 'get_groups()',
         'related': [],
     },
-    'sync_godot': {
+    'sync_compilation': {
         'summary': 'Build C# project and reload assembly — Godot equivalent of sync_unity.',
         'args': {'timeout': 'Build timeout in seconds (default 60.0)'},
-        'example': 'sync_godot(timeout=1.0)',
+        'example': 'sync_compilation(timeout=1.0)',
         'related': [],
     },
     'list_animations': {
@@ -704,52 +704,52 @@ TOOL_DOCS: dict = {
         'example': "get_animation(path='example')",
         'related': [],
     },
-    'get_vfx': {
+    'get_particle_system': {
         'summary': 'Get particle system properties.',
-        'args': {'path': 'GPUParticles3D/CPUParticles3D node path'},
-        'example': "get_vfx(path='example')",
+        'args': {'path': 'Scene path or ID of a GPU or CPU particle node'},
+        'example': "get_particle_system(path='example')",
         'related': [],
     },
-    'set_vfx': {
+    'set_particle_property': {
         'summary': 'Set a particle system property.',
-        'args': {'path': 'Particle node path', 'prop': 'Property name', 'value': 'New value'},
-        'example': "set_vfx(path='example')",
+        'args': {'path': 'Particle node path', 'prop': 'Property name', 'value': 'Typed value: boolean, integer, float, or comma-separated visibility bounds'},
+        'example': "set_particle_property(path='example')",
         'related': [],
     },
-    'play_vfx': {
+    'play_particles': {
         'summary': 'Start emitting particles.',
         'args': {'path': 'Particle node path'},
-        'example': "play_vfx(path='example')",
+        'example': "play_particles(path='example')",
         'related': [],
     },
-    'stop_vfx': {
+    'stop_particles': {
         'summary': 'Stop emitting particles.',
         'args': {'path': 'Particle node path'},
-        'example': "stop_vfx(path='example')",
+        'example': "stop_particles(path='example')",
         'related': [],
     },
-    'list_timeline_tracks': {
+    'list_tracks': {
         'summary': 'List tracks in an animation.',
         'args': {'path': 'AnimationPlayer node path', 'animation': 'Animation name'},
-        'example': "list_timeline_tracks(path='example')",
+        'example': "list_tracks(path='example')",
         'related': [],
     },
-    'add_timeline_track': {
+    'add_track': {
         'summary': 'Add a track to an animation.',
         'args': {'path': 'AnimationPlayer node path', 'animation': 'Animation name', 'type': 'Track type (value, method, bezier)', 'target': 'Target node:property path'},
-        'example': "add_timeline_track(path='example')",
+        'example': "add_track(path='example')",
         'related': [],
     },
-    'set_timeline_key': {
+    'set_keyframe': {
         'summary': 'Set a keyframe on a track.',
         'args': {'path': 'AnimationPlayer node path', 'animation': 'Animation name', 'track': 'Track index', 'time': 'Time in seconds', 'value': 'Keyframe value'},
-        'example': "set_timeline_key(path='example')",
+        'example': "set_keyframe(path='example')",
         'related': [],
     },
-    'get_timeline_keys': {
+    'get_keyframes': {
         'summary': 'Get keyframes from a track.',
         'args': {'path': 'AnimationPlayer node path', 'animation': 'Animation name', 'track': 'Track index'},
-        'example': "get_timeline_keys(path='example')",
+        'example': "get_keyframes(path='example')",
         'related': [],
     },
     'play_timeline': {

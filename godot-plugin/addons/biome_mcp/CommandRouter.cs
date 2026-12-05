@@ -30,7 +30,7 @@ public static partial class CommandRouter
                     or "get_timeline_keys" or "play_timeline" or "stop_timeline")
                 return TimelineCommands.Handle(json);
 
-            // Pure-Python tools (not routed via TCP): console_mark, set_effort, get_effort, godot_help
+            // Pure-Python tools (not routed via TCP): mark_console, set_effort, get_effort, godot_help
             // Generated dispatch (57 tools from godot-tools.biome via CommandRouter.g.cs)
             var generated = DispatchGenerated(cmd, json, id);
             if (generated != null)
