@@ -1,7 +1,18 @@
 {
   "schema": 1,
   "sources": {
-    "dsl/godot-tools.biome": "sha256:2d98eebc317b93fd584e6df88e4013cff26968d1cd41b1eeb7f81b7d8abe7bb7"
+    "dsl/biome.project": "sha256:413519684d46ee3db53d10c8d298d820c04e599262d9d725ac079f6d4056d5f6",
+    "dsl/project.lock": "sha256:1f44046f27d209cd6624662f931950b57ddb53dc4a180cb533a572122873c012",
+    "dsl/godot-tools.biome": "sha256:2d98eebc317b93fd584e6df88e4013cff26968d1cd41b1eeb7f81b7d8abe7bb7",
+    "dsl/protocol.biome": "sha256:b41c208605781f30f85a46683505c41f064220964ef5c39c76b5102a7a36fc2a",
+    "dsl/settings.biome": "sha256:50c495a5595ea1fea329fb2a8175b518e73c28ee60d1efb3070aabb17876a4ed",
+    "dsl/biome_parser.py": "sha256:3392ef7af81e881bcefc5075898c295b9ff949decbe26679bbd017dd8082ef71",
+    "dsl/generate.py": "sha256:7b9bfc173688db1e80292b40d3e227516a02fe7bf445a9fed4c8c6fb732c5afc",
+    "dsl/generate_catalog.py": "sha256:2ac53e652df58c59c6a037a0f90f7fa174ffa6e7aa163a5648c8b1957c0c6458",
+    "dsl/generate_protocol.py": "sha256:6ca9360aae71557208f7c9bef3f54fe9ea257261e8d86ce101029a2086eba044",
+    "dsl/generate_safety.py": "sha256:d833742485ef39634340e4191b690b2f56b0dfbcc518c94b6905523a1e807693",
+    "dsl/generate_settings.py": "sha256:b5a2138eab254dfa4dca6cb9d21f835640b03a1c7ccb1d71ac3c75458f253e67",
+    "dsl/check_content_lock.py": "sha256:d5789da62e086b9998a19d0f082c396b9beccf0a11b16cf1da188f8988bdb145"
   },
   "targets": {
     "server/src/godot_mcp/tools/_generated_blast.py": "sha256:897229f9d3b9e834a3923537dadc06d3d9c6748d715ba5e955f20fb93e5a63a1",

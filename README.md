@@ -58,14 +58,23 @@ MCP client ──stdio──> Python MCP server ──TCP 9600──> C# Godot e
 
 ## Development
 
-Run from the repository root with the sibling `biome-dsl` checkout at the
-revision pinned in `dsl/biome.project`.
+Keep `biome-dsl` and `biome-game-engine-core-mcp` as sibling checkouts at
+the revisions in `dsl/biome.project`. The catalog reader uses the shared TOOL
+construct. The generator also checks its protocol and settings outputs.
 
 ```bash
-(cd server && uv run --locked python -m pytest ../tests -q)
-node ../biome-dsl/implementations/typescript/packages/biome/src/bin.mjs generate --project dsl
-node ../biome-dsl/implementations/typescript/packages/biome/src/bin.mjs generate --project dsl --check
+npm ci --prefix ../biome-dsl/implementations/typescript
+(cd server && uv sync --locked && uv run --locked python -m pytest ../tests -q)
+cli=../biome-dsl/implementations/typescript/packages/biome/src/bin.mjs
+node "$cli" lock check --project dsl
+node "$cli" generate --project dsl
+node "$cli" generate --check --project dsl
 ```
+
+After changing DSL inputs, regenerate the artifacts and their content lock with
+`python3 dsl/generate.py --write-lock`. Hosted CI checks that lock and runs the
+tests selected by `-m "not dsl_compiler"`. Run the full suite locally with the
+pinned compiler and core checkouts to exercise the compiler-backed tests.
 
 ## Related Projects
 

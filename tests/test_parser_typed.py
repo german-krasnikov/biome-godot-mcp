@@ -1,6 +1,7 @@
 """TDD tests for parse_tools_typed — returns ToolSchema instances."""
 from __future__ import annotations
 
+import subprocess
 import sys
 from pathlib import Path
 
@@ -10,7 +11,9 @@ DSL_DIR = Path(__file__).parent.parent / "dsl"
 BIOME_FILE = DSL_DIR / "godot-tools.biome"
 
 sys.path.insert(0, str(DSL_DIR))
-import biome_parser  # noqa: PLC0415
+import biome_parser  # noqa: E402
+
+pytestmark = pytest.mark.dsl_compiler
 
 EXPECTED_TOOLS = 126
 
@@ -70,3 +73,19 @@ def test_parse_tools_typed_does_not_break_parse_biome():
     dicts = biome_parser.parse_biome(BIOME_FILE)
     assert isinstance(dicts[0], dict)
     assert "name" in dicts[0]
+
+
+@pytest.mark.parametrize(
+    ("declarations", "diagnostic"),
+    [
+        ('TOOL bad TOOL RO "Bad"\n  TYPO forbidden\nEND', "TOOLS_UNKNOWN_KEYWORD"),
+        ('TOOL bad TOOL RO "Bad"', "TOOLS_SYNTAX"),
+        ('TOOL bad TOOL RO "Bad"\n  ARG item int "One"\n  ARG item int "Two"\nEND', "TOOLS_DUPLICATE"),
+    ],
+)
+def test_parse_biome_rejects_malformed_tool_declarations(tmp_path, capfd, declarations, diagnostic):
+    catalog = tmp_path / "tools.biome"
+    catalog.write_text(f"SURFACE tools\n{declarations}\n", encoding="utf-8")
+    with pytest.raises(subprocess.CalledProcessError):
+        biome_parser.parse_biome(catalog)
+    assert diagnostic in capfd.readouterr().err
