@@ -43,3 +43,7 @@ The command shows the scene root and up to two levels of its descendants. It use
 ## Playable demo
 
 Play [Knight Platformer](https://german-krasnikov.github.io/biome-html/godot/godot.html) or browse the [Godot demo gallery](https://german-krasnikov.github.io/biome-html/godot/). The browser builds are standalone games. Trying the editor bridge requires a local Godot .NET project.
+
+## License
+
+The first-party code and documentation are licensed under the [MIT License](LICENSE).

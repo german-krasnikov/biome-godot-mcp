@@ -3,6 +3,8 @@ name = "biome-godot-mcp"
 version = "0.1.0"
 description = "MCP server for Godot Editor automation"
 requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
 dependencies = [
     "mcp>=1.28.0",
     "biome-mcp>=0.1.0",
@@ -16,7 +18,7 @@ biome-mcp = { path = "../../biome-mcp" }
 biome-editor-core = { path = "../../biome-game-engine-core-mcp" }
 
 [build-system]
-requires = ["hatchling"]
+requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
