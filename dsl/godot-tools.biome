@@ -25,7 +25,21 @@ TOOL get_scene_tree SCENE RO "Get the scene tree with optional depth limit."
   HANDLER GetSceneTreeCommand
   MODULE scene
   LEVEL 1
-  ARG depth int DEFAULT 3 "Max depth"
+  ARG depth int DEFAULT 3 "Maximum relative depth (0 returns only the root)"
+  ARG format str DEFAULT 'legacy' "legacy for the original text, text for compact rows, json for structured nodes, summary for counts"
+  ARG root_id str DEFAULT '' "Node ID or exact scene path; empty selects the scene root"
+  ARG max_nodes int DEFAULT -1 "Maximum rows (1-1000), or -1 for the format default"
+  ARG include_ids bool DEFAULT False "Include stable node IDs and paths in text rows"
+END
+
+TOOL get_node_children SCENE RO "Page the direct children of an addressed scene node."
+  FORWARD
+  HANDLER GetSceneTreeCommand
+  MODULE scene
+  LEVEL 2
+  ARG path str "Node ID or exact scene path"
+  ARG page_size int DEFAULT 50 "Maximum children per page (1-200)"
+  ARG cursor str DEFAULT '' "Next cursor from the previous page; restart if child order changes"
 END
 
 TOOL find_nodes SCENE RO "Find nodes matching a glob pattern and optional type filter."

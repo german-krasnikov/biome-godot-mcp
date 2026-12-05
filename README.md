@@ -1,6 +1,6 @@
 # biome-godot-mcp
 
-MCP server for Godot 4 Editor automation. 126 tools across 22 categories,
+MCP server for Godot 4 Editor automation. 127 tools across 22 categories,
 powered by the [biome-mcp](https://github.com/german-krasnikov/biome-mcp) framework.
 
 ## Architecture
@@ -8,12 +8,12 @@ powered by the [biome-mcp](https://github.com/german-krasnikov/biome-mcp) framew
 ```
 MCP client ──stdio──> Python MCP server ──TCP 9600──> C# Godot editor plugin
                         │                                │
-                  CompactMCP + BiomeCLI            CommandRouter (126 handlers)
-                  CommandResult + BiomeError        GDScript/C# integration
+                  AgentMCP + BiomeCLI            CommandRouter
+                  MCP results + BiomeError        GDScript/C# integration
                   DSL codegen (_generated_*)        16 generated C# files
 ```
 
-- **126 tools** generated from `dsl/godot-tools.biome` (single source of truth)
+- **127 tools** generated from `dsl/godot-tools.biome` (single source of truth)
 - **22 tool categories**: Scene, Objects, Console, Screenshot, Batch, Signals, Assets, Materials, Playtest, Testing, Compile, Verify, Scripts, Editor, Meta, Media, Render, Animation, VFX, Timeline + more
 - **21 core ABC adapters** from [biome-game-engine-core-mcp](https://github.com/german-krasnikov/biome-game-engine-core-mcp)
 - **MCP Skills**: `godot-batch` via native FastMCP Skills, `biome://skills/godot-batch`, the `batch_guide` prompt and `gbiome skills godot-batch`
@@ -50,11 +50,28 @@ MCP client ──stdio──> Python MCP server ──TCP 9600──> C# Godot e
    ```bash
    biome-godot-mcp skills godot-batch
    biome-godot-mcp version        # biome-godot-mcp 0.1.0
-   biome-godot-mcp list           # 126 tools
+   biome-godot-mcp list           # 127 tools
    biome-godot-mcp call ping      # pong
    biome-godot-mcp doctor         # health check
    biome-godot-mcp serve          # start MCP server (stdio)
    ```
+
+## Scene hierarchy
+
+`gbiome serve` starts the full MCP profile. Use `gbiome serve --profile compact`
+for progressive discovery and bounded text reads. Both profiles expose the same
+engine operations and batch skill.
+
+`get_scene_tree` still returns the original indented text by default. Choose
+`format="json"` for structured rows, `format="text"` for compact text with
+continuation metadata, or `format="summary"` for the count. Use `depth` and
+`max_nodes` to bound the visit. The `root_id` argument accepts a returned node
+ID or an exact scene path. IDs remain usable across renames while the scene is
+loaded. Paths can also be used with existing editor commands.
+
+Use `get_node_children(path=..., page_size=...)` for a wide branch. Pass its
+`next_cursor` back as `cursor` to continue. If the parent's children change,
+restart without a cursor.
 
 ## Development
 

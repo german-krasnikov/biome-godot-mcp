@@ -15,8 +15,8 @@ TOOLS_DIR = ROOT / "server" / "src" / "godot_mcp" / "tools"
 PLUGIN_DIR = ROOT / "godot-plugin" / "addons" / "biome_mcp"
 PYTHON = sys.executable
 
-EXPECTED_TOOLS = 126  # +17 (create_material, assign_material, list_material_properties, animation_list/play/stop/get, vfx_get/set/play/stop, timeline_list_tracks/add_track/set_key/get_keys/play/stop)
-EXPECTED_FORWARD_TOOLS = 92  # tools forwarded to C# (109 - 17 pure-Python; new tools are pure-Python only)
+EXPECTED_TOOLS = 127
+EXPECTED_FORWARD_TOOLS = 93
 PURE_PYTHON_TOOLS = {"console_mark", "set_effort", "get_effort", "godot_help", "build_csharp"}
 
 
@@ -859,15 +859,15 @@ class TestContentLock:
             )
 
 
-class TestCommandResultAdoption:
-    """T4: generated server must import and use CommandResult."""
+class TestEngineResponseAdoption:
+    """T4: generated server must import and use mcp_tool_result."""
 
-    def test_generated_server_imports_command_result(self):
+    def test_generated_server_imports_engine_response_helper(self):
         src = (TOOLS_DIR / "_generated_server.py").read_text()
-        assert "CommandResult" in src, "_generated_server.py must import CommandResult"
+        assert "mcp_tool_result" in src, "_generated_server.py must import mcp_tool_result"
 
     def test_generated_server_no_bare_json_dumps(self):
-        """Tool wrappers should not use json.dumps — CommandResult handles serialisation."""
+        """Tool wrappers should not use json.dumps — mcp_tool_result handles serialisation."""
         src = (TOOLS_DIR / "_generated_server.py").read_text()
         assert "json.dumps" not in src, "_generated_server.py must not use json.dumps in tool wrappers"
 

@@ -4,8 +4,14 @@
 TOOL_DOCS: dict = {
     'get_scene_tree': {
         'summary': 'Get the scene tree with optional depth limit.',
-        'args': {'depth': 'Max depth (default 3)'},
+        'args': {'depth': 'Maximum relative depth (0 returns only the root) (default 3)', 'format': "legacy for the original text, text for compact rows, json for structured nodes, summary for counts (default 'legacy')", 'root_id': "Node ID or exact scene path; empty selects the scene root (default '')", 'max_nodes': 'Maximum rows (1-1000), or -1 for the format default (default -1)', 'include_ids': 'Include stable node IDs and paths in text rows (default False)'},
         'example': 'get_scene_tree(depth=1)',
+        'related': [],
+    },
+    'get_node_children': {
+        'summary': 'Page the direct children of an addressed scene node.',
+        'args': {'path': 'Node ID or exact scene path', 'page_size': 'Maximum children per page (1-200) (default 50)', 'cursor': "Next cursor from the previous page; restart if child order changes (default '')"},
+        'example': "get_node_children(path='example')",
         'related': [],
     },
     'find_nodes': {

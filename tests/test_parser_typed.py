@@ -15,7 +15,7 @@ import biome_parser  # noqa: E402
 
 pytestmark = pytest.mark.dsl_compiler
 
-EXPECTED_TOOLS = 126
+EXPECTED_TOOLS = 127
 
 
 def test_parse_tools_typed_exists():

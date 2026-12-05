@@ -8,6 +8,7 @@ public static partial class CommandRouter
         return cmd switch
         {
             "get_scene_tree" => GetSceneTreeCommand.Handle(json),
+            "get_node_children" => GetSceneTreeCommand.Handle(json),
             "find_nodes" => SceneCommands.Handle(json),
             "instance_scene" => SceneManagementCommands.Handle(json),
             "open_scene" => SceneManagementCommands.Handle(json),

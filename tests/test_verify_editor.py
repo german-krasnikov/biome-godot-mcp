@@ -6,11 +6,14 @@ import os
 import shutil
 import socket
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
 from biome_editor.reference_examples import check_reference_example
 from fastmcp import Client
+from fastmcp.client.transports import StdioTransport
+from fastmcp.skills.client import SkillsClientExtension
 
 
 @pytest.mark.skipif(not os.environ.get("GODOT_TEST_EDITOR"), reason="requires a Godot .NET editor")
@@ -59,6 +62,18 @@ renderer/rendering_method="gl_compatibility"
 [node name="Reference" type="Node"]
 metadata/target = ExtResource("1")
 """, encoding="utf-8")
+
+    wide = [
+        '[gd_scene format=3]',
+        '[node name="WideTree" type="Node"]',
+        '[node name="Left" type="Node" parent="."]',
+        '[node name="Twin" type="Node" parent="Left"]',
+        '[node name="Right" type="Node" parent="."]',
+        '[node name="Twin" type="Node" parent="Right"]',
+        '[node name="Wide" type="Node" parent="."]',
+        *[f'[node name="Sibling{i:03}" type="Node" parent="Wide"]' for i in range(120)],
+    ]
+    (tmp_path / "WideTree.tscn").write_text("\n\n".join(wide) + "\n", encoding="utf-8")
 
     build = subprocess.run(
         ["dotnet", "build", str(project), "--nologo"],
@@ -119,6 +134,9 @@ metadata/target = ExtResource("1")
                 report = json.loads(deleted.content[0].text)
                 check_reference_example("deleted_target", report)
                 assert report["details"] == ["broken: res://Reference.tscn -> res://Target.tres"]
+            opened = await bridge.send("open_scene", {"path": "res://WideTree.tscn"})
+            assert opened["ok"], opened
+            await check_tree_profiles(bridge, port)
         finally:
             await bridge.close()
             if editor.poll() is None:
@@ -128,3 +146,104 @@ metadata/target = ExtResource("1")
                 except subprocess.TimeoutExpired:
                     editor.kill()
                     editor.wait(timeout=5)
+
+
+def stdio_profile(port: int, profile: str) -> Client:
+    transport = StdioTransport(
+        command=sys.executable,
+        args=[
+            "-c", "from godot_mcp.cli import main; main()",
+            "serve", "--profile", profile,
+        ],
+        env={"GODOT_MCP_PORT": str(port)},
+    )
+    return Client(transport, extensions=[SkillsClientExtension()])
+
+
+async def check_tree_profiles(bridge, port: int):
+    from godot_mcp.skills import BATCH_SKILL
+
+    async with stdio_profile(port, "full") as client:
+        assert len(await client.list_tools()) == 127
+        old = await client.call_tool("get_scene_tree", {"depth": 0})
+        assert old.content[0].text == "WideTree [Node]"
+        assert old.structured_content is None
+        tree = await client.call_tool("get_scene_tree", {"format": "json", "depth": 2, "max_nodes": 8})
+        snapshot = tree.structured_content
+        assert isinstance(snapshot, dict), "Native tree JSON did not arrive as structuredContent"
+        assert snapshot["count"] == len(snapshot["objects"]) == 8
+        assert snapshot["truncated"] and snapshot["tree_limits"]["reasons"] == ["max_nodes"]
+        summary = await client.call_tool("get_scene_tree", {"format": "summary", "depth": 0})
+        assert summary.structured_content["count"] == 1
+        assert summary.structured_content["tree_limits"]["reasons"] == ["depth"]
+        assert summary.structured_content["tree_limits"]["resume_roots"] == [snapshot["objects"][0]["id"]]
+        twins = [row for row in snapshot["objects"] if row["name"] == "Twin"]
+        assert {row["path"] for row in twins} == {"/WideTree/Left/Twin", "/WideTree/Right/Twin"}
+        assert len({row["id"] for row in twins}) == 2
+        for row in twins:
+            addressed = await client.call_tool("get_scene_tree", {"format": "json", "root_id": row["id"], "depth": 0})
+            assert addressed.structured_content["objects"][0]["id"] == row["id"]
+
+    async with stdio_profile(port, "compact") as client:
+        assert {t.name for t in await client.list_tools()} == {
+            "discover_tools", "tool_help", "read_game_tool", "edit_game_tool",
+        }
+        skill = await client.read_skill(f"skill://{BATCH_SKILL.name}/SKILL.md")
+        assert BATCH_SKILL.instructions.strip() in skill.files["SKILL.md"].decode()
+        bounded = await client.call_tool("read_game_tool", {
+            "tool": "get_scene_tree", "args": {"root_id": "/WideTree/Wide"}, "limit": 4,
+        })
+        text = bounded.content[0].text
+        assert "tree incomplete (max_nodes)" in text and "Sibling002" in text and "Sibling003" not in text
+        projected = await client.call_tool("read_game_tool", {
+            "tool": "get_scene_tree", "args": {"root_id": "/WideTree/Wide", "max_nodes": 3},
+            "fields": ["objects"], "output": "json",
+        })
+        tree = json.loads(projected.content[0].text)
+        assert [node["name"] for node in tree["objects"]] == ["Wide", "Sibling000", "Sibling001"]
+        assert tree["truncated"] and tree["tree_limits"]["reasons"] == ["max_nodes"]
+        paging = {"tool": "get_node_children", "output": "json", "fields": ["nodes"]}
+        page = {"path": "/WideTree/Wide", "page_size": 5}
+        read = await client.call_tool("read_game_tool", {**paging, "args": page})
+        first = json.loads(read.content[0].text)
+        cursor = first["next_cursor"]
+        assert [node["name"] for node in first["nodes"]] == [f"Sibling{i:03}" for i in range(5)]
+        read = await client.call_tool("read_game_tool", {**paging, "args": {**page, "cursor": cursor}})
+        second = json.loads(read.content[0].text)
+        assert [node["name"] for node in second["nodes"]] == [f"Sibling{i:03}" for i in range(5, 10)]
+
+        victim = first["nodes"][2]
+        rename = {"tool": "rename_node", "args": {"path": victim["id"], "new_name": "RenamedOnce"}}
+        assert not (await client.call_tool("edit_game_tool", rename)).is_error
+        try:
+            actual = await bridge.send("get_scene_tree", {
+                "format": "json", "root_id": victim["id"], "depth": 0,
+            })
+            assert json.loads(actual["data"])["objects"][0]["name"] == "RenamedOnce"
+            stale = await client.call_tool("read_game_tool", {
+                **paging, "args": {**page, "cursor": cursor},
+            }, raise_on_error=False)
+            assert stale.is_error and "Stale child cursor" in stale.content[0].text
+        finally:
+            rename["args"]["new_name"] = victim["name"]
+            assert not (await client.call_tool("edit_game_tool", rename)).is_error
+        restored = await bridge.send("get_scene_tree", {"format": "json", "root_id": victim["id"], "depth": 0})
+        assert json.loads(restored["data"])["objects"][0] == {**victim, "depth": 0}
+
+        batch = await client.call_tool("edit_game_tool", {
+            "tool": "godot_batch", "args": {"ops": [{"cmd": "get_scene_tree", "args": {"depth": 0}}]},
+        })
+        assert "[1] ok:WideTree [Node]" in batch.content[0].text
+        for args, message in (
+            ({"root_id": "/WideTree/Missing"}, "Node not found"),
+            ({"max_nodes": 0}, "max_nodes must be"),
+            ({"depth": "2"}, "valid integer"),
+        ):
+            error = await client.call_tool(
+                "read_game_tool", {"tool": "get_scene_tree", "args": args}, raise_on_error=False,
+            )
+            assert error.is_error and message in error.content[0].text
+        error = await client.call_tool("edit_game_tool", {
+            "tool": "rename_node", "args": {"path": "/WideTree/Missing", "new_name": "Invalid"},
+        }, raise_on_error=False)
+        assert error.is_error and "Node not found" in error.content[0].text

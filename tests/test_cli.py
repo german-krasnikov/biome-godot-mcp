@@ -181,3 +181,15 @@ class TestCliCall:
             with pytest.raises(SystemExit) as exc_info:
                 cli.main(["call", "x", "--port", "9700"])
         assert exc_info.value.code == 1
+
+
+@pytest.mark.parametrize(("argv", "compact"), [([], False), (["--profile", "full"], False), (["--profile", "compact"], True)])
+def test_serve_accepts_profile_without_changing_default(monkeypatch, argv, compact):
+    from godot_mcp import cli, server
+
+    settings = []
+    monkeypatch.setattr(server, "main", lambda *, compact: settings.append(compact))
+    with pytest.raises(SystemExit) as exc:
+        cli.main(["serve", *argv])
+    assert exc.value.code == 0
+    assert settings == [compact]

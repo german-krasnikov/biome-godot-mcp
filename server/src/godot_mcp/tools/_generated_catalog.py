@@ -9,7 +9,23 @@ TOOL_CATALOG: dict = {
         'summary': 'Get the scene tree with optional depth limit.',
         'level': 1,
         'args': [
-            {'name': 'depth', 'type': 'int', 'default': 3, 'description': 'Max depth', 'required': False}
+            {'name': 'depth', 'type': 'int', 'default': 3, 'description': 'Maximum relative depth (0 returns only the root)', 'required': False},
+            {'name': 'format', 'type': 'str', 'default': 'legacy', 'description': 'legacy for the original text, text for compact rows, json for structured nodes, summary for counts', 'required': False},
+            {'name': 'root_id', 'type': 'str', 'default': '', 'description': 'Node ID or exact scene path; empty selects the scene root', 'required': False},
+            {'name': 'max_nodes', 'type': 'int', 'default': -1, 'description': 'Maximum rows (1-1000), or -1 for the format default', 'required': False},
+            {'name': 'include_ids', 'type': 'bool', 'default': False, 'description': 'Include stable node IDs and paths in text rows', 'required': False}
+        ],
+    },
+    'get_node_children': {
+        'name': 'get_node_children',
+        'category': 'SCENE',
+        'effect': 'RO',
+        'summary': 'Page the direct children of an addressed scene node.',
+        'level': 2,
+        'args': [
+            {'name': 'path', 'type': 'str', 'default': None, 'description': 'Node ID or exact scene path', 'required': True},
+            {'name': 'page_size', 'type': 'int', 'default': 50, 'description': 'Maximum children per page (1-200)', 'required': False},
+            {'name': 'cursor', 'type': 'str', 'default': '', 'description': 'Next cursor from the previous page; restart if child order changes', 'required': False}
         ],
     },
     'find_nodes': {

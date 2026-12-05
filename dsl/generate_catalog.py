@@ -45,10 +45,16 @@ def _example(tool: dict) -> str:
     return f"{tool['name']}({', '.join(parts)})"
 
 
-def _py_sig(args: list) -> str:
+_STRICT_TREE_TOOLS = {"get_scene_tree", "get_node_children"}
+_STRICT_TYPES = {"int": "StrictInt", "str": "StrictStr", "bool": "StrictBool"}
+
+
+def _py_sig(args: list, *, strict: bool = False) -> str:
     parts = []
     for a in args:
         ann = a["type"]
+        if strict:
+            ann = _STRICT_TYPES.get(ann, ann)
         if a["required"]:
             parts.append(f"{a['name']}: {ann}")
         else:
@@ -161,7 +167,7 @@ def generate_server(tools: list) -> str:
     bridge_modules = [m for m in modules_seen if m not in no_bridge]
 
     lines = [_HEADER]
-    lines.append("from biome_mcp.models.result import CommandResult\n\n")
+    lines.append("from biome_editor.engine_response import mcp_tool_result\nfrom fastmcp.tools import ToolResult\nfrom pydantic import StrictBool, StrictInt, StrictStr\n\n")
     sorted_mods = sorted(modules_seen)
     import_lines = ",\n    ".join(sorted_mods)
     lines.append(f"from . import (\n    {import_lines},\n)\n\n")
@@ -178,16 +184,15 @@ def generate_server(tools: list) -> str:
     for t in tools:
         mod = t["module"]
         func = t.get("func") or t["name"]
-        sig = _py_sig(t["args"])
+        sig = _py_sig(t["args"], strict=t["name"] in _STRICT_TREE_TOOLS)
         call = _call_args(t["args"])
         summary = t["summary"]
 
         lines.append("    @mcp.tool(output_schema=None)\n")
-        lines.append(f"    async def {t['name']}({sig}) -> str:\n")
+        lines.append(f"    async def {t['name']}({sig}) -> str | ToolResult:\n")
         lines.append(f'        """{summary}"""\n')
         lines.append(f"        _r = await {mod}.{func}({call})\n")
-        lines.append(f"        _raw = _r if isinstance(_r, dict) else {{'ok': True, 'data': _r}}\n")
-        lines.append(f"        return CommandResult.from_raw(_raw).text\n\n")
+        lines.append("        return _r if isinstance(_r, ToolResult) else mcp_tool_result(_r)\n\n")
 
     return "".join(lines)
 
