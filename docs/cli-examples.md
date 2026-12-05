@@ -12,9 +12,15 @@ Save this scene as `Main.tscn` in your disposable project and open it in Godot.
 [node name="Player" type="Node" parent="."]
 ```
 
-[Watch the terminal replay](assets/cli-terminal.svg) · [Watch the illustrative Claude Desktop-style replay](assets/cli-claude.svg)
+## Terminal replay
+
+![Animated terminal replay of five verified tasks](assets/cli-terminal.svg)
+
+## Claude Desktop-style replay
 
 The chat replay shows a manual paste and an illustrative interpretation. The default branch’s MCP stdio entry point does not start. No tool was called from Claude.
+
+![Illustrative Claude Desktop-style replay](assets/cli-claude.svg)
 
 <details>
 <summary>1. Read the open scene hierarchy</summary>
