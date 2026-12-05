@@ -2,11 +2,17 @@
 
 Read the open Godot scene from the terminal through its C# add-on.
 
-![Animated terminal replay of five verified tasks](docs/assets/cli-terminal.svg)
+![Claude Code running the CLI through Bash](docs/assets/cli-claude-code.svg)
+
+Captured from actual Claude Code Bash calls to the installed CLI on a disposable fixture.
 
 ![Illustrative Claude Desktop-style replay](docs/assets/cli-claude.svg)
 
 Illustrative conversation with manually pasted CLI output, not a screenshot. There is no native MCP call in this replay.
+
+![Verified system-shell walkthrough](docs/assets/cli-terminal.svg)
+
+A system-shell walkthrough. The installed CLI has no built-in interactive prompt.
 
 The source checkout supports an offline tool catalog and a direct CLI path. The current default branch's [MCP stdio entry point does not start](docs/verification.md#mcp-stdio-status).
 
