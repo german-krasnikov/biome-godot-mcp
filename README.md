@@ -1,7 +1,12 @@
 # Biome Godot MCP
 
-Read the scene open in the Godot editor from the terminal. The Python CLI
-connects directly to the C# add-on in Godot over a local TCP bridge.
+Read the open Godot scene from the terminal through its C# add-on.
+
+![Animated terminal replay of five verified tasks](docs/assets/cli-terminal.svg)
+
+![Illustrative Claude Desktop-style replay](docs/assets/cli-claude.svg)
+
+Illustrative conversation with manually pasted CLI output, not a screenshot. There is no native MCP call in this replay.
 
 The source checkout supports an offline tool catalog and a direct CLI path. The current default branch's [MCP stdio entry point does not start](docs/verification.md#mcp-stdio-status).
 
@@ -58,16 +63,6 @@ in Godot.
 [Tool catalog](docs/tools/index.md) · [Verification and known limitations](docs/verification.md)
 
 </details>
-
-### Terminal replay
-
-![Animated terminal replay of five verified tasks](docs/assets/cli-terminal.svg)
-
-### Claude Desktop-style replay
-
-Illustrative conversation with manually pasted CLI output, not a screenshot. There is no native MCP call in this replay.
-
-![Illustrative Claude Desktop-style replay](docs/assets/cli-claude.svg)
 
 [Five tasks with copyable commands and actual output](docs/cli-examples.md)
 
