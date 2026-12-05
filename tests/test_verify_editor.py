@@ -10,17 +10,15 @@ import sys
 from pathlib import Path
 
 import pytest
-from biome_editor.reference_examples import check_reference_example
 from fastmcp import Client
 from fastmcp.client.transports import StdioTransport
 from fastmcp.skills.client import SkillsClientExtension
 
 
 @pytest.mark.skipif(not os.environ.get("GODOT_TEST_EDITOR"), reason="requires a Godot .NET editor")
-async def test_validate_references_in_editor(tmp_path, tmp_path_factory, monkeypatch):
+async def test_reference_and_batch_contracts_in_editor(tmp_path, tmp_path_factory):
     from godot_mcp.bridge import GodotBridge
-    from godot_mcp.server import mcp
-    from godot_mcp.tools import verify
+    from godot_review_checks import check_reference_profiles
 
     source = Path(__file__).resolve().parents[1] / "godot-plugin"
     shutil.copytree(source / "addons", tmp_path / "addons")
@@ -92,7 +90,6 @@ metadata/target = ExtResource("1")
         "XDG_CACHE_HOME": str(profile / "cache"),
     }
     bridge = GodotBridge(port=port, expected_project_path=tmp_path)
-    monkeypatch.setattr(verify, "_bridge", bridge)
     log = tmp_path / "editor.log"
     with log.open("w", encoding="utf-8") as output:
         editor = subprocess.Popen(
@@ -126,15 +123,11 @@ metadata/target = ExtResource("1")
             opened = await bridge.send("open_scene", {"path": "res://Reference.tscn"})
             assert opened["ok"], opened
 
-            async with Client(mcp) as client:
-                live = await client.call_tool("validate_references", {})
-                check_reference_example("live_target", live.content[0].text)
-
-                target.unlink()
-                deleted = await client.call_tool("validate_references", {})
-                report = json.loads(deleted.content[0].text)
-                check_reference_example("deleted_target", report)
-                assert report["details"] == ["broken: res://Reference.tscn -> res://Target.tres"]
+            async with (
+                stdio_profile(port, "full") as full,
+                stdio_profile(port, "compact") as compact,
+            ):
+                await check_reference_profiles(bridge, {"full": full, "compact": compact}, target)
             opened = await bridge.send("open_scene", {"path": "res://WideTree.tscn"})
             assert opened["ok"], opened
             await check_tree_profiles(bridge, port)
@@ -231,10 +224,10 @@ async def check_tree_profiles(bridge, port: int):
         restored = await bridge.send("get_scene_tree", {"format": "json", "root_id": victim["id"], "depth": 0})
         assert json.loads(restored["data"])["objects"][0] == {**victim, "depth": 0}
 
-        batch = await client.call_tool("edit_game_tool", {
-            "tool": "execute_batch", "args": {"ops": [{"cmd": "get_scene_tree", "args": {"depth": 0}}]},
-        })
-        assert "[1] ok:WideTree [Node]" in batch.content[0].text
+        from godot_review_checks import check_nested_names, check_nested_tree
+
+        await check_nested_tree(client)
+        await check_nested_names(client, bridge, port)
         for args, message in (
             ({"root_id": "/WideTree/Missing"}, "Node not found"),
             ({"max_nodes": 0}, "max_nodes must be"),

@@ -1,5 +1,5 @@
 using System;
-using System.Text;
+using System.Collections.Generic;
 using Godot;
 
 /// <summary>Script error and compilation-status commands.</summary>
@@ -24,15 +24,21 @@ public static class CompileCommands
         }
     }
 
-    // Exposed for use by VerifyCommands without an extra round-trip.
-    internal static string GetScriptErrorsText(string path = "")
+    internal static List<string> CollectScriptErrors(EditorFileSystemDirectory? root)
     {
-        var sb = new StringBuilder();
+        var errors = new List<string>();
+        ScanDir(root, errors);
+        return errors;
+    }
+
+    private static string GetScriptErrorsText(string path)
+    {
+        var errors = new List<string>();
         if (!string.IsNullOrEmpty(path))
-            CheckScript(path, sb);
+            CheckScript(path, errors);
         else
-            ScanDir(EditorInterface.Singleton.GetResourceFilesystem().GetFilesystemPath("res://"), sb);
-        return sb.Length > 0 ? sb.ToString() : "no errors";
+            errors = CollectScriptErrors(EditorInterface.Singleton.GetResourceFilesystem().GetFilesystemPath("res://"));
+        return errors.Count == 0 ? "no errors" : string.Join("\n", errors);
     }
 
     internal static bool IsCompilingNow() =>
@@ -47,24 +53,23 @@ public static class CompileCommands
     private static string IsCompiling(string id) =>
         JsonHelper.Ok(id, IsCompilingNow() ? "scanning" : "idle");
 
-    private static void CheckScript(string path, StringBuilder sb)
+    private static void CheckScript(string path, List<string> errors)
     {
         var res = ResourceLoader.Load(path);
         if (res != null) return;
-        if (sb.Length > 0) sb.Append('\n');
-        sb.Append($"error: {path}: failed to load (parse error — check Godot Output)");
+        errors.Add($"error: {path}: failed to load (parse error — check Godot Output)");
     }
 
-    private static void ScanDir(EditorFileSystemDirectory? dir, StringBuilder sb)
+    private static void ScanDir(EditorFileSystemDirectory? dir, List<string> errors)
     {
         if (dir == null) return;
         for (int i = 0; i < dir.GetFileCount(); i++)
         {
             var fp = dir.GetFilePath(i);
             if (fp.EndsWith(".gd", StringComparison.OrdinalIgnoreCase))
-                CheckScript(fp, sb);
+                CheckScript(fp, errors);
         }
         for (int i = 0; i < dir.GetSubdirCount(); i++)
-            ScanDir(dir.GetSubdir(i), sb);
+            ScanDir(dir.GetSubdir(i), errors);
     }
 }

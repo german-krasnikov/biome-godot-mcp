@@ -381,7 +381,7 @@ def register_all(mcp, bridge):
 
     @mcp.tool(output_schema=None)
     async def verify_after_change() -> str | ToolResult:
-        """Verify the project after a mutation: script errors + compile status."""
+        """Report editor compile observation and broken ExtResource references without starting a build."""
         _r = await verify.verify_after_change()
         return _r if isinstance(_r, ToolResult) else mcp_tool_result(_r)
 

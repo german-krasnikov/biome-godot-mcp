@@ -57,7 +57,10 @@ public static class BatchCommand
 
     private static string BatchAtomic(string id, string json)
     {
-        var opsStr = JsonHelper.ExtractString(json, "ops");
+        var request = JsonNode.Parse(json)!.AsObject();
+        var args = request["args"] as JsonObject ?? request;
+        var opsStr = args["ops"] is JsonValue value && value.TryGetValue<string>(out var text)
+            ? text : string.Empty;
         if (string.IsNullOrEmpty(opsStr))
             return JsonHelper.Ok(id, "(no ops)");
 

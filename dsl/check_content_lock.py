@@ -10,6 +10,7 @@ SOURCES = (
     "project.lock",
     "godot-tools.biome",
     "protocol.biome",
+    "protocol_parser.py",
     "settings.biome",
     "biome_parser.py",
     "generate.py",

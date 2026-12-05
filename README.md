@@ -77,10 +77,12 @@ restart without a cursor.
 
 Use the canonical names from `gbiome list` or MCP discovery. For example, use
 `set_node_property` for a general node property and `get_console_logs` for the
-editor log. `execute_batch` reports rejected operations in order and continues
-with valid ones. `execute_batch_atomic` accepts a comma-separated list or a
-JSON string array of public command names and validates them before invoking the
-editor transaction.
+editor log. `execute_batch` uses public names at every nesting level, reports
+rejected operations in order, and continues with valid ones. A text-mode
+compact batch limits each scene-tree visit natively with its outer `limit`,
+unless that operation sets `max_nodes` explicitly. `execute_batch_atomic`
+accepts a comma-separated list or a JSON string array of public command names
+and validates them before invoking the editor transaction.
 
 For CPU or GPU particle nodes, use `get_particle_system`,
 `set_particle_property`, `play_particles`, `stop_particles`, and
@@ -88,11 +90,22 @@ For CPU or GPU particle nodes, use `get_particle_system`,
 For example, set `amount` with `"64"`, `emitting` with `"true"`, or
 `lifetime` with `"2.5"`. Read the particle system afterward to verify the change.
 
+## Verification after edits
+
+`validate_references` scans `ExtResource` paths in indexed `.tscn` and `.tres`
+files. `verify_after_change` returns the same reference report alongside the
+editor's GDScript resource-load and scan observations. It does not start a build,
+and an idle editor is not confirmation of successful compilation. Check the
+reported counts and whether the reference scan completed.
+
 ## Development
 
 Keep `biome-dsl` and `biome-game-engine-core-mcp` as sibling checkouts at
 the revisions in `dsl/biome.project`. The catalog reader uses the shared TOOL
-construct. The generator also checks its protocol and settings outputs.
+construct. The generator also checks its native protocol and settings outputs.
+The native protocol reader accepts a single `SURFACE protocol` block with
+`CONST` rows and a closing `END`. Use JSON-quoted strings, signed integers in
+the C# `int` range, or finite decimal numbers. Unknown directives are errors.
 
 ```bash
 npm ci --prefix ../biome-dsl/implementations/typescript

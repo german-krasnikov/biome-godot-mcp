@@ -5,7 +5,7 @@ from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
-from biome_editor.reference_examples import check_reference_example
+from biome_editor.reference_examples import check_reference_example, check_verification_example
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "server" / "src"))
 
@@ -21,19 +21,35 @@ def _make_bridge(response=None):
 # =============================================================================
 
 class TestVerifyAfterChange:
-    async def test_sends_verify_after_change_cmd(self):
+    @pytest.mark.parametrize("as_json", [False, True])
+    @pytest.mark.parametrize(("case", "count"), [("live_target", 0), ("deleted_target", 1)])
+    async def test_preserves_both_observations(self, as_json, case, count):
         from godot_mcp.tools import verify as m
-        bridge = _make_bridge({"ok": True, "data": "script_errors: no errors\ncompiling: false"})
-        m.register(bridge)
-        await m.verify_after_change()
-        assert bridge.send.call_args[0][0] == "verify_after_change"
 
-    async def test_returns_data(self):
-        from godot_mcp.tools import verify as m
-        bridge = _make_bridge({"ok": True, "data": "script_errors: no errors\ncompiling: false"})
+        report = {
+            "compilation": {"state": "idle", "errors": 0, "details": []},
+            "references": {"missing_refs": count, "errors": count, "details": [], "complete": True},
+        }
+        bridge = _make_bridge({"ok": True, "data": json.dumps(report) if as_json else report})
         m.register(bridge)
         result = await m.verify_after_change()
-        assert "script_errors" in result
+        bridge.send.assert_awaited_once_with("verify_after_change", {})
+        check_verification_example(case, result, compile_state="idle", require_missing_refs=True)
+        assert json.loads(result) == report
+
+    async def test_rejects_compile_only_payload(self):
+        from godot_mcp.tools import verify as m
+
+        m.register(_make_bridge({"ok": True, "data": '{"compilation":{"state":"idle"}}'}))
+        with pytest.raises(ValueError):
+            await m.verify_after_change()
+
+    async def test_preserves_bridge_error(self):
+        from godot_mcp.tools import verify as m
+
+        failure = {"ok": False, "err": "editor disconnected"}
+        m.register(_make_bridge(failure))
+        assert await m.verify_after_change() == failure
 
 
 # =============================================================================

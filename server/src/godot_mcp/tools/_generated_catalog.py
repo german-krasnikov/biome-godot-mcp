@@ -501,7 +501,7 @@ TOOL_CATALOG: dict = {
         'name': 'verify_after_change',
         'category': 'VERIFY',
         'effect': 'RO',
-        'summary': 'Verify the project after a mutation: script errors + compile status.',
+        'summary': 'Report editor compile observation and broken ExtResource references without starting a build.',
         'level': 4,
         'args': [],
     },

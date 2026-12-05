@@ -279,7 +279,7 @@ TOOL_DOCS: dict = {
         'related': [],
     },
     'verify_after_change': {
-        'summary': 'Verify the project after a mutation: script errors + compile status.',
+        'summary': 'Report editor compile observation and broken ExtResource references without starting a build.',
         'args': {},
         'example': 'verify_after_change()',
         'related': [],
