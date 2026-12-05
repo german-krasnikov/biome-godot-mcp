@@ -6,7 +6,7 @@ Install the CLI and C# add-on using the [README setup](../README.md#quickstart).
 
 ![Claude Code-style workflow replay](assets/cli-claude-code.svg)
 
-Illustrated Claude Code workflow based on verified CLI results. Prompts are paraphrased.
+Illustrated from an actual Claude Code session. The prompts are verbatim and the replies summarize verified CLI results.
 
 ## Claude Desktop-style replay
 
@@ -31,6 +31,216 @@ Save this scene as `Main.tscn` in your disposable project and open it in Godot.
 [node name="Main" type="Node"]
 
 [node name="Player" type="Node" parent="."]
+```
+
+</details>
+
+## Recorded workflow
+
+The five requests below were sent in English to one Claude Code 2.1.337
+print-mode session per project. The display is illustrated, not a screen
+recording. Each collapsed turn includes the actual Bash calls and their
+tool results, with trailing whitespace trimmed. No MCP servers were loaded
+for this capture.
+
+<details>
+<summary>Prepare this workflow fixture</summary>
+
+Follow the [Godot setup](../README.md#quickstart). For this capture, the
+disposable scene contains only a `Node2D` named `Smoke` at the root and a
+`Marker2D` named `Marker` beneath it. The CLI connects to the open test editor
+on port `9600`. Use the port of your own editor. This workflow adds an
+`Area2D` node but does not configure a collision shape, and does not save
+the scene.
+
+</details>
+
+<details>
+<summary>1. Add a spawn point to the scene.</summary>
+
+```sh
+./biome-godot-mcp call create_node --port 9600 --args '{"type":"Marker2D","parent":".","name":"SpawnPoint"}'
+```
+
+The first attempt returned an error.
+
+```text
+Exit code 1
+{"id": "0001", "ok": false, "err": "Parent not found: ."}
+```
+
+```sh
+./biome-godot-mcp call get_scene_tree --port 9600 --args '{"depth":2}'
+```
+
+```text
+Smoke [Node2D]
+  Marker [Marker2D]
+```
+
+```sh
+./biome-godot-mcp call create_node --port 9600 --args '{"type":"Marker2D","parent":"Smoke","name":"SpawnPoint"}'
+```
+
+```text
+created: /Smoke/SpawnPoint [Marker2D]
+```
+
+```sh
+./biome-godot-mcp call get_scene_tree --port 9600 --args '{"depth":2}'
+```
+
+```text
+Smoke [Node2D]
+  Marker [Marker2D]
+  SpawnPoint [Marker2D]
+```
+
+</details>
+
+<details>
+<summary>2. Move the spawn point to (128, 64).</summary>
+
+```sh
+./biome-godot-mcp call set_property --port 9600 --args '{"path":"SpawnPoint","prop":"position","value":"128,64"}'
+```
+
+```text
+position = (128, 64)
+```
+
+```sh
+./biome-godot-mcp call get_node_properties --port 9600 --args '{"path":"SpawnPoint"}'
+```
+
+```text
+process_mode: 0
+process_priority: 0
+process_physics_priority: 0
+process_thread_group: 0
+physics_interpolation_mode: 0
+auto_translate_mode: 0
+editor_description:
+visible: true
+modulate: (1, 1, 1, 1)
+self_modulate: (1, 1, 1, 1)
+show_behind_parent: false
+top_level: false
+oversampling_with_scale: 0
+light_mask: 1
+visibility_layer: 1
+z_index: 0
+z_as_relative: true
+y_sort_enabled: false
+texture_filter: 0
+texture_repeat: 0
+material: <Object#null>
+use_parent_material: false
+position: (128, 64)
+rotation: 0.0
+scale: (1, 1)
+skew: 0.0
+gizmo_extents: 10.0
+script:
+```
+
+</details>
+
+<details>
+<summary>3. Add a trigger area under the spawn point.</summary>
+
+```sh
+./biome-godot-mcp call create_node --port 9600 --args '{"type":"Area2D","parent":"SpawnPoint","name":"Trigger"}'
+```
+
+```text
+created: /Smoke/SpawnPoint/Trigger [Area2D]
+```
+
+```sh
+./biome-godot-mcp call get_scene_tree --port 9600 --args '{"depth":3}'
+```
+
+```text
+Smoke [Node2D]
+  Marker [Marker2D]
+  SpawnPoint [Marker2D]
+    Trigger [Area2D]
+```
+
+</details>
+
+<details>
+<summary>4. Rename the spawn point to EastSpawn.</summary>
+
+```sh
+./biome-godot-mcp call rename_node --port 9600 --args '{"path":"SpawnPoint","new_name":"EastSpawn"}'
+```
+
+```text
+renamed: SpawnPoint -> EastSpawn
+```
+
+```sh
+./biome-godot-mcp call get_scene_tree --port 9600 --args '{"depth":3}'
+```
+
+```text
+Smoke [Node2D]
+  Marker [Marker2D]
+  EastSpawn [Marker2D]
+    Trigger [Area2D]
+```
+
+</details>
+
+<details>
+<summary>5. Verify the spawn position and trigger path.</summary>
+
+```sh
+./biome-godot-mcp call get_node_properties --port 9600 --args '{"path":"EastSpawn"}'
+```
+
+```text
+process_mode: 0
+process_priority: 0
+process_physics_priority: 0
+process_thread_group: 0
+physics_interpolation_mode: 0
+auto_translate_mode: 0
+editor_description:
+visible: true
+modulate: (1, 1, 1, 1)
+self_modulate: (1, 1, 1, 1)
+show_behind_parent: false
+top_level: false
+oversampling_with_scale: 0
+light_mask: 1
+visibility_layer: 1
+z_index: 0
+z_as_relative: true
+y_sort_enabled: false
+texture_filter: 0
+texture_repeat: 0
+material: <Object#null>
+use_parent_material: false
+position: (128, 64)
+rotation: 0.0
+scale: (1, 1)
+skew: 0.0
+gizmo_extents: 10.0
+script:
+```
+
+```sh
+./biome-godot-mcp call get_scene_tree --port 9600 --args '{"depth":3}'
+```
+
+```text
+Smoke [Node2D]
+  Marker [Marker2D]
+  EastSpawn [Marker2D]
+    Trigger [Area2D]
 ```
 
 </details>
