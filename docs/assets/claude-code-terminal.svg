@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="416" height="243" viewBox="0 0 416 243" role="img" aria-labelledby="title description">
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="420" viewBox="0 0 720 420" role="img" aria-labelledby="title description">
 <title id="title">Godot .NET · Claude Code terminal workflow replay</title>
 <desc id="description">Illustrated terminal replay of recorded Claude Code prompts and verified adapter results, not a screen recording. The full command and result evidence appears in collapsed transcript sections.</desc>
-<style>text{font-family:ui-monospace, Menlo, Consolas, monospace}.prompt-glyph,.answer-glyph{font-family:system-ui,sans-serif}
+<style>text{font-family:ui-monospace,Menlo,Consolas,monospace;fill:#edf0f4;font-weight:450}.marker{fill:#e2e4e9}.result{fill:#b5c5b8}.composer{fill:#c7cbd4}
 .frame:not(.f1){display:none}
 @media (prefers-reduced-motion:no-preference){
 .frame:not(.f1){display:inline}
@@ -209,88 +209,44 @@
 @keyframes show-outcome5{0%{opacity:0}86.251163%{opacity:1}99.488372%{opacity:0}100%{opacity:0}}.outcome5{animation:show-outcome5 21500ms step-end infinite}
 @keyframes show-delta5{0%{opacity:0}87.367442%{opacity:1}99.488372%{opacity:0}100%{opacity:0}}.delta5{animation:show-delta5 21500ms step-end infinite}
 }</style>
-<rect x="1" y="1" width="414" height="241" rx="15" fill="#131416" stroke="#464348" stroke-width="2"/>
-<path d="M16 2h384a14 14 0 0 1 14 14v20H2V16A14 14 0 0 1 16 2z" fill="#222126"/>
-<path d="M2 36h412" stroke="#464348"/>
-<rect x="17" y="15" width="9" height="9" rx="2" fill="#f3a784"/><text x="35" y="24" fill="#f4e3d8" class="banner" font-size="13" font-weight="700">Claude Code · Godot .NET</text>
-<path d="M16 226h384" stroke="#464348"/>
-<text x="17" y="238" fill="#b9b3bb" font-size="9">v2.1.337</text>
-<g aria-hidden="true">
-<g class="frame f1">
- <text x="366" y="25" fill="#b9b3bb" class="counter" font-size="13" font-weight="650">1/5</text>
- <g class="question1">
- <path d="M16 48h384m-384 69h384" fill="none" stroke="#5d5862"/>
- <text x="26" y="75" fill="#f3a784" class="prompt-glyph" font-size="17" font-weight="700">❯</text>
- <text xml:space="preserve" x="46" y="75" fill="#f9f4f3" class="u1" font-size="15" font-weight="500"><tspan class="type1-1">A</tspan><tspan class="type1-2">d</tspan><tspan class="type1-3">d</tspan><tspan class="type1-4"> </tspan><tspan class="type1-5">a</tspan><tspan class="type1-6"> </tspan><tspan class="type1-7">s</tspan><tspan class="type1-8">p</tspan><tspan class="type1-9">a</tspan><tspan class="type1-10">w</tspan><tspan class="type1-11">n</tspan><tspan class="type1-12"> </tspan><tspan class="type1-13">p</tspan><tspan class="type1-14">o</tspan><tspan class="type1-15">i</tspan><tspan class="type1-16">n</tspan><tspan class="type1-17">t</tspan><tspan class="type1-18"> </tspan><tspan class="type1-19">t</tspan><tspan class="type1-20">o</tspan><tspan class="type1-21"> </tspan><tspan class="type1-22">t</tspan><tspan class="type1-23">h</tspan><tspan class="type1-24">e</tspan><tspan class="type1-25"> </tspan><tspan class="type1-26">s</tspan><tspan class="type1-27">c</tspan><tspan class="type1-28">e</tspan><tspan class="type1-29">n</tspan><tspan class="type1-30">e</tspan><tspan class="type1-31">.</tspan></text>
- </g>
- <g class="outcome1">
-
- <text x="25" y="151" fill="#f0ece9" class="answer-glyph" font-size="14">●</text>
- <text x="46" y="151" fill="#f3eeeb" class="answer1" font-size="15" font-weight="500">Added a Marker2D named SpawnPoint.</text>
- </g>
- <g class="delta1">
- <path d="M30 182v29h9" fill="none" stroke="#777078"/><text x="46" y="199" fill="#b9b3bb" font-size="11">Verified editor result</text>
- <text x="46" y="219" fill="#acd7b8" class="delta" font-size="14" font-weight="600">Smoke → SpawnPoint</text>
- </g></g><g class="frame f2">
- <text x="366" y="25" fill="#b9b3bb" class="counter" font-size="13" font-weight="650">2/5</text>
- <g class="question2">
- <path d="M16 48h384m-384 69h384" fill="none" stroke="#5d5862"/>
- <text x="26" y="75" fill="#f3a784" class="prompt-glyph" font-size="17" font-weight="700">❯</text>
- <text xml:space="preserve" x="46" y="75" fill="#f9f4f3" class="u2" font-size="15" font-weight="500"><tspan class="type2-1">M</tspan><tspan class="type2-2">o</tspan><tspan class="type2-3">v</tspan><tspan class="type2-4">e</tspan><tspan class="type2-5"> </tspan><tspan class="type2-6">t</tspan><tspan class="type2-7">h</tspan><tspan class="type2-8">e</tspan><tspan class="type2-9"> </tspan><tspan class="type2-10">s</tspan><tspan class="type2-11">p</tspan><tspan class="type2-12">a</tspan><tspan class="type2-13">w</tspan><tspan class="type2-14">n</tspan><tspan class="type2-15"> </tspan><tspan class="type2-16">p</tspan><tspan class="type2-17">o</tspan><tspan class="type2-18">i</tspan><tspan class="type2-19">n</tspan><tspan class="type2-20">t</tspan><tspan class="type2-21"> </tspan><tspan class="type2-22">t</tspan><tspan class="type2-23">o</tspan><tspan class="type2-24"> </tspan><tspan class="type2-25">(</tspan><tspan class="type2-26">1</tspan><tspan class="type2-27">2</tspan><tspan class="type2-28">8</tspan><tspan class="type2-29">,</tspan><tspan class="type2-30"> </tspan><tspan class="type2-31">6</tspan><tspan class="type2-32">4</tspan><tspan class="type2-33">)</tspan><tspan class="type2-34">.</tspan></text>
- </g>
- <g class="outcome2">
-
- <text x="25" y="151" fill="#f0ece9" class="answer-glyph" font-size="14">●</text>
- <text x="46" y="151" fill="#f3eeeb" class="answer2" font-size="15" font-weight="500">Moved the marker in local space.</text>
- </g>
- <g class="delta2">
- <path d="M30 182v29h9" fill="none" stroke="#777078"/><text x="46" y="199" fill="#b9b3bb" font-size="11">Verified editor result</text>
- <text x="46" y="219" fill="#acd7b8" class="delta" font-size="14" font-weight="600">Position: (128, 64)</text>
- </g></g><g class="frame f3">
- <text x="366" y="25" fill="#b9b3bb" class="counter" font-size="13" font-weight="650">3/5</text>
- <g class="question3">
- <path d="M16 48h384m-384 69h384" fill="none" stroke="#5d5862"/>
- <text x="26" y="75" fill="#f3a784" class="prompt-glyph" font-size="17" font-weight="700">❯</text>
- <text xml:space="preserve" x="46" y="75" fill="#f9f4f3" class="u3" font-size="15" font-weight="500"><tspan class="type3-1">A</tspan><tspan class="type3-2">d</tspan><tspan class="type3-3">d</tspan><tspan class="type3-4"> </tspan><tspan class="type3-5">a</tspan><tspan class="type3-6"> </tspan><tspan class="type3-7">t</tspan><tspan class="type3-8">r</tspan><tspan class="type3-9">i</tspan><tspan class="type3-10">g</tspan><tspan class="type3-11">g</tspan><tspan class="type3-12">e</tspan><tspan class="type3-13">r</tspan><tspan class="type3-14"> </tspan><tspan class="type3-15">a</tspan><tspan class="type3-16">r</tspan><tspan class="type3-17">e</tspan><tspan class="type3-18">a</tspan><tspan class="type3-19"> </tspan><tspan class="type3-20">u</tspan><tspan class="type3-21">n</tspan><tspan class="type3-22">d</tspan><tspan class="type3-23">e</tspan><tspan class="type3-24">r</tspan><tspan class="type3-25"> </tspan><tspan class="type3-26">t</tspan><tspan class="type3-27">h</tspan><tspan class="type3-28">e</tspan><tspan class="type3-29"> </tspan><tspan class="type3-30">s</tspan><tspan class="type3-31">p</tspan><tspan class="type3-32">a</tspan><tspan class="type3-33">w</tspan><tspan class="type3-34">n</tspan></text><text xml:space="preserve" x="46" y="98" fill="#f9f4f3" class="u3" font-size="15" font-weight="500"><tspan class="type3-35">p</tspan><tspan class="type3-36">o</tspan><tspan class="type3-37">i</tspan><tspan class="type3-38">n</tspan><tspan class="type3-39">t</tspan><tspan class="type3-40">.</tspan></text>
- </g>
- <g class="outcome3">
-
- <text x="25" y="151" fill="#f0ece9" class="answer-glyph" font-size="14">●</text>
- <text x="46" y="151" fill="#f3eeeb" class="answer3" font-size="15" font-weight="500">Added an Area2D named Trigger.</text>
- </g>
- <g class="delta3">
- <path d="M30 182v29h9" fill="none" stroke="#777078"/><text x="46" y="199" fill="#b9b3bb" font-size="11">Verified editor result</text>
- <text x="46" y="219" fill="#acd7b8" class="delta" font-size="14" font-weight="600">SpawnPoint → Trigger</text>
- </g></g><g class="frame f4">
- <text x="366" y="25" fill="#b9b3bb" class="counter" font-size="13" font-weight="650">4/5</text>
- <g class="question4">
- <path d="M16 48h384m-384 69h384" fill="none" stroke="#5d5862"/>
- <text x="26" y="75" fill="#f3a784" class="prompt-glyph" font-size="17" font-weight="700">❯</text>
- <text xml:space="preserve" x="46" y="75" fill="#f9f4f3" class="u4" font-size="15" font-weight="500"><tspan class="type4-1">R</tspan><tspan class="type4-2">e</tspan><tspan class="type4-3">n</tspan><tspan class="type4-4">a</tspan><tspan class="type4-5">m</tspan><tspan class="type4-6">e</tspan><tspan class="type4-7"> </tspan><tspan class="type4-8">t</tspan><tspan class="type4-9">h</tspan><tspan class="type4-10">e</tspan><tspan class="type4-11"> </tspan><tspan class="type4-12">s</tspan><tspan class="type4-13">p</tspan><tspan class="type4-14">a</tspan><tspan class="type4-15">w</tspan><tspan class="type4-16">n</tspan><tspan class="type4-17"> </tspan><tspan class="type4-18">p</tspan><tspan class="type4-19">o</tspan><tspan class="type4-20">i</tspan><tspan class="type4-21">n</tspan><tspan class="type4-22">t</tspan><tspan class="type4-23"> </tspan><tspan class="type4-24">t</tspan><tspan class="type4-25">o</tspan><tspan class="type4-26"> </tspan><tspan class="type4-27">E</tspan><tspan class="type4-28">a</tspan><tspan class="type4-29">s</tspan><tspan class="type4-30">t</tspan><tspan class="type4-31">S</tspan><tspan class="type4-32">p</tspan><tspan class="type4-33">a</tspan><tspan class="type4-34">w</tspan><tspan class="type4-35">n</tspan><tspan class="type4-36">.</tspan></text>
- </g>
- <g class="outcome4">
-
- <text x="25" y="151" fill="#f0ece9" class="answer-glyph" font-size="14">●</text>
- <text x="46" y="151" fill="#f3eeeb" class="answer4" font-size="15" font-weight="500">Renamed the marker to EastSpawn.</text>
- </g>
- <g class="delta4">
- <path d="M30 182v29h9" fill="none" stroke="#777078"/><text x="46" y="199" fill="#b9b3bb" font-size="11">Verified editor result</text>
- <text x="46" y="219" fill="#acd7b8" class="delta" font-size="14" font-weight="600">SpawnPoint → EastSpawn</text>
- </g></g><g class="frame f5">
- <text x="366" y="25" fill="#b9b3bb" class="counter" font-size="13" font-weight="650">5/5</text>
- <g class="question5">
- <path d="M16 48h384m-384 69h384" fill="none" stroke="#5d5862"/>
- <text x="26" y="75" fill="#f3a784" class="prompt-glyph" font-size="17" font-weight="700">❯</text>
- <text xml:space="preserve" x="46" y="75" fill="#f9f4f3" class="u5" font-size="15" font-weight="500"><tspan class="type5-1">V</tspan><tspan class="type5-2">e</tspan><tspan class="type5-3">r</tspan><tspan class="type5-4">i</tspan><tspan class="type5-5">f</tspan><tspan class="type5-6">y</tspan><tspan class="type5-7"> </tspan><tspan class="type5-8">t</tspan><tspan class="type5-9">h</tspan><tspan class="type5-10">e</tspan><tspan class="type5-11"> </tspan><tspan class="type5-12">s</tspan><tspan class="type5-13">p</tspan><tspan class="type5-14">a</tspan><tspan class="type5-15">w</tspan><tspan class="type5-16">n</tspan><tspan class="type5-17"> </tspan><tspan class="type5-18">p</tspan><tspan class="type5-19">o</tspan><tspan class="type5-20">s</tspan><tspan class="type5-21">i</tspan><tspan class="type5-22">t</tspan><tspan class="type5-23">i</tspan><tspan class="type5-24">o</tspan><tspan class="type5-25">n</tspan><tspan class="type5-26"> </tspan><tspan class="type5-27">a</tspan><tspan class="type5-28">n</tspan><tspan class="type5-29">d</tspan></text><text xml:space="preserve" x="46" y="98" fill="#f9f4f3" class="u5" font-size="15" font-weight="500"><tspan class="type5-30">t</tspan><tspan class="type5-31">r</tspan><tspan class="type5-32">i</tspan><tspan class="type5-33">g</tspan><tspan class="type5-34">g</tspan><tspan class="type5-35">e</tspan><tspan class="type5-36">r</tspan><tspan class="type5-37"> </tspan><tspan class="type5-38">p</tspan><tspan class="type5-39">a</tspan><tspan class="type5-40">t</tspan><tspan class="type5-41">h</tspan><tspan class="type5-42">.</tspan></text>
- </g>
- <g class="outcome5">
-
- <text x="25" y="151" fill="#f0ece9" class="answer-glyph" font-size="14">●</text>
- <text x="46" y="151" fill="#f3eeeb" class="answer5" font-size="15" font-weight="500">The moved marker still owns Trigger.</text>
- </g>
- <g class="delta5">
- <path d="M30 182v29h9" fill="none" stroke="#777078"/><text x="46" y="199" fill="#b9b3bb" font-size="11">Verified editor result</text>
- <text x="46" y="219" fill="#acd7b8" class="delta" font-size="14" font-weight="600">(128, 64) · EastSpawn/Trigger</text>
- </g></g>
+<rect width="720" height="420" fill="#282c34"/>
+<rect y="365" width="720" height="55" fill="#20232a"/>
+<path d="M0 365h720" stroke="#484d57"/>
+<text x="18" y="405" class="composer" font-size="38" xml:space="preserve">&gt;</text>
+<g class="frame f1" aria-hidden="true">
+<g class="question1">
+<rect x="0" y="12" width="720" height="119" fill="#424750"/>
+<text x="18" y="59" class="marker" font-size="40" xml:space="preserve">&gt;</text><text x="64" y="59" class="prompt" font-size="40" xml:space="preserve"><tspan class="type1-1">A</tspan><tspan class="type1-2">d</tspan><tspan class="type1-3">d</tspan><tspan class="type1-4"> </tspan><tspan class="type1-5">a</tspan><tspan class="type1-6"> </tspan><tspan class="type1-7">s</tspan><tspan class="type1-8">p</tspan><tspan class="type1-9">a</tspan><tspan class="type1-10">w</tspan><tspan class="type1-11">n</tspan><tspan class="type1-12"> </tspan><tspan class="type1-13">p</tspan><tspan class="type1-14">o</tspan><tspan class="type1-15">i</tspan><tspan class="type1-16">n</tspan><tspan class="type1-17">t</tspan><tspan class="type1-18"> </tspan><tspan class="type1-19">t</tspan><tspan class="type1-20">o</tspan><tspan class="type1-21"> </tspan><tspan class="type1-22">t</tspan><tspan class="type1-23">h</tspan><tspan class="type1-24">e</tspan></text><text x="64" y="110" class="prompt" font-size="40" xml:space="preserve"><tspan class="type1-26">s</tspan><tspan class="type1-27">c</tspan><tspan class="type1-28">e</tspan><tspan class="type1-29">n</tspan><tspan class="type1-30">e</tspan><tspan class="type1-31">.</tspan></text>
+</g>
+<g class="outcome1"><text x="18" y="183" class="marker" font-size="40" xml:space="preserve">•</text><text x="64" y="183" class="reply" font-size="40" xml:space="preserve">Added a Marker2D named</text><text x="64" y="234" class="reply" font-size="40" xml:space="preserve">SpawnPoint.</text></g>
+<g class="delta1"><text x="64" y="294" class="result" font-size="30" xml:space="preserve">Smoke → SpawnPoint</text></g>
+</g><g class="frame f2" aria-hidden="true">
+<g class="question2">
+<rect x="0" y="12" width="720" height="119" fill="#424750"/>
+<text x="18" y="59" class="marker" font-size="40" xml:space="preserve">&gt;</text><text x="64" y="59" class="prompt" font-size="40" xml:space="preserve"><tspan class="type2-1">M</tspan><tspan class="type2-2">o</tspan><tspan class="type2-3">v</tspan><tspan class="type2-4">e</tspan><tspan class="type2-5"> </tspan><tspan class="type2-6">t</tspan><tspan class="type2-7">h</tspan><tspan class="type2-8">e</tspan><tspan class="type2-9"> </tspan><tspan class="type2-10">s</tspan><tspan class="type2-11">p</tspan><tspan class="type2-12">a</tspan><tspan class="type2-13">w</tspan><tspan class="type2-14">n</tspan><tspan class="type2-15"> </tspan><tspan class="type2-16">p</tspan><tspan class="type2-17">o</tspan><tspan class="type2-18">i</tspan><tspan class="type2-19">n</tspan><tspan class="type2-20">t</tspan><tspan class="type2-21"> </tspan><tspan class="type2-22">t</tspan><tspan class="type2-23">o</tspan></text><text x="64" y="110" class="prompt" font-size="40" xml:space="preserve"><tspan class="type2-25">(</tspan><tspan class="type2-26">1</tspan><tspan class="type2-27">2</tspan><tspan class="type2-28">8</tspan><tspan class="type2-29">,</tspan><tspan class="type2-30"> </tspan><tspan class="type2-31">6</tspan><tspan class="type2-32">4</tspan><tspan class="type2-33">)</tspan><tspan class="type2-34">.</tspan></text>
+</g>
+<g class="outcome2"><text x="18" y="183" class="marker" font-size="40" xml:space="preserve">•</text><text x="64" y="183" class="reply" font-size="40" xml:space="preserve">Moved the marker in local</text><text x="64" y="234" class="reply" font-size="40" xml:space="preserve">space.</text></g>
+<g class="delta2"><text x="64" y="294" class="result" font-size="30" xml:space="preserve">Position: (128, 64)</text></g>
+</g><g class="frame f3" aria-hidden="true">
+<g class="question3">
+<rect x="0" y="12" width="720" height="119" fill="#424750"/>
+<text x="18" y="59" class="marker" font-size="40" xml:space="preserve">&gt;</text><text x="64" y="59" class="prompt" font-size="40" xml:space="preserve"><tspan class="type3-1">A</tspan><tspan class="type3-2">d</tspan><tspan class="type3-3">d</tspan><tspan class="type3-4"> </tspan><tspan class="type3-5">a</tspan><tspan class="type3-6"> </tspan><tspan class="type3-7">t</tspan><tspan class="type3-8">r</tspan><tspan class="type3-9">i</tspan><tspan class="type3-10">g</tspan><tspan class="type3-11">g</tspan><tspan class="type3-12">e</tspan><tspan class="type3-13">r</tspan><tspan class="type3-14"> </tspan><tspan class="type3-15">a</tspan><tspan class="type3-16">r</tspan><tspan class="type3-17">e</tspan><tspan class="type3-18">a</tspan><tspan class="type3-19"> </tspan><tspan class="type3-20">u</tspan><tspan class="type3-21">n</tspan><tspan class="type3-22">d</tspan><tspan class="type3-23">e</tspan><tspan class="type3-24">r</tspan></text><text x="64" y="110" class="prompt" font-size="40" xml:space="preserve"><tspan class="type3-26">t</tspan><tspan class="type3-27">h</tspan><tspan class="type3-28">e</tspan><tspan class="type3-29"> </tspan><tspan class="type3-30">s</tspan><tspan class="type3-31">p</tspan><tspan class="type3-32">a</tspan><tspan class="type3-33">w</tspan><tspan class="type3-34">n</tspan> <tspan class="type3-35">p</tspan><tspan class="type3-36">o</tspan><tspan class="type3-37">i</tspan><tspan class="type3-38">n</tspan><tspan class="type3-39">t</tspan><tspan class="type3-40">.</tspan></text>
+</g>
+<g class="outcome3"><text x="18" y="183" class="marker" font-size="40" xml:space="preserve">•</text><text x="64" y="183" class="reply" font-size="40" xml:space="preserve">Added an Area2D named</text><text x="64" y="234" class="reply" font-size="40" xml:space="preserve">Trigger.</text></g>
+<g class="delta3"><text x="64" y="294" class="result" font-size="30" xml:space="preserve">SpawnPoint → Trigger</text></g>
+</g><g class="frame f4" aria-hidden="true">
+<g class="question4">
+<rect x="0" y="12" width="720" height="119" fill="#424750"/>
+<text x="18" y="59" class="marker" font-size="40" xml:space="preserve">&gt;</text><text x="64" y="59" class="prompt" font-size="40" xml:space="preserve"><tspan class="type4-1">R</tspan><tspan class="type4-2">e</tspan><tspan class="type4-3">n</tspan><tspan class="type4-4">a</tspan><tspan class="type4-5">m</tspan><tspan class="type4-6">e</tspan><tspan class="type4-7"> </tspan><tspan class="type4-8">t</tspan><tspan class="type4-9">h</tspan><tspan class="type4-10">e</tspan><tspan class="type4-11"> </tspan><tspan class="type4-12">s</tspan><tspan class="type4-13">p</tspan><tspan class="type4-14">a</tspan><tspan class="type4-15">w</tspan><tspan class="type4-16">n</tspan><tspan class="type4-17"> </tspan><tspan class="type4-18">p</tspan><tspan class="type4-19">o</tspan><tspan class="type4-20">i</tspan><tspan class="type4-21">n</tspan><tspan class="type4-22">t</tspan><tspan class="type4-23"> </tspan><tspan class="type4-24">t</tspan><tspan class="type4-25">o</tspan></text><text x="64" y="110" class="prompt" font-size="40" xml:space="preserve"><tspan class="type4-27">E</tspan><tspan class="type4-28">a</tspan><tspan class="type4-29">s</tspan><tspan class="type4-30">t</tspan><tspan class="type4-31">S</tspan><tspan class="type4-32">p</tspan><tspan class="type4-33">a</tspan><tspan class="type4-34">w</tspan><tspan class="type4-35">n</tspan><tspan class="type4-36">.</tspan></text>
+</g>
+<g class="outcome4"><text x="18" y="183" class="marker" font-size="40" xml:space="preserve">•</text><text x="64" y="183" class="reply" font-size="40" xml:space="preserve">Renamed the marker to</text><text x="64" y="234" class="reply" font-size="40" xml:space="preserve">EastSpawn.</text></g>
+<g class="delta4"><text x="64" y="294" class="result" font-size="30" xml:space="preserve">SpawnPoint → EastSpawn</text></g>
+</g><g class="frame f5" aria-hidden="true">
+<g class="question5">
+<rect x="0" y="12" width="720" height="119" fill="#424750"/>
+<text x="18" y="59" class="marker" font-size="40" xml:space="preserve">&gt;</text><text x="64" y="59" class="prompt" font-size="40" xml:space="preserve"><tspan class="type5-1">V</tspan><tspan class="type5-2">e</tspan><tspan class="type5-3">r</tspan><tspan class="type5-4">i</tspan><tspan class="type5-5">f</tspan><tspan class="type5-6">y</tspan><tspan class="type5-7"> </tspan><tspan class="type5-8">t</tspan><tspan class="type5-9">h</tspan><tspan class="type5-10">e</tspan><tspan class="type5-11"> </tspan><tspan class="type5-12">s</tspan><tspan class="type5-13">p</tspan><tspan class="type5-14">a</tspan><tspan class="type5-15">w</tspan><tspan class="type5-16">n</tspan><tspan class="type5-17"> </tspan><tspan class="type5-18">p</tspan><tspan class="type5-19">o</tspan><tspan class="type5-20">s</tspan><tspan class="type5-21">i</tspan><tspan class="type5-22">t</tspan><tspan class="type5-23">i</tspan><tspan class="type5-24">o</tspan><tspan class="type5-25">n</tspan></text><text x="64" y="110" class="prompt" font-size="40" xml:space="preserve"><tspan class="type5-27">a</tspan><tspan class="type5-28">n</tspan><tspan class="type5-29">d</tspan> <tspan class="type5-30">t</tspan><tspan class="type5-31">r</tspan><tspan class="type5-32">i</tspan><tspan class="type5-33">g</tspan><tspan class="type5-34">g</tspan><tspan class="type5-35">e</tspan><tspan class="type5-36">r</tspan><tspan class="type5-37"> </tspan><tspan class="type5-38">p</tspan><tspan class="type5-39">a</tspan><tspan class="type5-40">t</tspan><tspan class="type5-41">h</tspan><tspan class="type5-42">.</tspan></text>
+</g>
+<g class="outcome5"><text x="18" y="183" class="marker" font-size="40" xml:space="preserve">•</text><text x="64" y="183" class="reply" font-size="40" xml:space="preserve">The moved marker still owns</text><text x="64" y="234" class="reply" font-size="40" xml:space="preserve">Trigger.</text></g>
+<g class="delta5"><text x="64" y="294" class="result" font-size="30" xml:space="preserve">(128, 64) · EastSpawn/Trigger</text></g>
 </g>
 </svg>

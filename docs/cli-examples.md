@@ -6,7 +6,7 @@ Install the CLI and C# add-on using the [README setup](../README.md#quickstart).
 
 ## Claude Code via Bash
 
-![Claude Code-style workflow replay](assets/cli-claude-code.svg)
+![Claude Code-style workflow replay](assets/claude-code-terminal.svg)
 
 Illustrated from an actual Claude Code session. The prompts are verbatim and the replies summarize verified CLI results.
 
