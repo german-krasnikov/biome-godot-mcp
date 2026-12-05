@@ -43,6 +43,7 @@ class TestServerRegistration:
         register_all(mcp, bridge)
         assert len(registered) == 126, f"Expected 126 tools, got {len(registered)}"
 
+    @pytest.mark.dsl_compiler
     def test_tool_names_match_dsl(self):
         from godot_mcp.tools._generated_server import register_all
         mcp = MagicMock()

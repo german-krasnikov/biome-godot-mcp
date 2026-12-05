@@ -96,20 +96,11 @@ def check_mode(biome: Path, out_dir: Path, router_out: Path,
 
 def _write_lock(out_dir: Path, router_out: Path, dsl_dir: Path) -> None:
     """Write dsl/content-lock.json with SHA256 of generated files."""
-    import hashlib
     import json
 
-    # Collect targets: all generated files
-    targets = {}
-    for path in sorted(out_dir.glob("_generated_*.py")):
-        rel = str(path.relative_to(dsl_dir.parent))
-        targets[rel] = "sha256:" + hashlib.sha256(path.read_bytes()).hexdigest()
-    for path in sorted(router_out.glob("*.g.cs")):
-        rel = str(path.relative_to(dsl_dir.parent))
-        targets[rel] = "sha256:" + hashlib.sha256(path.read_bytes()).hexdigest()
+    from check_content_lock import content_lock
 
-    lock = {"schema": 1, "sources": {"dsl/godot-tools.biome": "sha256:" + hashlib.sha256(
-        (dsl_dir / "godot-tools.biome").read_bytes()).hexdigest()}, "targets": targets}
+    lock = content_lock(dsl_dir, out_dir, router_out)
     lock_path = dsl_dir / "content-lock.json"
     lock_path.write_bytes(json.dumps(lock, indent=2).encode("utf-8") + b"\n")
     print(f"  → {lock_path}")
