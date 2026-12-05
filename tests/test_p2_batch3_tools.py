@@ -1,4 +1,4 @@
-"""TDD tests for P2 batch-3 tools: animation_player, particle_system, environment,
+"""TDD tests for P2 batch-3 tools: animation_player, restart_particles, environment,
 rescan_filesystem, scene_diff, fingerprint.
 """
 import sys
@@ -64,46 +64,15 @@ class TestAnimationPlayer:
         assert "idle" in result
 
 
-# ── particle_system ───────────────────────────────────────────────────────────
+# ── restart_particles ─────────────────────────────────────────────────────────
 
-class TestParticleSystem:
-    async def test_sends_particle_system_cmd(self):
+class TestRestartParticles:
+    async def test_sends_restart_only_with_address(self):
         from godot_mcp.tools import particles as m
-        b = _bridge({"ok": True, "data": "emitting: True"})
-        m.register(b)
-        await m.particle_system("/root/Particles")
-        assert b.send.call_args[0][0] == "particle_system"
-
-    async def test_default_action_is_get(self):
-        from godot_mcp.tools import particles as m
-        b = _bridge({"ok": True, "data": ""})
-        m.register(b)
-        await m.particle_system("/root/Particles")
-        assert b.send.call_args[0][1]["action"] == "get"
-
-    async def test_forwards_path(self):
-        from godot_mcp.tools import particles as m
-        b = _bridge({"ok": True, "data": ""})
-        m.register(b)
-        await m.particle_system("/root/Fire")
-        assert b.send.call_args[0][1]["path"] == "/root/Fire"
-
-    async def test_forwards_set_action_param_value(self):
-        from godot_mcp.tools import particles as m
-        b = _bridge({"ok": True, "data": "amount = 200"})
-        m.register(b)
-        await m.particle_system("/root/Particles", action="set", param="amount", value="200")
-        args = b.send.call_args[0][1]
-        assert args["action"] == "set"
-        assert args["param"] == "amount"
-        assert args["value"] == "200"
-
-    async def test_returns_data(self):
-        from godot_mcp.tools import particles as m
-        b = _bridge({"ok": True, "data": "emitting: True\namount: 100"})
-        m.register(b)
-        result = await m.particle_system("/root/Particles")
-        assert "emitting" in result
+        bridge = _bridge({"ok": True, "data": "restarted"})
+        m.register(bridge)
+        assert await m.restart_particles("/root/Particles") == "restarted"
+        bridge.send.assert_awaited_once_with("restart_particles", {"path": "/root/Particles"})
 
 
 # ── environment ───────────────────────────────────────────────────────────────
@@ -252,7 +221,7 @@ class TestDslRegistration:
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
         new_tools = {
-            "animation_player", "particle_system", "environment",
+            "animation_player", "restart_particles", "environment",
             "rescan_filesystem", "scene_diff", "fingerprint",
         }
         for name in new_tools:
@@ -268,11 +237,11 @@ class TestDslRegistration:
         assert '"scene_diff"' not in text
 
     def test_forward_tools_in_router(self):
-        """animation_player, particle_system, environment, rescan_filesystem, fingerprint must be in router."""
+        """animation_player, restart_particles, environment, rescan_filesystem, fingerprint must be in router."""
         path = (
             Path(__file__).parent.parent
             / "godot-plugin" / "addons" / "biome_mcp" / "Generated" / "CommandRouter.g.cs"
         )
         text = path.read_text()
-        for name in ("animation_player", "particle_system", "environment", "rescan_filesystem", "fingerprint"):
+        for name in ("animation_player", "restart_particles", "environment", "rescan_filesystem", "fingerprint"):
             assert f'"{name}"' in text, f"{name} missing from C# router"

@@ -356,14 +356,14 @@ class TestBatchExecuteAtomic:
         from godot_mcp.tools import batch as m
         b = _bridge({"ok": True, "data": ""})
         m.register(b)
-        await m.batch_execute_atomic("op1,op2")
-        assert b.send.call_args[0][1]["ops"] == "op1,op2"
+        await m.batch_execute_atomic('["get_scene_tree","set_transform"]')
+        assert b.send.call_args[0][1]["ops"] == "get_scene_tree,move_node_transform"
 
     async def test_returns_data(self):
         from godot_mcp.tools import batch as m
         b = _bridge({"ok": True, "data": "[1] ok:created\n[2] ok:moved"})
         m.register(b)
-        result = await m.batch_execute_atomic("create_node,move_node_transform")
+        result = await m.batch_execute_atomic("create_node,set_transform")
         assert "[1]" in result or "created" in result
 
 
@@ -441,7 +441,7 @@ class TestDslRegistration:
         new_tools = {
             "scan_scene", "render_probe", "debug_draw", "script_patch",
             "compare_screenshots", "simulate_input", "export_project",
-            "doctor_extended", "ui_snapshot", "batch_execute_atomic",
+            "doctor_extended", "ui_snapshot", "execute_batch_atomic",
             "runtime_get_property", "get_project_statistics",
         }
         for name in new_tools:

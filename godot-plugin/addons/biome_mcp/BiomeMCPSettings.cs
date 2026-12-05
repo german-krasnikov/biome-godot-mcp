@@ -57,6 +57,10 @@ public static class BiomeMCPSettings
     {
         if (!IsValidToolName(toolName)) return false;
         var key = Prefix + "tools/" + toolName;
+        if (ProjectSettings.HasSetting(key)) return (bool)ProjectSettings.GetSetting(key);
+        var previous = ToolRoster.PreviousPreferenceKey(toolName);
+        if (previous == null) return true;
+        key = Prefix + "tools/" + previous;
         return !ProjectSettings.HasSetting(key) || (bool)ProjectSettings.GetSetting(key);
     }
 

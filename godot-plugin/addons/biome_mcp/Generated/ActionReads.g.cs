@@ -6,7 +6,6 @@ public static class ActionReads
     public static bool IsRead(string cmd, string action) => cmd switch
     {
         "animation_player" => action is "get",
-        "particle_system" => action is "get",
         "environment" => action is "get",
         "shader_manage" => action is "get" or "validate",
         "audio_bus" => action is "get" or "list",

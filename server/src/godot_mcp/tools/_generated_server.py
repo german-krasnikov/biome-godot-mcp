@@ -146,7 +146,7 @@ def register_all(mcp, bridge):
         return _r if isinstance(_r, ToolResult) else mcp_tool_result(_r)
 
     @mcp.tool(output_schema=None)
-    async def set_property(path: str, prop: str, value: str) -> str | ToolResult:
+    async def set_node_property(path: str, prop: str, value: str) -> str | ToolResult:
         """Set a property on a node."""
         _r = await objects.set_property(path=path, prop=prop, value=value)
         return _r if isinstance(_r, ToolResult) else mcp_tool_result(_r)
@@ -200,7 +200,7 @@ def register_all(mcp, bridge):
         return _r if isinstance(_r, ToolResult) else mcp_tool_result(_r)
 
     @mcp.tool(output_schema=None)
-    async def move_node_transform(path: str, position: str = '', rotation: str = '', scale: str = '') -> str | ToolResult:
+    async def set_transform(path: str, position: str = '', rotation: str = '', scale: str = '') -> str | ToolResult:
         """Set position/rotation/scale on a 2D or 3D node."""
         _r = await transform.move_node_transform(path=path, position=position, rotation=rotation, scale=scale)
         return _r if isinstance(_r, ToolResult) else mcp_tool_result(_r)
@@ -218,19 +218,19 @@ def register_all(mcp, bridge):
         return _r if isinstance(_r, ToolResult) else mcp_tool_result(_r)
 
     @mcp.tool(output_schema=None)
-    async def get_console(count: int = 50) -> str | ToolResult:
+    async def get_console_logs(count: int = 50) -> str | ToolResult:
         """Get the last N console log entries from Godot."""
         _r = await console.get_console(count=count)
         return _r if isinstance(_r, ToolResult) else mcp_tool_result(_r)
 
     @mcp.tool(output_schema=None)
-    async def console_mark(label: str = '') -> str | ToolResult:
+    async def mark_console(label: str = '') -> str | ToolResult:
         """Create a console watermark. Returns mark_id."""
         _r = await console.console_mark(label=label)
         return _r if isinstance(_r, ToolResult) else mcp_tool_result(_r)
 
     @mcp.tool(output_schema=None)
-    async def get_console_since(mark_id: str, count: int = 500) -> str | ToolResult:
+    async def get_console_logs_since(mark_id: str, count: int = 500) -> str | ToolResult:
         """Get console entries after a watermark."""
         _r = await console.get_console_since(mark_id=mark_id, count=count)
         return _r if isinstance(_r, ToolResult) else mcp_tool_result(_r)
@@ -254,7 +254,7 @@ def register_all(mcp, bridge):
         return _r if isinstance(_r, ToolResult) else mcp_tool_result(_r)
 
     @mcp.tool(output_schema=None)
-    async def godot_batch(ops: list) -> str | ToolResult:
+    async def execute_batch(ops: list) -> str | ToolResult:
         """Execute multiple commands in one round-trip."""
         _r = await batch.batch(ops=ops)
         return _r if isinstance(_r, ToolResult) else mcp_tool_result(_r)
@@ -266,13 +266,13 @@ def register_all(mcp, bridge):
         return _r if isinstance(_r, ToolResult) else mcp_tool_result(_r)
 
     @mcp.tool(output_schema=None)
-    async def wire_signal(path: str, signal: str, target_path: str, target_method: str) -> str | ToolResult:
+    async def connect_signal(path: str, signal: str, target_path: str, target_method: str) -> str | ToolResult:
         """Connect a signal on a node to a method on another node."""
         _r = await signals.wire_signal(path=path, signal=signal, target_path=target_path, target_method=target_method)
         return _r if isinstance(_r, ToolResult) else mcp_tool_result(_r)
 
     @mcp.tool(output_schema=None)
-    async def get_signal_connections(path: str, signal: str) -> str | ToolResult:
+    async def get_connections(path: str, signal: str) -> str | ToolResult:
         """Get all connections for the named signal on the node at path."""
         _r = await signals.get_signal_connections(path=path, signal=signal)
         return _r if isinstance(_r, ToolResult) else mcp_tool_result(_r)
@@ -428,13 +428,13 @@ def register_all(mcp, bridge):
         return _r if isinstance(_r, ToolResult) else mcp_tool_result(_r)
 
     @mcp.tool(output_schema=None)
-    async def play_scene(scene_path: str = '') -> str | ToolResult:
+    async def enter_play_mode(scene_path: str = '') -> str | ToolResult:
         """Start Play Mode. Empty scene_path plays the current scene."""
         _r = await play.play_scene(scene_path=scene_path)
         return _r if isinstance(_r, ToolResult) else mcp_tool_result(_r)
 
     @mcp.tool(output_schema=None)
-    async def stop_scene() -> str | ToolResult:
+    async def exit_play_mode() -> str | ToolResult:
         """Stop Play Mode."""
         _r = await play.stop_scene()
         return _r if isinstance(_r, ToolResult) else mcp_tool_result(_r)
@@ -458,7 +458,7 @@ def register_all(mcp, bridge):
         return _r if isinstance(_r, ToolResult) else mcp_tool_result(_r)
 
     @mcp.tool(output_schema=None)
-    async def undo_last() -> str | ToolResult:
+    async def undo() -> str | ToolResult:
         """Undo the last editor action."""
         _r = await editor.undo_last()
         return _r if isinstance(_r, ToolResult) else mcp_tool_result(_r)
@@ -536,9 +536,9 @@ def register_all(mcp, bridge):
         return _r if isinstance(_r, ToolResult) else mcp_tool_result(_r)
 
     @mcp.tool(output_schema=None)
-    async def particle_system(path: str, action: str = 'get', param: str = '', value: str = '') -> str | ToolResult:
-        """Control GPUParticles2D/3D: get params, set param, restart, stop."""
-        _r = await particles.particle_system(path=path, action=action, param=param, value=value)
+    async def restart_particles(path: str) -> str | ToolResult:
+        """Restart an addressed particle system."""
+        _r = await particles.restart_particles(path=path)
         return _r if isinstance(_r, ToolResult) else mcp_tool_result(_r)
 
     @mcp.tool(output_schema=None)
@@ -620,7 +620,7 @@ def register_all(mcp, bridge):
         return _r if isinstance(_r, ToolResult) else mcp_tool_result(_r)
 
     @mcp.tool(output_schema=None)
-    async def batch_execute_atomic(ops: str) -> str | ToolResult:
+    async def execute_batch_atomic(ops: str) -> str | ToolResult:
         """Execute multiple commands atomically; undo all on first error."""
         _r = await batch.batch_execute_atomic(ops=ops)
         return _r if isinstance(_r, ToolResult) else mcp_tool_result(_r)
@@ -776,7 +776,7 @@ def register_all(mcp, bridge):
         return _r if isinstance(_r, ToolResult) else mcp_tool_result(_r)
 
     @mcp.tool(output_schema=None)
-    async def sync_godot(timeout: float = 60.0) -> str | ToolResult:
+    async def sync_compilation(timeout: float = 60.0) -> str | ToolResult:
         """Build C# project and reload assembly — Godot equivalent of sync_unity."""
         _r = await sync.sync_godot(timeout=timeout)
         return _r if isinstance(_r, ToolResult) else mcp_tool_result(_r)
@@ -806,49 +806,49 @@ def register_all(mcp, bridge):
         return _r if isinstance(_r, ToolResult) else mcp_tool_result(_r)
 
     @mcp.tool(output_schema=None)
-    async def get_vfx(path: str) -> str | ToolResult:
+    async def get_particle_system(path: str) -> str | ToolResult:
         """Get particle system properties."""
         _r = await particles.get_vfx(path=path)
         return _r if isinstance(_r, ToolResult) else mcp_tool_result(_r)
 
     @mcp.tool(output_schema=None)
-    async def set_vfx(path: str, prop: str, value: str) -> str | ToolResult:
+    async def set_particle_property(path: str, prop: str, value: str) -> str | ToolResult:
         """Set a particle system property."""
         _r = await particles.set_vfx(path=path, prop=prop, value=value)
         return _r if isinstance(_r, ToolResult) else mcp_tool_result(_r)
 
     @mcp.tool(output_schema=None)
-    async def play_vfx(path: str) -> str | ToolResult:
+    async def play_particles(path: str) -> str | ToolResult:
         """Start emitting particles."""
         _r = await particles.play_vfx(path=path)
         return _r if isinstance(_r, ToolResult) else mcp_tool_result(_r)
 
     @mcp.tool(output_schema=None)
-    async def stop_vfx(path: str) -> str | ToolResult:
+    async def stop_particles(path: str) -> str | ToolResult:
         """Stop emitting particles."""
         _r = await particles.stop_vfx(path=path)
         return _r if isinstance(_r, ToolResult) else mcp_tool_result(_r)
 
     @mcp.tool(output_schema=None)
-    async def list_timeline_tracks(path: str, animation: str) -> str | ToolResult:
+    async def list_tracks(path: str, animation: str) -> str | ToolResult:
         """List tracks in an animation."""
         _r = await animation.list_timeline_tracks(path=path, animation=animation)
         return _r if isinstance(_r, ToolResult) else mcp_tool_result(_r)
 
     @mcp.tool(output_schema=None)
-    async def add_timeline_track(path: str, animation: str, type: str, target: str) -> str | ToolResult:
+    async def add_track(path: str, animation: str, type: str, target: str) -> str | ToolResult:
         """Add a track to an animation."""
         _r = await animation.add_timeline_track(path=path, animation=animation, type=type, target=target)
         return _r if isinstance(_r, ToolResult) else mcp_tool_result(_r)
 
     @mcp.tool(output_schema=None)
-    async def set_timeline_key(path: str, animation: str, track: int, time: float, value: str) -> str | ToolResult:
+    async def set_keyframe(path: str, animation: str, track: int, time: float, value: str) -> str | ToolResult:
         """Set a keyframe on a track."""
         _r = await animation.set_timeline_key(path=path, animation=animation, track=track, time=time, value=value)
         return _r if isinstance(_r, ToolResult) else mcp_tool_result(_r)
 
     @mcp.tool(output_schema=None)
-    async def get_timeline_keys(path: str, animation: str, track: int) -> str | ToolResult:
+    async def get_keyframes(path: str, animation: str, track: int) -> str | ToolResult:
         """Get keyframes from a track."""
         _r = await animation.get_timeline_keys(path=path, animation=animation, track=track)
         return _r if isinstance(_r, ToolResult) else mcp_tool_result(_r)

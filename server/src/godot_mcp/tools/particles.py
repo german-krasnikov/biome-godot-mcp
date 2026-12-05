@@ -7,14 +7,9 @@ def register(bridge) -> None:
     _bridge = bridge
 
 
-async def particle_system(path: str, action: str = "get", param: str = "", value: str = "") -> str:
-    """Control a GPUParticles2D/3D node: get params, set a param, restart, or stop."""
-    result = await _bridge.send("particle_system", {
-        "path": path,
-        "action": action,
-        "param": param,
-        "value": value,
-    })
+async def restart_particles(path: str) -> str:
+    """Restart a selected native particle system."""
+    result = await _bridge.send("restart_particles", {"path": path})
     return result.get("data", "")
 
 

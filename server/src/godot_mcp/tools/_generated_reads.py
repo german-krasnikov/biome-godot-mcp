@@ -4,7 +4,6 @@
 # Read-only actions for multi-action tools
 ACTION_READS: dict = {
     'animation_player': {'get'},
-    'particle_system': {'get'},
     'environment': {'get'},
     'shader_manage': {'get', 'validate'},
     'audio_bus': {'get', 'list'},

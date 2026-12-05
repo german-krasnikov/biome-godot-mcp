@@ -1,4 +1,7 @@
 using System.Text;
+using System.Text.Encodings.Web;
+using System.Text.Json;
+using System.Text.Json.Nodes;
 
 /// <summary>Executes multiple commands in one round-trip. Runs on Godot main thread.</summary>
 public static class BatchCommand
@@ -14,48 +17,39 @@ public static class BatchCommand
         };
     }
 
+    private static readonly JsonSerializerOptions WireOptions = new()
+    {
+        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+    };
+
     private static string BatchNormal(string id, string json)
     {
-        // Try full-payload ops first (array of JSON objects with cmd+args)
-        var opsJson = JsonHelper.ExtractJsonArray(json, "ops");
-        if (opsJson.Length > 0 && opsJson[0].Contains("\"cmd\""))
-            return RunOps(id, opsJson);
-
-        // Fallback: string array of command names only
-        var ops = JsonHelper.ExtractStringArray(json, "ops");
-        if (ops.Length == 0)
+        var request = JsonNode.Parse(json)!.AsObject();
+        var args = request["args"] as JsonObject ?? request;
+        if (args["ops"] is not JsonArray ops || ops.Count == 0)
             return JsonHelper.Ok(id, "(no ops)");
 
         var sb = new StringBuilder();
-        for (int i = 0; i < ops.Length; i++)
+        for (int i = 0; i < ops.Count; i++)
         {
-            var opJson  = $"{{\"cmd\":\"{JsonHelper.EscapeString(ops[i])}\",\"id\":\"b{i + 1}\"}}";
-            var result  = CommandRouter.Dispatch(opJson);
-            var ok      = result.Contains("\"ok\":true");
-            var payload = ok
-                ? JsonHelper.ExtractString(result, "data")
-                : JsonHelper.ExtractString(result, "err");
-            if (sb.Length > 0) sb.Append('\n');
-            sb.Append($"[{i + 1}] {(ok ? "ok" : "err")}:{payload}");
-        }
-        return JsonHelper.Ok(id, sb.ToString());
-    }
-
-    private static string RunOps(string id, string[] opsJson)
-    {
-        var sb = new StringBuilder();
-        for (int i = 0; i < opsJson.Length; i++)
-        {
-            var opStr  = opsJson[i];
-            // Inject batch sub-id if missing
-            if (!opStr.Contains("\"id\""))
-                opStr = opStr[..^1] + $",\"id\":\"b{i + 1}\"}}";
-            var result  = CommandRouter.Dispatch(opStr);
-            var ok      = result.Contains("\"ok\":true");
-            var payload = ok
-                ? JsonHelper.ExtractString(result, "data")
-                : JsonHelper.ExtractString(result, "err");
-            if (sb.Length > 0) sb.Append('\n');
+            if (i > 0) sb.Append('\n');
+            var op = ops[i] as JsonObject;
+            if (ops[i] is JsonValue value && value.TryGetValue<string>(out var name))
+                op = new JsonObject { ["cmd"] = name };
+            if (op?["_public_rejection"] is JsonValue rejection && rejection.TryGetValue<string>(out var reason))
+            {
+                sb.Append($"[{i + 1}] err:{reason}");
+                continue;
+            }
+            if (op?["cmd"] is not JsonValue cmd || !cmd.TryGetValue<string>(out _))
+            {
+                sb.Append($"[{i + 1}] err:Missing operation command");
+                continue;
+            }
+            op["id"] ??= $"b{i + 1}";
+            var result = CommandRouter.Dispatch(op.ToJsonString(WireOptions));
+            var ok = result.Contains("\"ok\":true");
+            var payload = JsonHelper.ExtractString(result, ok ? "data" : "err");
             sb.Append($"[{i + 1}] {(ok ? "ok" : "err")}:{payload}");
         }
         return JsonHelper.Ok(id, sb.ToString());

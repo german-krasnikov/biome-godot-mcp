@@ -1,29 +1,38 @@
 using System;
+using System.Collections.Generic;
+using System.Globalization;
 using System.Text;
 using Godot;
 
-/// <summary>GPUParticles2D/3D control: get params, set param, restart, stop.</summary>
+/// <summary>Reads and edits native GPU/CPU particle nodes without string-typed writes.</summary>
 public static class ParticleCommands
 {
-    private static readonly string[] _watchedProps = {
-        "emitting", "amount", "lifetime", "one_shot", "preprocess",
-        "speed_scale", "explosiveness", "randomness", "visibility_aabb",
+    private static readonly string[] Watched =
+    {
+        "emitting", "amount", "lifetime", "one_shot", "preprocess", "speed_scale",
+        "explosiveness", "randomness", "visibility_aabb", "visibility_rect",
     };
 
     public static string Handle(string json)
     {
-        var id  = JsonHelper.ExtractString(json, "id");
+        var id = JsonHelper.ExtractString(json, "id");
         var cmd = JsonHelper.ExtractString(json, "cmd");
         try
         {
+            var path = JsonHelper.ExtractString(json, "path");
+            var node = NodeHelper.FindByPath(path);
+            if (node == null) return JsonHelper.Error(id, $"Node not found: {path}");
+            if (node is not (GpuParticles2D or GpuParticles3D or CpuParticles2D or CpuParticles3D))
+                return JsonHelper.Error(id, $"Node is not a GPU or CPU particle system: {path}");
+
             return cmd switch
             {
-                "particle_system" => ParticleSystem(id, json),
-                "get_vfx"         => GetVfx(id, json),
-                "set_vfx"         => SetVfx(id, json),
-                "play_vfx"        => PlayVfx(id, json),
-                "stop_vfx"        => StopVfx(id, json),
-                _                 => JsonHelper.Error(id, $"Unknown particle cmd: {cmd}"),
+                "get_vfx" => JsonHelper.Ok(id, Describe(node)),
+                "set_vfx" => JsonHelper.Ok(id, SetParameter(node, json)),
+                "play_vfx" => JsonHelper.Ok(id, SetEmitting(node, true)),
+                "stop_vfx" => JsonHelper.Ok(id, SetEmitting(node, false)),
+                "restart_particles" => JsonHelper.Ok(id, Restart(node)),
+                _ => JsonHelper.Error(id, $"Unknown particle command: {cmd}"),
             };
         }
         catch (Exception ex)
@@ -32,116 +41,129 @@ public static class ParticleCommands
         }
     }
 
-    private static string GetVfx(string id, string json)
+    private static string Describe(Node node)
     {
-        var path = JsonHelper.ExtractString(json, "path");
-        var node = NodeHelper.FindByPath(path);
-        if (node == null) return JsonHelper.Error(id, $"Node not found: {path}");
-        return GetParams(id, node);
-    }
-
-    private static string SetVfx(string id, string json)
-    {
-        var path  = JsonHelper.ExtractString(json, "path");
-        var param = JsonHelper.ExtractString(json, "prop");
-        var value = JsonHelper.ExtractString(json, "value");
-        var node  = NodeHelper.FindByPath(path);
-        if (node == null) return JsonHelper.Error(id, $"Node not found: {path}");
-        return SetParam(id, node, param, value);
-    }
-
-    private static string PlayVfx(string id, string json)
-    {
-        var path = JsonHelper.ExtractString(json, "path");
-        var node = NodeHelper.FindByPath(path);
-        if (node == null) return JsonHelper.Error(id, $"Node not found: {path}");
-        var oldVal = node.Get("emitting");
-        var ur = PluginContext.GetUndoRedo();
-        if (ur != null)
+        var names = new HashSet<string>();
+        foreach (var property in node.GetPropertyList())
+            names.Add(property["name"].AsString());
+        var result = new StringBuilder();
+        foreach (var property in Watched)
         {
-            ur.CreateAction("BiomeMCP: Play VFX");
-            ur.AddDoProperty(node, "emitting", Variant.From(true));
-            ur.AddUndoProperty(node, "emitting", oldVal);
-            ur.CommitAction();
+            if (!names.Contains(property)) continue;
+            if (result.Length > 0) result.Append('\n');
+            result.Append($"{property}: {node.Get(property)}");
         }
-        else node.Set("emitting", true);
-        return JsonHelper.Ok(id, "emitting");
+        return result.ToString();
     }
 
-    private static string StopVfx(string id, string json)
+    private static string SetParameter(Node node, string json)
     {
-        var path = JsonHelper.ExtractString(json, "path");
-        var node = NodeHelper.FindByPath(path);
-        if (node == null) return JsonHelper.Error(id, $"Node not found: {path}");
-        return StopParticles(id, node);
-    }
-
-    private static string ParticleSystem(string id, string json)
-    {
-        var path   = JsonHelper.ExtractString(json, "path");
-        var action = JsonHelper.ExtractString(json, "action");
-        var param  = JsonHelper.ExtractString(json, "param");
-        var value  = JsonHelper.ExtractString(json, "value");
-
-        var node = NodeHelper.FindByPath(path);
-        if (node == null) return JsonHelper.Error(id, $"Node not found: {path}");
-
-        return action switch
+        var name = JsonHelper.ExtractString(json, "prop");
+        var input = JsonHelper.ExtractString(json, "value");
+        foreach (var property in node.GetPropertyList())
         {
-            "get"     => GetParams(id, node),
-            "set"     => SetParam(id, node, param, value),
-            "restart" => RestartParticles(id, node),
-            "stop"    => StopParticles(id, node),
-            _         => JsonHelper.Error(id, $"Unknown action: {action}"),
-        };
-    }
-
-    private static string GetParams(string id, Node node)
-    {
-        var sb = new StringBuilder();
-        foreach (var prop in _watchedProps)
-        {
-            var val = node.Get(prop);
-            if (sb.Length > 0) sb.Append('\n');
-            sb.Append($"{prop}: {val}");
+            if (property["name"].AsString() != name) continue;
+            var oldValue = node.Get(name);
+            var newValue = ParseValue(name, oldValue.VariantType, input);
+            ValidateRange(name, property, newValue);
+            ChangeProperty(node, name, oldValue, newValue);
+            return $"{name} = {node.Get(name)}";
         }
-        return JsonHelper.Ok(id, sb.Length > 0 ? sb.ToString() : "(no properties)");
+        throw new ArgumentException($"Unknown particle property: {name}");
     }
 
-    private static string SetParam(string id, Node node, string param, string value)
+    private static Variant ParseValue(string name, Variant.Type type, string input)
     {
-        if (string.IsNullOrEmpty(param)) return JsonHelper.Error(id, "param is required for set");
-        var oldVal = node.Get(param);
-        var ur = PluginContext.GetUndoRedo();
-        if (ur != null)
+        switch (type)
         {
-            ur.CreateAction($"BiomeMCP: Set particle {param}");
-            ur.AddDoProperty(node, param, Variant.From(value));
-            ur.AddUndoProperty(node, param, oldVal);
-            ur.CommitAction();
+            case Variant.Type.Bool:
+                if (bool.TryParse(input, out var flag)) return Variant.From(flag);
+                break;
+            case Variant.Type.Int:
+                if (long.TryParse(input, NumberStyles.Integer, CultureInfo.InvariantCulture, out var integer))
+                    return Variant.From(integer);
+                break;
+            case Variant.Type.Float:
+                if (ParseNumber(input, out var number)) return Variant.From(number);
+                break;
+            case Variant.Type.Rect2:
+            {
+                var values = ParseFloats(input, 4);
+                if (values != null) return Variant.From(new Rect2(values[0], values[1], values[2], values[3]));
+                break;
+            }
+            case Variant.Type.Aabb:
+            {
+                var values = ParseFloats(input, 6);
+                if (values != null)
+                    return Variant.From(new Aabb(new Vector3(values[0], values[1], values[2]),
+                                                 new Vector3(values[3], values[4], values[5])));
+                break;
+            }
+            default:
+                throw new ArgumentException($"Particle property {name} has unsupported type {type}");
         }
-        else node.Set(param, value);
-        return JsonHelper.Ok(id, $"{param} = {value}");
+        throw new ArgumentException($"Invalid {type} value for particle property {name}: {input}");
     }
 
-    private static string RestartParticles(string id, Node node)
+    private static bool ParseNumber(string text, out double number) =>
+        double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out number) && double.IsFinite(number);
+
+    private static float[]? ParseFloats(string input, int count)
+    {
+        var tokens = input.Split(',');
+        if (tokens.Length != count) return null;
+        var values = new float[count];
+        for (int i = 0; i < count; i++)
+        {
+            if (!ParseNumber(tokens[i], out var number) || !float.IsFinite((float)number))
+                return null;
+            values[i] = (float)number;
+        }
+        return values;
+    }
+
+    private static void ValidateRange(string name, Godot.Collections.Dictionary property, Variant value)
+    {
+        if (value.VariantType is not (Variant.Type.Int or Variant.Type.Float) ||
+            property["hint"].AsInt32() != (int)PropertyHint.Range) return;
+        var hint = property["hint_string"].AsString().Split(',');
+        if (hint.Length < 2 || !ParseNumber(hint[0], out var min) || !ParseNumber(hint[1], out var max)) return;
+        var number = value.AsDouble();
+        if ((number < min && !Array.Exists(hint, part => part == "or_less")) ||
+            (number > max && !Array.Exists(hint, part => part == "or_greater")))
+            throw new ArgumentException($"Particle property {name} must be in range {min}..{max}");
+    }
+
+    private static void ChangeProperty(Node node, string name, Variant oldValue, Variant newValue)
+    {
+        node.Set(name, newValue);
+        var actual = node.Get(name);
+        var equal = newValue.VariantType == Variant.Type.Float && actual.VariantType == Variant.Type.Float
+            ? Math.Abs(actual.AsDouble() - newValue.AsDouble()) <= 1e-6 * Math.Max(1, Math.Abs(newValue.AsDouble()))
+            : actual.Equals(newValue);
+        if (!equal)
+        {
+            node.Set(name, oldValue);
+            throw new ArgumentException($"Godot rejected the value for particle property {name}");
+        }
+        var undo = PluginContext.GetUndoRedo();
+        if (undo == null) return;
+        undo.CreateAction($"BiomeMCP: Set particle {name}");
+        undo.AddDoProperty(node, name, newValue);
+        undo.AddUndoProperty(node, name, oldValue);
+        undo.CommitAction(execute: false);
+    }
+
+    private static string SetEmitting(Node node, bool enabled)
+    {
+        ChangeProperty(node, "emitting", node.Get("emitting"), Variant.From(enabled));
+        return enabled ? "emitting" : "stopped";
+    }
+
+    private static string Restart(Node node)
     {
         node.Call("restart");
-        return JsonHelper.Ok(id, "restarted");
-    }
-
-    private static string StopParticles(string id, Node node)
-    {
-        var oldVal = node.Get("emitting");
-        var ur = PluginContext.GetUndoRedo();
-        if (ur != null)
-        {
-            ur.CreateAction("BiomeMCP: Stop particles");
-            ur.AddDoProperty(node, "emitting", Variant.From(false));
-            ur.AddUndoProperty(node, "emitting", oldVal);
-            ur.CommitAction();
-        }
-        else node.Set("emitting", false);
-        return JsonHelper.Ok(id, "stopped");
+        return "restarted";
     }
 }

@@ -2,6 +2,7 @@
 
 from biome_editor.engine_profile import create_engine_server, register_engine_surface
 from biome_editor.engine_response import mcp_tool_result
+from biome_editor.public_names import validate_public_catalog
 from biome_mcp.mcp.compose import forbid_extra_properties, strip_titles, truncate_descriptions
 
 from . import resources
@@ -28,6 +29,7 @@ class _MCPBridge:
 
 
 def create_server(bridge: GodotBridge | None = None, *, compact: bool = False):
+    validate_public_catalog("godot", TOOL_CATALOG)
     server = create_engine_server(
         "biome-godot-mcp",
         catalog=TOOL_CATALOG,

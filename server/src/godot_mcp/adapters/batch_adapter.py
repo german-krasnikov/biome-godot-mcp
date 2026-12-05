@@ -3,6 +3,8 @@ from __future__ import annotations
 
 from biome_editor.interfaces import IBatchSystem
 
+from ..tools.batch import batch_payload
+
 
 class GodotBatchAdapter(IBatchSystem):
 
@@ -10,4 +12,4 @@ class GodotBatchAdapter(IBatchSystem):
         self._bridge = bridge
 
     async def execute_batch(self, commands: list[dict]) -> dict:
-        return await self._bridge.send("godot_batch", {"commands": commands})
+        return await self._bridge.send("batch", batch_payload(commands))

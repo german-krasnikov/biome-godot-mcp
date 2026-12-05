@@ -20,7 +20,7 @@ class TestEffortLevels:
 
     def test_level_1_contains_essentials(self):
         from godot_mcp.tools.meta import EFFORT_LEVELS
-        essentials = {"get_scene_tree", "set_property", "godot_screenshot", "get_console", "godot_batch"}
+        essentials = {"get_scene_tree", "set_node_property", "godot_screenshot", "get_console_logs", "execute_batch"}
         assert essentials.issubset(set(EFFORT_LEVELS[1]))
 
     def test_higher_levels_include_lower(self):
@@ -32,7 +32,7 @@ class TestEffortLevels:
     def test_level_3_includes_signals(self):
         from godot_mcp.tools.meta import EFFORT_LEVELS
         assert "list_signals" in EFFORT_LEVELS[3]
-        assert "get_signal_connections" in EFFORT_LEVELS[3]
+        assert "get_connections" in EFFORT_LEVELS[3]
 
     def test_level_4_includes_testing(self):
         from godot_mcp.tools.meta import EFFORT_LEVELS

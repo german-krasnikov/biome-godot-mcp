@@ -70,6 +70,8 @@ metadata/target = ExtResource("1")
         '[node name="Twin" type="Node" parent="Left"]',
         '[node name="Right" type="Node" parent="."]',
         '[node name="Twin" type="Node" parent="Right"]',
+        '[node name="Particles" type="GPUParticles3D" parent="Left"]\nemitting = false\namount = 32',
+        '[node name="Particles" type="CPUParticles3D" parent="Right"]\nemitting = false\namount = 16',
         '[node name="Wide" type="Node" parent="."]',
         *[f'[node name="Sibling{i:03}" type="Node" parent="Wide"]' for i in range(120)],
     ]
@@ -231,7 +233,7 @@ async def check_tree_profiles(bridge, port: int):
         assert json.loads(restored["data"])["objects"][0] == {**victim, "depth": 0}
 
         batch = await client.call_tool("edit_game_tool", {
-            "tool": "godot_batch", "args": {"ops": [{"cmd": "get_scene_tree", "args": {"depth": 0}}]},
+            "tool": "execute_batch", "args": {"ops": [{"cmd": "get_scene_tree", "args": {"depth": 0}}]},
         })
         assert "[1] ok:WideTree [Node]" in batch.content[0].text
         for args, message in (
@@ -247,3 +249,7 @@ async def check_tree_profiles(bridge, port: int):
             "tool": "rename_node", "args": {"path": "/WideTree/Missing", "new_name": "Invalid"},
         }, raise_on_error=False)
         assert error.is_error and "Node not found" in error.content[0].text
+
+        from godot_live_checks import check_particle_cutover
+
+        await check_particle_cutover(client, bridge)
