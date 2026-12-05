@@ -4,6 +4,8 @@ Inspect the scene open in the Godot editor and automate editor operations with B
 
 The source checkout supports an offline tool catalog and a direct CLI path. The current default branch's [MCP stdio entry point does not start](docs/verification.md#mcp-stdio-status).
 
+[Published documentation](https://german-krasnikov.github.io/biome-godot-mcp/)
+
 ## Quickstart
 
 Install Git, Python 3.11 or later, and [uv](https://docs.astral.sh/uv/). Run these commands from a POSIX shell to install the CLI from source and list the available tools.
