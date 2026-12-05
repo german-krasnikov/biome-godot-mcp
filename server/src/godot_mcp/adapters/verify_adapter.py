@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from biome_editor.interfaces import IVerifySystem
-from biome_editor.interfaces.verify import reference_report
+from biome_editor.interfaces.verify import reference_report, verification_report
 
 
 class GodotVerifyAdapter(IVerifySystem):
@@ -20,4 +20,7 @@ class GodotVerifyAdapter(IVerifySystem):
         return await self._bridge.send("scan_scene", {})
 
     async def verify_after_change(self) -> dict:
-        return await self._bridge.send("verify_after_change", {})
+        result = await self._bridge.send("verify_after_change", {})
+        if not result.get("ok"):
+            return result
+        return verification_report(result["data"])

@@ -92,3 +92,31 @@ async def test_batch_preflight_preserves_continue_and_atomic_semantics():
     bridge.send.assert_not_awaited()
     await batch.batch_execute_atomic("get_scene_tree,get_console_logs")
     bridge.send.assert_awaited_once_with("batch_execute_atomic", {"ops": "get_scene_tree,get_console"})
+
+
+def test_nested_batch_normalizes_rows_without_promoting_private_names():
+    from godot_mcp.tools.batch import batch_payload
+
+    children = [
+        {"cmd": "get_particle_system", "args": {"path": "/Particles"}},
+        {"cmd": "get_vfx", "args": {"path": "/Particles"}},
+        {"cmd": "execute_batch", "ops": ["get_console_logs"]},
+        {"ops": "get_vfx", "args": {"ops": '["get_console_logs"]'}, "cmd": "execute_batch_atomic"},
+        {"cmd": "execute_batch_atomic", "args": {"ops": '["get_vfx"]'}},
+        {"cmd": "execute_batch", "args": {"ops": "get_vfx"}},
+    ]
+    assert batch_payload([{"cmd": "execute_batch", "args": {"ops": children}}]) == {
+        "ops": [{"cmd": "batch", "args": {"ops": [
+            {"cmd": "get_vfx", "args": {"path": "/Particles"}},
+            {"_public_rejection": "Unknown batch tool: get_vfx"},
+            {"cmd": "batch", "ops": [{"cmd": "get_console"}]},
+            {"cmd": "batch_execute_atomic", "args": {"ops": "get_console"}},
+            {"_public_rejection": "Unknown batch tool: get_vfx"},
+            {"_public_rejection": "Nested batch expects a list of operations"},
+        ]}}],
+    }
+    assert children[0]["cmd"] == "get_particle_system"
+
+    assert list(batch_payload([{"args": {"cmd": "get_vfx"}, "cmd": "get_scene_tree"}])["ops"][0]) == [
+        "cmd", "args",
+    ]

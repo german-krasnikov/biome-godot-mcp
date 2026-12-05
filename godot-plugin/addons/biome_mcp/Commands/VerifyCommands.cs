@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Text;
 using System.Text.Json;
 using Godot;
 
@@ -28,25 +27,43 @@ public static class VerifyCommands
 
     private static string VerifyAfterChange(string id)
     {
-        var errors    = CompileCommands.GetScriptErrorsText();
-        var compiling = CompileCommands.IsCompilingNow() ? "true" : "false";
-
-        var sb = new StringBuilder();
-        sb.Append($"script_errors: {errors}");
-        sb.Append($"\ncompiling: {compiling}");
-        return JsonHelper.Ok(id, sb.ToString());
+        var files = EditorInterface.Singleton.GetResourceFilesystem();
+        var root = files.GetFilesystemPath("res://");
+        var scanning = files.IsScanning();
+        var scriptErrors = CompileCommands.CollectScriptErrors(root);
+        return JsonHelper.Ok(id, JsonSerializer.Serialize(new
+        {
+            compile = new
+            {
+                compiling = scanning,
+                observed = root != null && !scanning,
+                errors = scriptErrors.Count,
+                scope = "editor GDScript resource loads (no build triggered)",
+                details = scriptErrors,
+            },
+            references = ReferenceScan(root, scanning),
+        }));
     }
 
     private static string ValidateReferences(string id)
     {
+        var files = EditorInterface.Singleton.GetResourceFilesystem();
+        return JsonHelper.Ok(id, JsonSerializer.Serialize(
+            ReferenceScan(files.GetFilesystemPath("res://"), files.IsScanning())));
+    }
+
+    private static object ReferenceScan(EditorFileSystemDirectory? root, bool scanning)
+    {
         var details = new List<string>();
-        ScanDir(EditorInterface.Singleton.GetResourceFilesystem().GetFilesystemPath("res://"), details);
-        return JsonHelper.Ok(id, JsonSerializer.Serialize(new
+        ScanDir(root, details);
+        return new
         {
             missing_refs = details.Count,
             errors = details.Count,
             details,
-        }));
+            complete = root != null && !scanning,
+            scope = "ExtResource paths in indexed .tscn and .tres files",
+        };
     }
 
     private static void ScanDir(EditorFileSystemDirectory? dir, List<string> details)

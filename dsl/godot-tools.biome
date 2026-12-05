@@ -520,7 +520,7 @@ END
 
 # ── Verify ────────────────────────────────────────────────────────────────────
 
-TOOL verify_after_change VERIFY RO "Verify the project after a mutation: script errors + compile status."
+TOOL verify_after_change VERIFY RO "Report editor compile observation and broken ExtResource references without starting a build."
   FORWARD
   HANDLER VerifyCommands
   MODULE verify

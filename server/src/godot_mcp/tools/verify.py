@@ -11,10 +11,12 @@ def register(bridge) -> None:
     _bridge = bridge
 
 
-async def verify_after_change() -> str:
-    """Check script errors + compile status after a mutation. Returns combined summary."""
-    result = await _bridge.send("verify_after_change", {})
-    return result.get("data", "")
+async def verify_after_change() -> str | dict:
+    """Report editor GDScript and resource reference observations without starting a build."""
+    report = await GodotVerifyAdapter(_bridge).verify_after_change()
+    if report.get("ok") is False:
+        return report
+    return json.dumps(report)
 
 
 async def validate_references() -> str | dict:

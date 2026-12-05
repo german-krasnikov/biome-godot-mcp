@@ -185,10 +185,11 @@ class TestVerifyAdapter:
 
     async def test_verify_after_change(self):
         from godot_mcp.adapters.verify_adapter import GodotVerifyAdapter
-        b = _make_bridge()
+        report = {"compilation": {"state": "idle"}, "references": {"missing_refs": 1, "errors": 1}}
+        b = _make_bridge({"ok": True, "data": report})
         a = GodotVerifyAdapter(b)
-        await a.verify_after_change()
-        b.send.assert_called_once()
+        assert await a.verify_after_change() == report
+        b.send.assert_awaited_once_with("verify_after_change", {})
 
 
 @pytest.mark.asyncio
