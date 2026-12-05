@@ -17,7 +17,7 @@ from fastmcp.skills.client import SkillsClientExtension
 
 
 @pytest.mark.skipif(not os.environ.get("GODOT_TEST_EDITOR"), reason="requires a Godot .NET editor")
-async def test_validate_references_in_editor(tmp_path, monkeypatch):
+async def test_validate_references_in_editor(tmp_path, tmp_path_factory, monkeypatch):
     from godot_mcp.bridge import GodotBridge
     from godot_mcp.server import mcp
     from godot_mcp.tools import verify
@@ -83,8 +83,7 @@ metadata/target = ExtResource("1")
     )
     assert build.returncode == 0, build.stdout + build.stderr
 
-    profile = tmp_path / "profile"
-    profile.mkdir()
+    profile = tmp_path_factory.mktemp("godot-profile")
     editor_env = {
         **os.environ,
         "HOME": str(profile),
