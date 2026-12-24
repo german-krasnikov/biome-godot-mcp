@@ -7,7 +7,7 @@
     "dsl/protocol.biome": "sha256:b41c208605781f30f85a46683505c41f064220964ef5c39c76b5102a7a36fc2a",
     "dsl/protocol_parser.py": "sha256:192bf49a7c28ed3535868cb8d948f4e90ac25d0db3d8561400151d43368cf476",
     "dsl/settings.biome": "sha256:50c495a5595ea1fea329fb2a8175b518e73c28ee60d1efb3070aabb17876a4ed",
-    "dsl/biome_parser.py": "sha256:d7d568d0b73daf486635adc04861f6366e5c51fb12fb6ebe94a0e9bbda316c39",
+    "dsl/biome_parser.py": "sha256:e40c66074fe204f25617f120e531656393e8b34cb7efe91c83be6392129666e6",
     "dsl/generate.py": "sha256:7b9bfc173688db1e80292b40d3e227516a02fe7bf445a9fed4c8c6fb732c5afc",
     "dsl/generate_catalog.py": "sha256:2d588c4de46b4d3549aaa3028b516b964fb378d43f3adff111082d71cbd56385",
     "dsl/generate_protocol.py": "sha256:9df158f1b0db35cf28a42577ed13aceba4fb15e022d4af9668cea2d3e518eb5f",

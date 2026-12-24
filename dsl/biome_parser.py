@@ -48,9 +48,10 @@ def parse_biome(filepath: Path | str) -> list[dict]:
     )).resolve()
     if not (cli.parent / "support" / "render-surface.mjs").is_file():
         raise RuntimeError(f"Expected the Biome DSL checkout CLI at {cli}; set BIOME_DSL_ROOT")
-    _require_checkout(cli.parent, compiler_pin)
+    core = _core_codegen()
+    core.require_toolchain(cli.parent, compiler_pin)
 
-    return _core_codegen().read_tool_catalog(filepath, _NO_DEFAULT)
+    return core.read_tool_catalog(filepath, _NO_DEFAULT)
 
 
 def retired_public_names() -> dict[str, str]:
