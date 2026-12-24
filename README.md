@@ -109,7 +109,7 @@ the C# `int` range, or finite decimal numbers. Unknown directives are errors.
 
 ```bash
 npm ci --prefix ../biome-dsl/implementations/typescript
-(cd server && uv sync --locked && uv run --locked python -m pytest ../tests -q)
+(cd server && uv sync --locked && uv run --locked python -m pytest ../tests -q -n 3 --dist worksteal)
 cli=../biome-dsl/implementations/typescript/packages/biome/src/bin.mjs
 node "$cli" lock check --project dsl
 node "$cli" generate --project dsl
