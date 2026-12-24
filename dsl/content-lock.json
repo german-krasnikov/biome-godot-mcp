@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "sources": {
-    "dsl/biome.project": "sha256:3cf9cd65daaf4d84559a72722ccd907931ef46535829772022505033cc9c92cc",
+    "dsl/biome.project": "sha256:e5fb98aa85ca6f8c93eae39a86adc6040b60448f93df81a3a30b70fac563ecd3",
     "dsl/project.lock": "sha256:1f44046f27d209cd6624662f931950b57ddb53dc4a180cb533a572122873c012",
     "dsl/godot-tools.biome": "sha256:1365f48ef0c60cd01f8f3d38a99286bce60a1f1a5868e4ee9c4fb40100db565c",
     "dsl/protocol.biome": "sha256:b41c208605781f30f85a46683505c41f064220964ef5c39c76b5102a7a36fc2a",
