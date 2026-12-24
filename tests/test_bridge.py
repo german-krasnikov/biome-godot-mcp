@@ -250,6 +250,7 @@ class TestGodotBridgeSend:
         """After MAX_RETRIES failures, ConnectionError is raised."""
         bridge = GodotBridge()
         bridge._state = BridgeState.DISCONNECTED
+        bridge._backoff_min_s = 0  # every retry still runs, without the real wait
 
         async def failing_reconnect(**kwargs):
             raise ConnectionRefusedError("no server")
