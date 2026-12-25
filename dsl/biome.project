@@ -1,5 +1,5 @@
 # biome-godot-mcp: tools, protocol, settings → Python + GDScript + C# generated files, and the published catalog table
 TOOLCHAIN 771cd77bfc9307f3ec711dc92b0046162b370a6d
-CONSTRUCTS EXT ../../biome-game-engine-core-mcp/dsl/constructs AT 371d5bb013c095566dba9871ca6539e4b2fa3f72
+CONSTRUCTS EXT ../../biome-game-engine-core-mcp/dsl/constructs AT 46ab6e3a66010e4f02a744a10ffd4ab8a9766300
 GENERATE catalog script --exec python3 {dir}/generate.py
 GENERATE md-tools render {dir}/godot-tools.biome mdtools {dir}/../docs/tools/index.md#catalog
