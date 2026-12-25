@@ -21,16 +21,28 @@ SURFACE tools
 # ── Scene ────────────────────────────────────────────────────────────────────
 
 TOOL get_scene_tree SCENE RO "Get the scene tree with optional depth limit."
-  IFACE get_tree
   FORWARD
   HANDLER GetSceneTreeCommand
   MODULE scene
   LEVEL 1
-  ARG depth int DEFAULT 3 "Max depth"
+  ARG depth int DEFAULT 3 "Maximum relative depth (0 returns only the root)"
+  ARG format str DEFAULT 'legacy' "legacy for the original text, text for compact rows, json for structured nodes, summary for counts"
+  ARG root_id str DEFAULT '' "Node ID or exact scene path; empty selects the scene root"
+  ARG max_nodes int DEFAULT -1 "Maximum rows (1-1000), or -1 for the format default"
+  ARG include_ids bool DEFAULT False "Include stable node IDs and paths in text rows"
+END
+
+TOOL get_node_children SCENE RO "Page the direct children of an addressed scene node."
+  FORWARD
+  HANDLER GetSceneTreeCommand
+  MODULE scene
+  LEVEL 2
+  ARG path str "Node ID or exact scene path"
+  ARG page_size int DEFAULT 50 "Maximum children per page (1-200)"
+  ARG cursor str DEFAULT '' "Next cursor from the previous page; restart if child order changes"
 END
 
 TOOL find_nodes SCENE RO "Find nodes matching a glob pattern and optional type filter."
-  IFACE find_nodes
   FORWARD
   HANDLER SceneCommands
   MODULE scene
@@ -40,7 +52,6 @@ TOOL find_nodes SCENE RO "Find nodes matching a glob pattern and optional type f
 END
 
 TOOL instance_scene SCENE RW "Instance a PackedScene as child of a node."
-  IFACE instance_scene
   FORWARD
   HANDLER SceneManagementCommands
   MODULE scene_ops
@@ -53,7 +64,6 @@ TOOL instance_scene SCENE RW "Instance a PackedScene as child of a node."
 END
 
 TOOL open_scene SCENE RW "Open a .tscn file in the editor."
-  IFACE open_scene
   FORWARD
   HANDLER SceneManagementCommands
   MODULE scene_ops
@@ -64,7 +74,6 @@ TOOL open_scene SCENE RW "Open a .tscn file in the editor."
 END
 
 TOOL save_scene SCENE RW "Save the current scene."
-  IFACE save_scene
   FORWARD
   HANDLER SceneManagementCommands
   MODULE scene_ops
@@ -83,8 +92,7 @@ TOOL get_node_properties OBJECTS RO "Get all properties of a node at the given s
   ARG path str "Scene path like /root/Enemy"
 END
 
-TOOL set_property OBJECTS RW "Set a property on a node."
-  IFACE set_property
+TOOL set_node_property OBJECTS RW "Set a property on a node."
   FORWARD
   HANDLER NodeCommands
   MODULE objects
@@ -95,10 +103,11 @@ TOOL set_property OBJECTS RW "Set a property on a node."
   ARG path str "Scene path"
   ARG prop str "Property name"
   ARG value str "New value"
+  CMD set_property
+  FUNC set_property
 END
 
 TOOL create_node OBJECTS RW "Create a new node under parent path."
-  IFACE create_node
   FORWARD
   HANDLER NodeCommands
   MODULE objects
@@ -112,7 +121,6 @@ TOOL create_node OBJECTS RW "Create a new node under parent path."
 END
 
 TOOL delete_node OBJECTS RW "Delete (QueueFree) the node at the given scene path."
-  IFACE delete_node
   FORWARD
   HANDLER NodeCommands
   MODULE objects
@@ -160,7 +168,6 @@ TOOL duplicate_node OBJECTS RW "Duplicate a node, optionally renaming the copy."
 END
 
 TOOL call_method OBJECTS RW "Call a method on a node. args is comma-separated values."
-  IFACE call_method
   FORWARD
   HANDLER NodeCommands
   MODULE objects
@@ -192,7 +199,7 @@ TOOL set_active OBJECTS RW "Enable or disable a node's processing via process_mo
   ARG active bool "True to enable (Inherit), False to disable (Disabled)"
 END
 
-TOOL move_node_transform OBJECTS RW "Set position/rotation/scale on a 2D or 3D node."
+TOOL set_transform OBJECTS RW "Set position/rotation/scale on a 2D or 3D node."
   FORWARD
   HANDLER TransformCommands
   MODULE transform
@@ -204,10 +211,11 @@ TOOL move_node_transform OBJECTS RW "Set position/rotation/scale on a 2D or 3D n
   ARG position str DEFAULT '' "Comma-separated position (e.g. 1,2,3)"
   ARG rotation str DEFAULT '' "Comma-separated rotation in degrees"
   ARG scale str DEFAULT '' "Comma-separated scale"
+  CMD move_node_transform
+  FUNC move_node_transform
 END
 
 TOOL get_spatial_context OBJECTS RO "Get spatial info: global position and nearby siblings within radius."
-  IFACE get_spatial_context
   FORWARD
   HANDLER TransformCommands
   MODULE transform
@@ -226,29 +234,34 @@ END
 
 # ── Console ───────────────────────────────────────────────────────────────────
 
-TOOL get_console CONSOLE RO "Get the last N console log entries from Godot."
+TOOL get_console_logs CONSOLE RO "Get the last N console log entries from Godot."
   FORWARD
   HANDLER ConsoleCommands
   MODULE console
   LEVEL 1
   ARG count int DEFAULT 50 "Number of entries"
+  CMD get_console
+  FUNC get_console
 END
 
-TOOL console_mark CONSOLE RW "Create a console watermark. Returns mark_id."
+TOOL mark_console CONSOLE RW "Create a console watermark. Returns mark_id."
   MODULE console
   LEVEL 5
   BLAST 1
   EXPECT "mark:"
   ARG label str DEFAULT '' "Optional label"
+  FUNC console_mark
 END
 
-TOOL get_console_since CONSOLE RO "Get console entries after a watermark."
+TOOL get_console_logs_since CONSOLE RO "Get console entries after a watermark."
   FORWARD
   HANDLER ConsoleCommands
   MODULE console
   LEVEL 5
-  ARG mark_id str "Mark ID from console_mark"
+  ARG mark_id str "Mark ID from mark_console"
   ARG count int DEFAULT 500 "Max entries"
+  CMD get_console_since
+  FUNC get_console_since
 END
 
 TOOL console_clear CONSOLE RW "Clear the in-memory console log buffer."
@@ -272,7 +285,6 @@ TOOL godot_screenshot SCREENSHOT RO "Capture the editor viewport as base64 PNG."
 END
 
 TOOL screenshot_game SCREENSHOT RO "Capture a screenshot from the game viewport (Play Mode only)."
-  IFACE screenshot_game
   FORWARD
   HANDLER ScreenshotCommands
   MODULE screenshot
@@ -281,7 +293,7 @@ END
 
 # ── Batch ─────────────────────────────────────────────────────────────────────
 
-TOOL godot_batch BATCH RW "Execute multiple commands in one round-trip."
+TOOL execute_batch BATCH RW "Execute multiple commands in one round-trip."
   FORWARD
   HANDLER BatchCommand
   MODULE batch
@@ -296,7 +308,6 @@ END
 # ── Signals ───────────────────────────────────────────────────────────────────
 
 TOOL list_signals SIGNALS RO "List all signals defined on the node at path."
-  IFACE list_signals
   FORWARD
   HANDLER SignalCommands
   MODULE signals
@@ -304,7 +315,7 @@ TOOL list_signals SIGNALS RO "List all signals defined on the node at path."
   ARG path str "Scene path"
 END
 
-TOOL wire_signal SIGNALS RW "Connect a signal on a node to a method on another node."
+TOOL connect_signal SIGNALS RW "Connect a signal on a node to a method on another node."
   FORWARD
   HANDLER SignalCommands
   MODULE signals
@@ -316,20 +327,22 @@ TOOL wire_signal SIGNALS RW "Connect a signal on a node to a method on another n
   ARG signal str "Signal name"
   ARG target_path str "Target node path"
   ARG target_method str "Method name on target"
+  CMD wire_signal
+  FUNC wire_signal
 END
 
-TOOL get_signal_connections SIGNALS RO "Get all connections for the named signal on the node at path."
-  IFACE get_connections
+TOOL get_connections SIGNALS RO "Get all connections for the named signal on the node at path."
   FORWARD
   HANDLER SignalCommands
   MODULE signals
   LEVEL 3
   ARG path str "Scene path"
   ARG signal str "Signal name"
+  CMD get_signal_connections
+  FUNC get_signal_connections
 END
 
 TOOL disconnect_signal SIGNALS RW "Disconnect a signal from a target node method."
-  IFACE disconnect_signal
   FORWARD
   HANDLER SignalCommands
   MODULE signals
@@ -346,7 +359,6 @@ END
 # ── Assets ────────────────────────────────────────────────────────────────────
 
 TOOL list_assets ASSETS RO "List assets in a folder, optionally filtered by extension."
-  IFACE list_assets
   FORWARD
   HANDLER AssetCommands
   MODULE assets
@@ -356,7 +368,6 @@ TOOL list_assets ASSETS RO "List assets in a folder, optionally filtered by exte
 END
 
 TOOL get_asset_info ASSETS RO "Get type and dependency info for an asset."
-  IFACE get_asset_info
   FORWARD
   HANDLER AssetCommands
   MODULE assets
@@ -389,7 +400,6 @@ END
 # ── Materials ─────────────────────────────────────────────────────────────────
 
 TOOL get_material MATERIALS RO "Get properties of the material at the given resource path."
-  IFACE get_material
   FORWARD
   HANDLER MaterialCommands
   MODULE materials
@@ -398,7 +408,6 @@ TOOL get_material MATERIALS RO "Get properties of the material at the given reso
 END
 
 TOOL set_material_property MATERIALS RW "Set a property on a material resource and save it."
-  IFACE set_material_property
   FORWARD
   HANDLER MaterialCommands
   MODULE materials
@@ -411,17 +420,16 @@ TOOL set_material_property MATERIALS RW "Set a property on a material resource a
 END
 
 TOOL create_material MATERIALS RW "Create a new material resource."
-  IFACE create_material
   MODULE materials
   LEVEL 2
   BLAST 2
   EXPECT "created:"
   ARG path str "Resource path for the new material"
   ARG shader str DEFAULT 'StandardMaterial3D' "Shader/material type"
+  CMD create_material
 END
 
 TOOL assign_material MATERIALS RW "Assign material to a mesh slot."
-  IFACE assign_material
   MODULE materials
   LEVEL 2
   BLAST 2
@@ -429,13 +437,14 @@ TOOL assign_material MATERIALS RW "Assign material to a mesh slot."
   ARG path str "Object path in scene"
   ARG material str "Material resource path or type name"
   ARG slot int DEFAULT 0 "Material slot index"
+  CMD assign_material
 END
 
 TOOL list_material_properties MATERIALS RO "List all properties of a material."
-  IFACE list_material_properties
   MODULE materials
   LEVEL 2
   ARG path str "Material resource path"
+  CMD list_material_properties
 END
 
 # ── Playtest ──────────────────────────────────────────────────────────────────
@@ -456,7 +465,6 @@ END
 # ── Testing ───────────────────────────────────────────────────────────────────
 
 TOOL run_tests TESTING RW "Run GUT tests. Returns run_id for use with get_test_run."
-  IFACE run_tests
   FORWARD
   HANDLER TestCommands
   MODULE testing
@@ -468,7 +476,6 @@ TOOL run_tests TESTING RW "Run GUT tests. Returns run_id for use with get_test_r
 END
 
 TOOL get_test_run TESTING RO "Get results for a previously started test run."
-  IFACE get_test_run
   FORWARD
   HANDLER TestCommands
   MODULE testing
@@ -491,7 +498,6 @@ END
 # ── Compile ───────────────────────────────────────────────────────────────────
 
 TOOL get_script_errors COMPILE RO "Get GDScript parse errors for a specific file or the whole project."
-  IFACE get_errors
   FORWARD
   HANDLER CompileCommands
   MODULE compile
@@ -514,8 +520,7 @@ END
 
 # ── Verify ────────────────────────────────────────────────────────────────────
 
-TOOL verify_after_change VERIFY RO "Verify the project after a mutation: script errors + compile status."
-  IFACE verify_after_change
+TOOL verify_after_change VERIFY RO "Report editor compile observation and broken ExtResource references without starting a build."
   FORWARD
   HANDLER VerifyCommands
   MODULE verify
@@ -523,7 +528,6 @@ TOOL verify_after_change VERIFY RO "Verify the project after a mutation: script 
 END
 
 TOOL validate_references VERIFY RO "Scan scene and resource files for broken ExtResource references."
-  IFACE validate_references
   FORWARD
   HANDLER VerifyCommands
   MODULE verify
@@ -587,7 +591,7 @@ TOOL get_project_path EDITOR RO "Get the absolute path of the currently open God
   LEVEL 4
 END
 
-TOOL play_scene EDITOR RW "Start Play Mode. Empty scene_path plays the current scene."
+TOOL enter_play_mode EDITOR RW "Start Play Mode. Empty scene_path plays the current scene."
   FORWARD
   HANDLER PlayCommands
   MODULE play
@@ -595,15 +599,19 @@ TOOL play_scene EDITOR RW "Start Play Mode. Empty scene_path plays the current s
   BLAST 2
   EXPECT "ok"
   ARG scene_path str DEFAULT '' "res:// path to scene (empty = current scene)"
+  CMD play_scene
+  FUNC play_scene
 END
 
-TOOL stop_scene EDITOR RW "Stop Play Mode."
+TOOL exit_play_mode EDITOR RW "Stop Play Mode."
   FORWARD
   HANDLER PlayCommands
   MODULE play
   LEVEL 2
   BLAST 1
   EXPECT "ok"
+  CMD stop_scene
+  FUNC stop_scene
 END
 
 TOOL get_play_state EDITOR RO "Check if Play Mode is running. Returns 'playing' or 'stopped'."
@@ -629,17 +637,18 @@ TOOL get_performance_monitors EDITOR RO "Get Godot Performance counters: FPS, dr
   ARG monitors str DEFAULT '' "Comma-separated monitor names (empty = all common ones)"
 END
 
-TOOL undo_last EDITOR RW "Undo the last editor action."
+TOOL undo EDITOR RW "Undo the last editor action."
   FORWARD
   HANDLER HeadlessCommands
   MODULE editor
   LEVEL 3
   BLAST 1
   EXPECT "ok"
+  CMD undo_last
+  FUNC undo_last
 END
 
 TOOL get_selection EDITOR RO "Get the currently selected nodes in the editor."
-  IFACE get_selection
   FORWARD
   HANDLER SelectionCommands
   MODULE selection
@@ -647,7 +656,6 @@ TOOL get_selection EDITOR RO "Get the currently selected nodes in the editor."
 END
 
 TOOL select_node EDITOR RW "Select a node in the editor's SceneTree."
-  IFACE select_node
   FORWARD
   HANDLER SelectionCommands
   MODULE selection
@@ -660,7 +668,6 @@ END
 # ── Reflection ────────────────────────────────────────────────────────────────
 
 TOOL describe_class EDITOR RO "List properties, methods, and signals of a Godot class via ClassDB."
-  IFACE describe_class
   FORWARD
   HANDLER ReflectionCommands
   MODULE reflection
@@ -671,7 +678,6 @@ END
 # ── Filesystem ────────────────────────────────────────────────────────────────
 
 TOOL read_file EDITOR RO "Read any file from res://. Path must start with res://."
-  IFACE read_file
   FORWARD
   HANDLER FilesystemCommands
   MODULE filesystem
@@ -680,7 +686,6 @@ TOOL read_file EDITOR RO "Read any file from res://. Path must start with res://
 END
 
 TOOL list_dir EDITOR RO "List directory contents with file type indicators."
-  IFACE list_dir
   FORWARD
   HANDLER FilesystemCommands
   MODULE filesystem
@@ -689,7 +694,6 @@ TOOL list_dir EDITOR RO "List directory contents with file type indicators."
 END
 
 TOOL search_files EDITOR RO "Search for files matching a glob pattern in the project."
-  IFACE search_files
   FORWARD
   HANDLER FilesystemCommands
   MODULE filesystem
@@ -701,7 +705,6 @@ END
 # ── Project Settings ──────────────────────────────────────────────────────────
 
 TOOL get_project_setting EDITOR RO "Read a ProjectSettings value by key."
-  IFACE get_setting
   FORWARD
   HANDLER SettingsCommands
   MODULE settings
@@ -710,7 +713,6 @@ TOOL get_project_setting EDITOR RO "Read a ProjectSettings value by key."
 END
 
 TOOL set_project_setting EDITOR RW "Set a ProjectSettings value and save the project."
-  IFACE set_setting
   FORWARD
   HANDLER SettingsCommands
   MODULE settings
@@ -761,19 +763,14 @@ TOOL animation_player MEDIA RW "Control AnimationPlayer: list clips, play, stop,
   ARG time float DEFAULT 0.0 "Seek position in seconds"
 END
 
-TOOL particle_system MEDIA RW "Control GPUParticles2D/3D: get params, set param, restart, stop."
+TOOL restart_particles MEDIA RW "Restart an addressed particle system."
   FORWARD
   HANDLER ParticleCommands
   MODULE particles
   LEVEL 4
   BLAST 2
-  EXPECT "ok"
-  ACTION get set restart stop
-  READ get
-  ARG path str "Scene path to GPUParticles2D or GPUParticles3D node"
-  ARG action str DEFAULT 'get' "Action: get, set, restart, stop"
-  ARG param str DEFAULT '' "Particle parameter name (for set)"
-  ARG value str DEFAULT '' "New value for the parameter (for set)"
+  EXPECT "restarted"
+  ARG path str "Scene path or ID of a particle node"
 END
 
 TOOL environment MEDIA RW "Get or set WorldEnvironment / Camera3D environment properties."
@@ -818,7 +815,6 @@ END
 # ── P2 Batch 4+5 ──────────────────────────────────────────────────────────────
 
 TOOL scan_scene VERIFY RO "Full scene audit: orphan nodes, missing scripts, naming conventions."
-  IFACE scan_scene
   FORWARD
   HANDLER ScanCommands
   MODULE verify
@@ -897,8 +893,7 @@ TOOL ui_snapshot EDITOR RO "Get Control hierarchy as text with rect info."
   ARG path str DEFAULT '' "Scene path of root Control node (empty = whole scene)"
 END
 
-TOOL batch_execute_atomic BATCH RW "Execute multiple commands atomically; undo all on first error."
-  IFACE execute_batch
+TOOL execute_batch_atomic BATCH RW "Execute multiple commands atomically; undo all on first error."
   FORWARD
   HANDLER BatchCommand
   MODULE batch
@@ -906,6 +901,8 @@ TOOL batch_execute_atomic BATCH RW "Execute multiple commands atomically; undo a
   BLAST 2
   EXPECT "ok"
   ARG ops str "Comma-separated commands or JSON array"
+  CMD batch_execute_atomic
+  FUNC batch_execute_atomic
 END
 
 TOOL runtime_get_property EDITOR RO "Read a node property value during Play Mode."
@@ -1104,7 +1101,7 @@ TOOL assert_node_state VERIFY RO "Assert a node property matches an expected val
   ARG path str "Scene path of the node"
   ARG prop str "Property name to check"
   ARG expected str "Expected value as string"
-  ARG op str DEFAULT "==" "Comparison operator: ==, !=, >, <, >=, <="
+  ARG op str DEFAULT '==' "Comparison operator: ==, !=, >, <, >=, <="
 END
 
 TOOL runtime_call EDITOR RW "Call a method on a node during Play Mode."
@@ -1126,7 +1123,7 @@ TOOL wait_until EDITOR RO "Poll a node property until it matches expected value 
   ARG prop str "Property name to watch"
   ARG expected str "Expected value as string"
   ARG timeout float DEFAULT 10.0 "Timeout in seconds"
-  ARG op str DEFAULT "==" "Comparison operator: ==, !=, >, <, >=, <="
+  ARG op str DEFAULT '==' "Comparison operator: ==, !=, >, <, >=, <="
 END
 
 TOOL wait_for_node EDITOR RO "Poll the scene tree until a node at path exists or timeout expires."
@@ -1159,8 +1156,7 @@ END
 
 # ── Sync ─────────────────────────────────────────────────────────────────────
 
-TOOL sync_godot EDITOR RW "Build C# project and reload assembly — Godot equivalent of sync_unity."
-  IFACE sync
+TOOL sync_compilation EDITOR RW "Build C# project and reload assembly — Godot equivalent of sync_unity."
   FORWARD
   HANDLER SyncCommands
   MODULE sync
@@ -1168,19 +1164,20 @@ TOOL sync_godot EDITOR RW "Build C# project and reload assembly — Godot equiva
   BLAST 2
   EXPECT "ok"
   ARG timeout float DEFAULT 60.0 "Build timeout in seconds"
+  CMD sync_godot
+  FUNC sync_godot
 END
 
 # ── Animation ────────────────────────────────────────────────────────────────
 
 TOOL list_animations ANIMATION RO "List animations on an AnimationPlayer."
-  IFACE list_animations
   MODULE animation
   LEVEL 2
   ARG path str "AnimationPlayer node path"
+  CMD list_animations
 END
 
 TOOL play_animation ANIMATION RW "Play an animation."
-  IFACE play_animation
   MODULE animation
   LEVEL 2
   BLAST 2
@@ -1188,69 +1185,80 @@ TOOL play_animation ANIMATION RW "Play an animation."
   ARG path str "AnimationPlayer node path"
   ARG name str "Animation name"
   ARG speed float DEFAULT 1.0 "Playback speed"
+  CMD play_animation
 END
 
 TOOL stop_animation ANIMATION RW "Stop the current animation."
-  IFACE stop_animation
   MODULE animation
   LEVEL 2
   BLAST 1
   EXPECT "ok"
   ARG path str "AnimationPlayer node path"
+  CMD stop_animation
 END
 
 TOOL get_animation ANIMATION RO "Get animation details (tracks, length)."
-  IFACE get_animation
   MODULE animation
   LEVEL 2
   ARG path str "AnimationPlayer node path"
   ARG name str "Animation name"
+  CMD get_animation
 END
 
 # ── VFX ───────────────────────────────────────────────────────────────────────
 
-TOOL get_vfx VFX RO "Get particle system properties."
+TOOL get_particle_system VFX RO "Get particle system properties."
   MODULE particles
   LEVEL 2
-  ARG path str "GPUParticles3D/CPUParticles3D node path"
+  ARG path str "Scene path or ID of a GPU or CPU particle node"
+  CMD get_vfx
+  FUNC get_vfx
 END
 
-TOOL set_vfx VFX RW "Set a particle system property."
+TOOL set_particle_property VFX RW "Set a particle system property."
   MODULE particles
   LEVEL 2
   BLAST 2
   EXPECT "ok"
   ARG path str "Particle node path"
   ARG prop str "Property name"
-  ARG value str "New value"
+  ARG value str "Typed value: boolean, integer, float, or comma-separated visibility bounds"
+  CMD set_vfx
+  FUNC set_vfx
 END
 
-TOOL play_vfx VFX RW "Start emitting particles."
+TOOL play_particles VFX RW "Start emitting particles."
   MODULE particles
   LEVEL 2
   BLAST 1
   EXPECT "ok"
   ARG path str "Particle node path"
+  CMD play_vfx
+  FUNC play_vfx
 END
 
-TOOL stop_vfx VFX RW "Stop emitting particles."
+TOOL stop_particles VFX RW "Stop emitting particles."
   MODULE particles
   LEVEL 2
   BLAST 1
   EXPECT "ok"
   ARG path str "Particle node path"
+  CMD stop_vfx
+  FUNC stop_vfx
 END
 
 # ── Timeline ──────────────────────────────────────────────────────────────────
 
-TOOL list_timeline_tracks TIMELINE RO "List tracks in an animation."
+TOOL list_tracks TIMELINE RO "List tracks in an animation."
   MODULE animation
   LEVEL 2
   ARG path str "AnimationPlayer node path"
   ARG animation str "Animation name"
+  CMD list_timeline_tracks
+  FUNC list_timeline_tracks
 END
 
-TOOL add_timeline_track TIMELINE RW "Add a track to an animation."
+TOOL add_track TIMELINE RW "Add a track to an animation."
   MODULE animation
   LEVEL 2
   BLAST 2
@@ -1259,9 +1267,11 @@ TOOL add_timeline_track TIMELINE RW "Add a track to an animation."
   ARG animation str "Animation name"
   ARG type str "Track type (value, method, bezier)"
   ARG target str "Target node:property path"
+  CMD add_timeline_track
+  FUNC add_timeline_track
 END
 
-TOOL set_timeline_key TIMELINE RW "Set a keyframe on a track."
+TOOL set_keyframe TIMELINE RW "Set a keyframe on a track."
   MODULE animation
   LEVEL 2
   BLAST 2
@@ -1271,18 +1281,21 @@ TOOL set_timeline_key TIMELINE RW "Set a keyframe on a track."
   ARG track int "Track index"
   ARG time float "Time in seconds"
   ARG value str "Keyframe value"
+  CMD set_timeline_key
+  FUNC set_timeline_key
 END
 
-TOOL get_timeline_keys TIMELINE RO "Get keyframes from a track."
+TOOL get_keyframes TIMELINE RO "Get keyframes from a track."
   MODULE animation
   LEVEL 2
   ARG path str "AnimationPlayer node path"
   ARG animation str "Animation name"
   ARG track int "Track index"
+  CMD get_timeline_keys
+  FUNC get_timeline_keys
 END
 
 TOOL play_timeline TIMELINE RW "Play an animation from a given time."
-  IFACE play_timeline
   MODULE animation
   LEVEL 2
   BLAST 2
@@ -1290,13 +1303,14 @@ TOOL play_timeline TIMELINE RW "Play an animation from a given time."
   ARG path str "AnimationPlayer node path"
   ARG animation str "Animation name"
   ARG from_time float DEFAULT 0.0 "Start time in seconds"
+  CMD play_timeline
 END
 
 TOOL stop_timeline TIMELINE RW "Stop timeline playback."
-  IFACE stop_timeline
   MODULE animation
   LEVEL 2
   BLAST 1
   EXPECT "ok"
   ARG path str "AnimationPlayer node path"
+  CMD stop_timeline
 END

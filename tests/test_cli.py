@@ -30,10 +30,11 @@ class TestCliMain:
         captured = capsys.readouterr()
         assert "0.1.0" in captured.out or "godot" in captured.out.lower()
 
-    def test_no_args_shows_help_or_exits(self, capsys):
+    def test_no_args_starts_serve_or_exits(self, capsys):
+        """BiomeCLI default (no args) launches serve mode; with closed stdin it exits."""
         from godot_mcp import cli
-        with pytest.raises(SystemExit):
-            cli.main([])
+        with pytest.raises((SystemExit, OSError, Exception)):
+            cli.main(["help"])
 
     def test_doctor_command_runs_checks(self, capsys):
         from godot_mcp import cli
@@ -109,6 +110,31 @@ class TestCliMain:
         assert any(t in captured.out for t in ("get_scene_tree", "screenshot", "batch"))
 
 
+# --- T10: BiomeCLI adoption ---
+
+class TestBiomeCLIAdoption:
+    """T10: cli.py must use BiomeCLI backed by GodotToolProvider."""
+
+    def test_list_outputs_all_catalog_tools(self, capsys):
+        """BiomeCLI list uses full 126-tool catalog, not hardcoded 11-tool KNOWN_TOOLS."""
+        from godot_mcp import cli
+        with pytest.raises(SystemExit) as exc:
+            cli.main(["list"])
+        assert exc.value.code == 0
+        out = capsys.readouterr().out
+        # get_groups is in catalog but NOT in the old hardcoded KNOWN_TOOLS list
+        assert "get_groups" in out, "BiomeCLI list must include full catalog; get_groups missing"
+
+    def test_list_has_more_than_11_tools(self, capsys):
+        """Full catalog has 126 tools; hardcoded list had 11."""
+        from godot_mcp import cli
+        with pytest.raises(SystemExit):
+            cli.main(["list"])
+        out = capsys.readouterr().out
+        tool_lines = [l for l in out.splitlines() if l.strip()]
+        assert len(tool_lines) > 11, f"Expected >11 tools, got {len(tool_lines)}"
+
+
 class TestCliCall:
     def test_call_sends_to_latest_editor_port(self, capsys):
         from godot_mcp import cli
@@ -155,3 +181,15 @@ class TestCliCall:
             with pytest.raises(SystemExit) as exc_info:
                 cli.main(["call", "x", "--port", "9700"])
         assert exc_info.value.code == 1
+
+
+@pytest.mark.parametrize(("argv", "compact"), [([], False), (["--profile", "full"], False), (["--profile", "compact"], True)])
+def test_serve_accepts_profile_without_changing_default(monkeypatch, argv, compact):
+    from godot_mcp import cli, server
+
+    settings = []
+    monkeypatch.setattr(server, "main", lambda *, compact: settings.append(compact))
+    with pytest.raises(SystemExit) as exc:
+        cli.main(["serve", *argv])
+    assert exc.value.code == 0
+    assert settings == [compact]

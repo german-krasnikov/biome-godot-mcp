@@ -1,37 +1,37 @@
 # Architecture
 
-Statements about behaviour inside the editor come from reading the source. No automated test starts Godot.
+Statements about behaviour inside the editor come from reading the source, unless the text names a check. One automated test starts Godot, and [CI skips it](testing.md#check-in-a-live-editor).
 
 Short paths: `addon/` is `godot-plugin/addons/biome_mcp/`, `py/` is `server/src/godot_mcp/`.
 
 ## Two paths
 
-| Path | Status |
+| Path | Process |
 |---|---|
-| `gbiome call` → TCP → add-on in the open editor | Works |
-| MCP client → stdio → `py/server.py` → TCP → add-on | Does not start |
+| `gbiome call` → tool function → TCP → add-on in the open editor | One short process and one connection for each call |
+| MCP client → stdio → `gbiome serve` → tool function → TCP → add-on | One process for each client. It connects on the first tool call and keeps the connection |
 
-Each `gbiome call` is one short process and one connection. The add-on does not talk to the process of a running game.
+Both paths run the same tool functions. `_call_public` in `py/cli.py` builds the MCP server object in its own process and calls the tool on it, so names, argument checks and error texts are the same. The add-on does not talk to the process of a running game.
 
-The stdio server has four separate blockers:
+`create_server` in `py/server.py` builds the server from the generated catalog. It offers two profiles:
 
-1. `py/server.py` imports `mcp.server.fastmcp`, which MCP SDK 2 removed.
-2. `py/tools/generated/catalog_tools.py` is not valid Python: two string defaults are written as `\"==\"`.
-3. `register_all` in that file calls `meta.register` and `help_tool.register`. Neither module defines `register`.
-4. You cannot fall back to SDK 1: the `biome-mcp` commit pinned in the [quickstart](../README.md#quickstart) requires SDK 2.
+- **Full:** every catalog command is a tool.
+- **Compact** (`--profile compact`): the client sees `discover_tools`, `tool_help`, `read_game_tool` and `edit_game_tool`, which come from `biome-mcp`.
 
-A fifth fault would show at call time: the six timeline tools are declared with `MODULE animation`, but their functions are in `py/tools/timeline.py`.
+Both also publish the resources `godot://scene_tree`, `godot://project_info`, `godot://audit_log` and `biome://catalog`, the skill `godot-batch` from `py/skills.py`, and the prompts `batch_guide` and `namespace_guide`.
 
 ## One request
 
-1. `_cmd_call` in `py/cli.py` takes `--port`, or the port from `_latest_port`.
-2. `GodotBridge.connect` in `py/bridge/__init__.py` opens the socket (5 s timeout).
-3. `GodotBridge.send` queues the command. The send pipeline, framing and port-file code come from the external `biome-mcp` package.
-4. The frame is a 4-byte big-endian length followed by UTF-8 JSON: `{"id","cmd","args","op_id"}`.
-5. `HandleClientAsync` in `addon/ConnectionHandler.cs` reads it. It answers `ping` itself. Everything else goes to the main thread with `CallDeferred`.
-6. `CommandRouter.Dispatch` in `addon/CommandRouter.cs` tries, in order: hand-written routes, `DispatchGenerated` (`addon/Generated/CommandRouter.g.cs`), then `ExtensionRegistry`.
-7. A handler in `addon/Commands/` returns `{"id","ok":true,"data":"..."}` or `{"id","ok":false,"err":"..."}`.
-8. The CLI prints `data` if present, otherwise the whole reply. It exits 1 when `ok` is false.
+1. `_make_call_handler` in `py/cli.py` parses `--args` as a JSON object. It ignores words it does not know, such as `name=value`.
+2. `_call_public` refuses names that are not in `TOOL_CATALOG`. It takes `--port`, or the port from `_latest_port`.
+3. `GodotBridge.connect` in `py/bridge/__init__.py` opens the socket (5 s timeout).
+4. The generated wrapper in `py/tools/_generated_server.py` checks the arguments and calls the function in `py/tools/<module>.py`. That function sets the wire command and the wire keys.
+5. `GodotBridge.send` queues the command. The send pipeline, framing and port-file code come from the external `biome-mcp` package.
+6. The frame is a 4-byte big-endian length followed by UTF-8 JSON: `{"id","cmd","args","op_id"}`.
+7. `HandleClientAsync` in `addon/ConnectionHandler.cs` reads it. It answers `ping` itself. Everything else goes to the main thread with `CallDeferred`.
+8. `CommandRouter.Dispatch` in `addon/CommandRouter.cs` tries, in order: hand-written routes, `DispatchGenerated` (`addon/Generated/CommandRouter.g.cs`), then `ExtensionRegistry`.
+9. A handler in `addon/Commands/` returns `{"id","ok":true,"data":"..."}` or `{"id","ok":false,"err":"..."}`.
+10. The CLI prints the text. An error goes to standard error with exit code 1. An MCP client gets a tool result or a tool error.
 
 ### Discovery and ports
 
@@ -40,6 +40,7 @@ A fifth fault would show at call time: the six timeline tools are declared with 
 - The bind sets `ReuseAddress`. On macOS that lets a second editor bind the same port, so no fallback happens (see [two editors](#two-editors)).
 - It writes `~/.biome-godot-mcp/ports/<port>.port`: process ID on line 1, project path on line 2 (`addon/PortFileManager.cs`). `Stop` removes the file.
 - The CLI takes the newest file by modification time. It checks neither the process nor the project.
+- The MCP server does not read these files. It uses `GODOT_MCP_PORT`, or 9600.
 - After a fallback, `Plugin started on :N` still prints the requested port, and the status panel shows a port only while a client is connected. The output also prints `Port N unavailable, using fallback :M`. Trust the port files.
 
 ### Two editors
@@ -52,7 +53,7 @@ For two add-ons on one macOS machine, the code then implies:
 - `--port 9600` cannot select the first editor.
 - Stopping either plugin removes `9600.port`.
 
-Give each project its own `biome_mcp/port`, restart the plugin, and pass that number to `gbiome call` with `--port`. This was not run with two Godot editors.
+Give each project its own `biome_mcp/port` and restart the plugin. Pass that number to `gbiome call` with `--port`, and to the MCP server with `GODOT_MCP_PORT`. This was not run with two Godot editors.
 
 ## Module map
 
@@ -63,7 +64,7 @@ Give each project its own `biome_mcp/port`, restart the plugin, and pass that nu
 | `PortFileManager.cs` | Port files |
 | `GodotPluginHost.cs` | A command registration list that nothing calls |
 | `CommandRouter.cs`, `Generated/` | Routing, generated argument readers and constants |
-| `Commands/` | One static handler class per domain. `NodeHelper.cs` resolves node paths |
+| `Commands/` | One static handler class per domain. `NodeHelper.cs` resolves node paths, `SceneTreeSnapshot.cs` walks a bounded tree |
 | `JsonHelper.cs` | Hand-written JSON reader and writer |
 | `Playtest/` | Parser and executor for `run_playtest` |
 | `Extensions/ExtensionRegistry.cs` | Custom commands registered from C# |
@@ -72,59 +73,73 @@ Give each project its own `biome_mcp/port`, restart the plugin, and pass that nu
 
 | File in `py/` | Owns |
 |---|---|
-| `cli.py` | `version`, `doctor`, `port`, `list`, `call`, `headless`. `__main__.py` runs it |
+| `cli.py` | `serve`, `call`, `version`, `doctor`, `port`, `skills`, `headless`. `list`, `describe`, `batch`, `shell` and `help` come from `biome-mcp`. `__main__.py` runs it |
 | `doctor.py`, `headless.py`, `constants.py` | Health checks, headless launch, environment variables |
 | `bridge/` | TCP client |
-| `server.py`, `resources.py`, `tools/` | MCP lane. Python-only tools live in `tools/` |
-| `adapters/` | `biome-editor-core` interfaces over the client. Only tests import them |
+| `server.py`, `resources.py`, `skills.py` | MCP server, its resources and the batch skill |
+| `tools/` | One function for each command, used by the CLI and the server. `_generated_*.py` are generated |
+| `adapters/` | `biome-editor-core` interfaces over the client. `tools/verify.py` uses one. Only tests import the others |
 
 ## Names and arguments
 
-`gbiome call` sends the command name and the JSON **as typed**. The Python tool functions, with their renames and extra logic, are not involved. So the catalog is not the CLI contract.
+The catalog is the contract for the CLI, MCP clients and batches. The wire is a private second vocabulary. `NATIVE_COMMANDS` in `py/tools/_generated_catalog.py` maps 110 catalog names to wire commands. 21 of them differ, for example:
 
-These 17 catalog names exist only in Python. The editor answers `Unknown command`:
-
-`console_mark`, `build_csharp`, `set_effort`, `get_effort`, `godot_help`, `scene_diff`, `script_patch`, `compare_screenshots`, `doctor_extended`, `detect_circular_deps`, `apply_template`, `asset_lib_search`, `asset_lib_install`, `assert_node_state`, `wait_until`, `wait_for_node`, `job_status`
-
-Two names differ on the wire:
-
-| Catalog name | Send |
+| Catalog name | Wire command |
 |---|---|
-| `godot_screenshot` | `screenshot` |
-| `godot_batch` | `batch` |
+| `set_node_property` | `set_property` |
+| `set_transform` | `move_node_transform` |
+| `execute_batch` | `batch` |
+| `get_console_logs` | `get_console` |
 
-Some argument keys differ too:
+In `dsl/godot-tools.biome`, `CMD` names the wire command and `FUNC` the Python function where they differ from the tool name.
 
-| Command | Catalog argument | Send |
+These 17 names have no wire command of their own. Python answers them, some with the help of other wire commands:
+
+`mark_console`, `build_csharp`, `set_effort`, `get_effort`, `godot_help`, `scene_diff`, `script_patch`, `compare_screenshots`, `doctor_extended`, `detect_circular_deps`, `apply_template`, `asset_lib_search`, `asset_lib_install`, `assert_node_state`, `wait_until`, `wait_for_node`, `job_status`
+
+Some argument keys change on the way to the wire:
+
+| Command | Catalog argument | Wire key |
 |---|---|---|
 | `create_node` | `node_type` | `type` |
 | `create_resource` | `resource_type` | `type` |
 | `set_material_property` | `prop` | `property` |
 | `list_assets` | `ext` | `filter` |
 | `run_tests`, `run_tests_wait` | `name_filter` | `filter` |
-| `get_console_since` | `mark_id` | `since` (a Unix time, as a number) |
-| `run_playtest` | `path` | Not read. Send the text as `script` |
+| `get_console_logs_since` | `mark_id` | `since` (a Unix time) |
+| `run_playtest` | `path` | Python reads the file and sends `script` |
 
-`gbiome` has no help for arguments. When in doubt, read the handler in `addon/Commands/`.
+**Batches rename commands, not arguments.** `execute_batch` passes the arguments of each operation on as they are, except for `mark_id` and nested batches. So `create_node` inside a batch needs `type`, not `node_type`. A wrong key there is not refused.
 
-The router also accepts names that are not in the catalog: `get_version`, `editor`, `editor_camera`, `editor_camera_get` and `ping`.
+`godot_help` prints the arguments of a command. It needs a connection, like every `gbiome call`. `gbiome describe` shows no arguments.
+
+The router also accepts names that are not in the catalog: `get_version`, `editor`, `editor_camera`, `editor_camera_get`, `ping` and commands from `ExtensionRegistry`. The CLI and the MCP server refuse them.
+
+### Broken tools
+
+These eight fail in Python before anything is sent. The add-on still routes all of them, so they can be sent as operations inside `execute_batch`. Give `environment` its `action` there: only Python fills in the default `get`.
+
+| Command | Cause |
+|---|---|
+| `environment`, `fingerprint` | Inside `register_all` the wrapper has the same name as its module and hides it |
+| `list_tracks`, `add_track`, `set_keyframe`, `get_keyframes`, `play_timeline`, `stop_timeline` | The catalog says `MODULE animation`, but the functions are in `py/tools/timeline.py`, which nothing imports |
 
 ### Node paths
 
-`NodeHelper.FindByPath` accepts `Smoke/SpawnPoint`, `/Smoke/SpawnPoint` or `SpawnPoint` when `Smoke` is the scene root. `.` is not accepted. For `create_node`, leave `parent` empty to add under the root.
+`NodeHelper.FindByPath` accepts `Smoke/SpawnPoint`, `/Smoke/SpawnPoint` or `SpawnPoint` when `Smoke` is the scene root. `.` is not accepted. It also accepts `id:<number>`, the instance ID that `get_scene_tree` and `get_node_children` return. For `create_node`, pass an empty `parent` to add under the root.
 
-**A missing or misspelled `path` key reads as empty, and for most commands empty means the scene root.** The same holds for `new_parent` and `node_path`. `set_property` or `delete_node` then act on the root. Check key names before you send an edit.
+**An empty `path` means the scene root for most commands.** The same holds for `new_parent` and `node_path`. `get_node_children` refuses an empty `path`. A misspelled key is refused in a direct call, but inside `execute_batch` it reads as empty, so an edit there acts on the root.
 
 ## Value encoding
 
-- `JsonHelper` is not a JSON parser. It takes the first `"key":` in the whole request, at any depth.
+- `JsonHelper` is not a JSON parser. It takes the first `"key":` in the whole request, at any depth. Only the scene tree and batch handlers use `System.Text.Json`.
 - So never name an argument `id`, `cmd`, `args` or `op_id`: the key of the envelope is found first. This already breaks the `args` argument of `call_method` and `runtime_call`.
-- A string argument sent as a number is read as empty. Pass `set_property` values as strings: `"value":"128,64"`, not `128`.
-- Integer, float and boolean arguments must be real JSON numbers and booleans.
+- Pass `set_node_property` values as strings: `"value":"128,64"`, not `128`. A direct call refuses a number there. Inside a batch it is read as empty.
 - `\uXXXX` escapes are not decoded. Replies escape only quotes, backslashes, newlines, returns and tabs, so other control characters break the reply.
-- `set_property` converts the string by the property's current type. An unreadable number becomes 0, an unreadable vector becomes zero and an unreadable colour becomes white. The reply is still `ok`.
-- `set_property` does not check that the property exists.
-- The `set_property` reply shows the converted value and the `rename_node` reply repeats the request. Neither reads the node back. Read it again to verify.
+- `set_node_property` converts the string by the property's current type. An unreadable number becomes 0, an unreadable vector becomes zero and an unreadable colour becomes white. The reply is still `ok`.
+- `set_node_property` does not check that the property exists.
+- `set_particle_property` does check: the name, the type and the range. It reads the value back and restores the old one if Godot did not accept it.
+- The `set_node_property` reply shows the converted value and the `rename_node` reply repeats the request. Neither reads the node back. Read it again to verify.
 
 ## Invariants
 
@@ -139,32 +154,37 @@ The router also accepts names that are not in the catalog: `get_version`, `edito
 
 | Situation | Result |
 |---|---|
-| No port file | `No Godot editor port file found; pass --port`, exit 1 |
-| Stale port file or closed editor | Python traceback ending in `ConnectionRefusedError` |
-| Invalid `--args` JSON | Python traceback |
-| Editor error | The reply JSON, exit 1 |
-| No reply in 30 s, or the link drops | `Editor not responding` traceback. The edit may have happened: read the scene before you repeat it |
-| Frame over 10,000,000 bytes | A larger request: the plugin closes the connection. A larger reply: the CLI rejects it (`Editor not responding`) |
-| Second editor on the same machine | On macOS it shares the port: see [two editors](#two-editors). On another port, the newest port file wins: pass `--port` |
+| No port file | `No Godot editor port file found; pass port`, exit 1 |
+| Stale port file or closed editor, CLI | `[Errno …] Connect call failed`, exit 1 |
+| Closed editor, MCP server | The call fails after about 72 s (three retries) with `Editor not responding` |
+| Unknown command, unknown argument, missing argument, wrong type | An error text, exit 1. Nothing is sent |
+| `--args` is not a JSON object | An error text, exit 1 |
+| Editor error | Its text, exit 1. The FastMCP log line above it is on standard error too |
+| No reply in 30 s, or the link drops | `Editor not responding`. The edit may have happened: read the scene before you repeat it |
+| Request over 10,000,000 bytes | The plugin closes the connection |
+| Reply over 10,485,760 bytes | The client rejects it (`Editor not responding`) |
+| Second editor on the same machine | On macOS it shares the port: see [two editors](#two-editors). On another port, the newest port file wins for the CLI: pass `--port` |
 | `gbiome doctor` after a fallback | Reports a failure, because it checks only 9600 or `GODOT_MCP_PORT` |
+| `gbiome` without arguments | Starts the MCP server and waits for input |
+| `gbiome --help` | Prints a usage error. Use `gbiome help` |
 | `gbiome headless`, Godot exits non-zero | Prints `error (exit N)` and still exits **0** |
 | `gbiome headless`, no `godot` on `PATH` | Python traceback |
 
-`GODOT_MCP_PORT` does not override the port file that `call` picks. `GODOT_MCP_HOST` changes the host.
+`GODOT_MCP_PORT` sets the port of the MCP server. It does not override the port file that `call` picks. `GODOT_MCP_HOST` changes the host for both.
 
 Constants in `dsl/protocol.biome` do not all reach the code. Frame size, backoff, session timeout and protocol version are set separately in `py/bridge/`, `py/constants.py` and `addon/ConnectionHandler.cs`. The add-on takes its default port from `dsl/settings.biome`; the CLI and the bind values come from `dsl/protocol.biome`.
 
 ## Safety and undo
 
-**Access.** No authentication. `write_script` and the shader command are limited to `res://` paths; `read_script`, `list_dir` and `search_files` are not. `create_material` and `set_material_property` save to any path they are given, and `create_material` overwrites without asking. `call_method` calls any method on a node. `run_tests` starts a Godot process.
+**Access.** No authentication. `write_script` and the shader command are limited to `res://` paths; `read_script`, `list_dir` and `search_files` are not. `create_material` and `set_material_property` save to any path they are given, and `create_material` overwrites without asking. `call_method` calls any method on a node. `run_tests` starts a Godot process. `asset_lib_install` downloads a package from the Godot Asset Library.
 
-**Settings are not enforced.** `GetSecurityLevel`, `GetMutationMode` and `IsToolEnabled` are read only by `BiomeMCPSettingsWindow.cs`. The generated `ToolMeta` and `ActionReads` classes have no caller.
+**Settings are not enforced.** `GetSecurityLevel`, `GetMutationMode` and `IsToolEnabled` are read only by `BiomeMCPSettingsWindow.cs`. A tool checkbox saved under an old name is still read (`ToolRoster.PreviousPreferenceKey`). The generated `ToolMeta` and `ActionReads` classes have no caller.
 
 **Saving.** Node edits stay unsaved until `save_scene` or an editor save. These write to disk at once: `write_script`, shader creation, `set_project_setting` (stores a string and saves `project.godot`), and resource, material and animation saves.
 
 **Undo.** Node create, delete, rename, reparent, duplicate, property and transform edits register `EditorUndoRedoManager` actions, as do signal, script, instancing, scatter, tile, particle, material property and environment edits. No undo test exists.
 
-- `move_node_transform` registers one action per field, so one call can need three undos.
+- `set_transform` registers one action per field, so one call can need three undos.
 - The undo of `delete_node` only adds the child back. It does not restore its `Owner` or position among siblings, so a scene saved after the undo may not contain the node (read from source).
 - File writes, project settings, `assign_material`, `navigation_bake`, `audio_bus`, timeline track and key edits, `call_method` and `runtime_*` changes have no undo.
 
@@ -175,37 +195,40 @@ Constants in `dsl/protocol.biome` do not all reach the code. Frame size, backoff
 | `runtime_get_property`, `runtime_set_property`, `runtime_call`, `get_remote_tree` | Require Play mode, then use the **edited** scene, not the running game |
 | `run_playtest` | Checks the edited scene. Do not use `WAIT`: the editor freezes for good, because the main thread waits for a timer that only it can advance |
 | `call_method`, `runtime_call` | Call the method with no arguments: `args` is never read |
-| `get_console`, `get_console_since`, `game_logs` | Always empty: nothing calls `ConsoleCommands.Log` |
-| `screenshot` | Captures the 3D editor viewport only and replies with base64 text |
+| `get_console_logs`, `get_console_logs_since`, `game_logs` | Always empty: nothing calls `ConsoleCommands.Log` |
+| `godot_screenshot` | Captures the 3D editor viewport only and replies with base64 text |
 | `screenshot_game` | Does not look up the game viewport: it casts the first node under the editor main screen. Expect an error or the wrong image |
-| `verify_after_change`, `get_script_errors` | Try to load `.gd` files. No C# build |
+| `verify_after_change`, `get_script_errors` | Try to load `.gd` files. No C# build. `verify_after_change` adds the report of `validate_references` |
 | `validate_script` | `ok` means the file loaded. No errors are listed |
 | `is_compiling` | Reports a filesystem scan, not a C# build |
-| `sync_godot` | Replies `build: ok` before the build starts, so a failed build is not reported. `timeout` is not read |
-| `set_vfx`, `particle_system` set, `environment` set, `set_timeline_key`, `runtime_set_property` | Pass the value on as a string, unconverted, and reply as if it worked. A number or boolean property may not change |
+| `sync_compilation` | The add-on replies `build: ok` before the build starts, so a failed build is not reported. `timeout` limits only the wait for that reply |
+| `environment` set, `set_keyframe`, `runtime_set_property` | Pass the value on as a string, unconverted, and reply as if it worked. A number or boolean property may not change |
 | `record_input` | Records nothing: nothing calls `CaptureEvent` |
 | `simulate_input`, `replay_input` | Require Play mode, then feed input to the editor process, not the running game |
 | `run_tests`, `run_tests_wait` | Need the GUT add-on. `run_tests_wait` freezes the editor for up to `timeout` seconds (default 120), and `gbiome` gives up after 30 s |
 | `find_unused_resources` | Ignores references from `.cs`, `.tres` and `project.godot`. Do not delete from its list |
-| `validate_references` | Scans `.tscn` and `.tres` files on disk, so unsaved edits are not checked |
+| `validate_references` | Scans `.tscn` and `.tres` files on disk, so unsaved edits are not checked. `complete` is false while the editor scans |
 | `export_project` | With arguments, always returns an error naming the Godot command to run |
 | `create_resource` | Ignores `properties`: `ApplyProperties` looks for it at the top of the request, not inside `args` |
-| `undo_last`, rollback in `batch_execute_atomic` | Use history `0`, Godot's global history. Scene edits are in the scene's history |
-| `batch_execute_atomic` | Splits a string on commas and sends command names without arguments. Do not rely on it being atomic |
-| `set_effort`, audit log resource | MCP lane only, and unused: no code filters by effort or records a call |
+| `undo`, rollback in `execute_batch_atomic` | Use history `0`, Godot's global history. Scene edits are in the scene's history |
+| `execute_batch_atomic` | Runs command names without arguments. Do not rely on it being atomic |
+| `apply_template` | Always `template not found`: the repository has no `dsl/templates` |
+| `job_status` | Always `0 jobs` or `not found`: nothing registers a job |
+| `asset_lib_install` | Unpacks into the folder where `gbiome` or the MCP server runs, not into the open project |
+| `set_effort`, `godot://audit_log` | Unused: no code filters by effort or records a call |
 
 ## Extension points
 
 **A command in the catalog.**
 
-1. Add a `TOOL` entry to `dsl/godot-tools.biome` with `FORWARD`, `HANDLER <class>` and `MODULE <module>`. Without `HANDLER` no route is generated. Without `FORWARD` the command counts as Python-only.
+1. Add a `TOOL` entry to `dsl/godot-tools.biome` with `FORWARD`, `HANDLER <class>` and `MODULE <module>`. Without `HANDLER` no route is generated. Without `FORWARD` or `CMD` the command has no wire name. Do not give it the name of its module.
 2. Add the handler in `addon/Commands/`: read keys with `JsonHelper.Extract*`, reject an empty `path`, reply with `JsonHelper.Ok` or `JsonHelper.Error`, and register scene edits through `PluginContext.GetUndoRedo`.
 3. Add the function, and `register`, in `py/tools/<module>.py`.
 4. [Regenerate](testing.md#generated-files).
-5. Update `EXPECTED_TOOLS` in `tests/test_dsl.py` and `tests/test_parser_typed.py`, `EXPECTED_FORWARD_TOOLS` in `tests/test_dsl.py`, and the `126` in `tests/test_server_registration.py`.
+5. Update the count `127` in `tests/test_dsl.py`, `tests/test_parser_typed.py`, `tests/test_server_registration.py`, `tests/test_public_names.py` and `tests/test_verify_editor.py`, and `EXPECTED_FORWARD_TOOLS` in `tests/test_dsl.py`.
 
-**Without the generator.** A hand-written route in `CommandRouter.Dispatch`, like the material and animation routes, makes a command callable from the CLI. `gbiome list` will not show a new name until the catalog outputs are regenerated.
+A hand-written route in `CommandRouter.Dispatch` alone, like the material and animation routes, does not make a command callable: the CLI and the server need the catalog entry.
 
-**A project-specific command.** From C#, call `ExtensionRegistry.Register(name, callable)`. The callable receives the request JSON and id and returns the reply JSON. No run of this is recorded.
+**A project-specific command.** From C#, `ExtensionRegistry.Register(name, callable)` adds a wire command. The callable receives the request JSON and id and returns the reply JSON. Only a client that speaks the wire protocol itself can call it. `gbiome call`, batches and MCP clients refuse the name. No run of this is recorded.
 
 GDScript extensions do not work: nothing scans for `BiomeMCPExtension` or registers it, although its comment says so. `godot-plugin/examples/custom_extension.gd` therefore has no effect.

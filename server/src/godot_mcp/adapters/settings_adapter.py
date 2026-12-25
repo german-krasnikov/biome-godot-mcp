@@ -1,17 +1,7 @@
 """GodotEditorSettingsAdapter — IEditorSettings backed by GodotBridge."""
 from __future__ import annotations
 
-try:
-    from biome_editor.interfaces import IEditorSettings, SecurityLevel, ToolPreset
-except ImportError:
-    from abc import ABC as IEditorSettings
-    from enum import Enum
-
-    class SecurityLevel(Enum):
-        Standard = "Standard"
-
-    class ToolPreset(Enum):
-        Full = "Full"
+from biome_editor.interfaces import IEditorSettings, SecurityLevel, ToolPreset
 
 
 class GodotEditorSettingsAdapter(IEditorSettings):

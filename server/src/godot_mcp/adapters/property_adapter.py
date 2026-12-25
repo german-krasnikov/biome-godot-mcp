@@ -3,10 +3,7 @@ from __future__ import annotations
 
 from typing import Any
 
-try:
-    from biome_editor.interfaces import IPropertySystem
-except ImportError:
-    from abc import ABC as IPropertySystem
+from biome_editor.interfaces import IPropertySystem
 
 
 class GodotPropertyAdapter(IPropertySystem):

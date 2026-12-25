@@ -4,87 +4,79 @@ Run everything from the repository root in a POSIX shell. You need [uv](https://
 
 ## Set up the test environment
 
-The tests also need the public core repository **beside** this one, under this exact name:
-
 ```sh
-git clone https://github.com/german-krasnikov/biome-game-engine-core-mcp.git ../biome-game-engine-core-mcp
+cd server
+uv sync --locked
 ```
 
-Then create the environment:
-
-```sh
-uv venv --python 3.12 server/.venv
-uv pip install --no-sources --python server/.venv/bin/python \
-  'biome-mcp @ git+https://github.com/german-krasnikov/biome-mcp.git@8bfba788e90ed666bc4f1562d25bc38eefd4f33f' \
-  -e ./server
-uv pip install --python server/.venv/bin/python pytest pytest-asyncio \
-  'biome-editor-core @ git+https://github.com/german-krasnikov/biome-game-engine-core-mcp.git'
-```
-
-- `uv sync --project server --locked --extra core` does not work with the current public repositories: it reports conflicting URLs for `biome-mcp`.
+This creates `server/.venv` with the versions in `server/uv.lock`. `biome-editor-core` and `biome-mcp` come from public Git commits. The commands below run in `server/`, unless they say otherwise.
 
 ## Run the tests
 
 After an add-on edit, start with the two quick checks. They take seconds. Several tests look for strings in the C# files, so a rename can fail them.
 
 ```sh
-dotnet build godot-plugin/GodotPlugin.csproj
-server/.venv/bin/python -m pytest -p no:cacheprovider tests/test_plugin_structure.py
+dotnet build ../godot-plugin/GodotPlugin.csproj
+uv run --locked pytest ../tests/test_plugin_structure.py -q
 ```
 
-`tests/conftest.py` looks for `biome_mcp` in places under your home directory before the environment. Give the run an empty `HOME` to test the installed package.
-
-The part that can pass from public sources:
+The tests that CI runs. They need no other repository:
 
 ```sh
-HOME="$(mktemp -d)" server/.venv/bin/python -m pytest -p no:cacheprovider \
-  --ignore=tests/test_dsl.py --ignore=tests/test_parser_typed.py \
-  --ignore=tests/test_server.py --ignore=tests/test_server_registration.py
+uv run --locked pytest ../tests -m "not dsl_compiler" -q -n 3 --dist worksteal
 ```
 
-The full suite:
+The full suite adds the tests marked `dsl_compiler`. They need the [generator toolchain](#generated-files):
 
 ```sh
-HOME="$(mktemp -d)" server/.venv/bin/python -m pytest -p no:cacheprovider
+uv run --locked pytest ../tests -q -n 3 --dist worksteal
 ```
 
-The run takes several minutes. Three tests wait through real retry delays: `test_multiple_sends_while_disconnected`, `test_send_while_disconnected_attempts_reconnect` and `test_send_raises_connection_error_after_max_retries`.
-
-Lint:
+Lint and catalog checks:
 
 ```sh
-uv tool run ruff check server/src/ --config server/pyproject.toml
+uv tool run ruff check src/ --config pyproject.toml
+python3 ../dsl/check_content_lock.py
 ```
 
 ### Baseline
 
-Measured on December 25, 2026 on macOS with Python 3.12, at commit `69c19a5`:
+Measured on December 25, 2026 on macOS with Python 3.12 and uv 0.12.1:
 
 | Check | Result |
 |---|---|
-| Tests without the four files above | 880 passed |
-| Full suite | 971 passed, 26 failed, 41 errors |
-| Ruff | 14 errors, from the invalid generated module |
-| `dotnet build godot-plugin/GodotPlugin.csproj` | 0 errors, 10 warnings |
-| The same with `-c ExportDebug` or `-c ExportRelease` | 13 errors |
+| Tests without `dsl_compiler` | 1031 passed, 1 skipped, about 11 s |
+| Full suite with the toolchain | 1099 passed, 1 skipped, about 12 s |
+| Ruff | No findings |
+| `check_content_lock.py` | 13 inputs and 16 outputs match |
+| `dotnet build` of the add-on project | 0 errors, 10 warnings |
+| The same with `-c ExportDebug` or `-c ExportRelease` | 15 errors |
 
-The test failures come from two causes: `catalog_tools.py` does not compile, and the generator toolchain is missing. The export configurations fail because no add-on file is guarded from them: editor types are compiled into the game. The README shows how to [exclude the add-on](../README.md#before-you-export-your-game). CI builds no C#.
+The skipped test is the [editor test](#check-in-a-live-editor). The export configurations fail because no add-on file is guarded from them: editor types are compiled into the game. The README shows how to [exclude the add-on](../README.md#before-you-export-your-game).
 
-## Why CI is red
+## What CI checks
 
-[ci-python.yml](../.github/workflows/ci-python.yml) has three jobs. All fail:
+[ci-python.yml](../.github/workflows/ci-python.yml) has three jobs:
 
-| Job | Cause |
+| Job | Check |
 |---|---|
-| Lint | The 14 Ruff errors |
-| Test (four variants) | The core repository is not checked out. Collection stops on `No module named 'product_codegen'`, so **no test runs** |
-| DSL freshness | The same import fails before any file is compared |
+| Lint | Ruff on `server/src/`, with the newest Ruff version |
+| Test (four variants) | Tests without `dsl_compiler` on Python 3.11 and 3.12, Ubuntu and macOS |
+| DSL freshness | `dsl/check_content_lock.py`: the hashes of the catalog sources, the generator and its outputs |
+
+CI builds no C#, starts no editor and does not run the generator. It does not notice a stale [tool catalog page](../docs/tools/index.md).
 
 A push starts the workflow only for changes under `server/`, `tests/`, `dsl/` or the workflow file. A pull request to `master` starts it for any change.
 
 ## Check in a live editor
 
-No automated engine test exists. A build proves only that the add-on compiles. To check behaviour, use a disposable Godot 4.7.2 .NET project:
+[test_verify_editor.py](../tests/test_verify_editor.py) is the automated check. It copies the add-on into a temporary project, builds it, starts a headless editor on a free port with its own profile folder, and closes it at the end. It covers scene trees, node pages, renames, batches, particles and reference reports, through the MCP server and the CLI.
+
+```sh
+GODOT_TEST_EDITOR=/path/to/the/godot/dotnet/executable uv run --locked pytest ../tests/test_verify_editor.py -q
+```
+
+It does not cover the README steps, undo or saving. To check those by hand, use a disposable Godot 4.7.2 .NET project. From the repository root:
 
 ```sh
 GAME=/path/to/disposable/project
@@ -124,32 +116,32 @@ Rules for published pages ([build_docs.py](../.github/scripts/build_docs.py)):
 
 Do not edit these by hand. The sources are in `dsl/`.
 
-`dsl/generate.py` writes 14 files and records their hashes in `dsl/content-lock.json`:
+`dsl/generate.py` writes 16 files:
 
-- `server/src/godot_mcp/tools/`: `_generated_catalog.py`, `_generated_help.py`, `_generated_effort_levels.py`, `_generated_blast.py`, `_generated_tags.py`, `_generated_reads.py`, `_generated_expect.py`, `_generated_protocol.py`, `_generated_settings.py`
-- `godot-plugin/addons/biome_mcp/Generated/`: `Protocol.g.cs`, `ToolMeta.g.cs`, `ActionReads.g.cs`, `ToolRoster.g.cs`, `Settings.g.cs`
+- `server/src/godot_mcp/tools/`: `_generated_catalog.py`, `_generated_help.py`, `_generated_effort_levels.py`, `_generated_server.py`, `_generated_blast.py`, `_generated_tags.py`, `_generated_reads.py`, `_generated_expect.py`, `_generated_protocol.py`, `_generated_settings.py`
+- `godot-plugin/addons/biome_mcp/Generated/`: `CommandRouter.g.cs`, `Protocol.g.cs`, `ToolMeta.g.cs`, `ActionReads.g.cs`, `ToolRoster.g.cs`, `Settings.g.cs`
 
-The generator toolchain renders five more, listed in [biome.project](../dsl/biome.project):
+The block between the `biome:begin` and `biome:end` markers in [docs/tools/index.md](../docs/tools/index.md) comes from the `md-tools` step in [biome.project](../dsl/biome.project). `dsl/content-lock.json` records the hashes of the generator inputs and of the 16 files.
 
-- `godot-plugin/addons/biome_mcp/Generated/CommandRouter.g.cs` and `ToolArgs.g.cs`
-- `server/src/godot_mcp/tools/generated/catalog_params.py` and `catalog_tools.py`
-- The block between the `biome:begin` and `biome:end` markers in [docs/tools/index.md](../docs/tools/index.md)
+Regeneration needs Node.js and two checkouts beside this repository, both named in `dsl/biome.project`:
 
-Regeneration needs the core repository and the toolchain pinned by `TOOLCHAIN` in `dsl/biome.project`. That toolchain is not published. Without it, `python dsl/generate.py --check` and `python dsl/check.py` fail, even for a change to `protocol.biome` or `settings.biome` only, and you should not patch generated files to compensate.
+- `biome-game-engine-core-mcp`, exactly at the `AT` commit. It is public.
+- `biome-dsl`, the generator toolchain, at the `TOOLCHAIN` commit. A newer one is accepted while its tool files are the same. It is not published. `BIOME_DSL_ROOT` or `BIOME_CLI` can point to another place.
 
-If you have the toolchain, you also need Node.js. Check out the toolchain at the `TOOLCHAIN` commit and the core repository at the `AT` commit, both named in `dsl/biome.project`. Set `BIOME_CLI` to the toolchain's command-line entry script, then run both lanes:
-
-```sh
-server/.venv/bin/python dsl/generate.py
-node "$BIOME_CLI" generate --project dsl
-```
-
-The first writes the 14 files and `content-lock.json`, the second the other five. These two commands are read from `product_codegen.py` in the core repository and have not been run here.
-
-You can still check that the 14 hashed files and their four sources are unchanged:
+From the repository root, with `server/.venv/bin` first on your `PATH`:
 
 ```sh
-python3 -c "import json,hashlib;d=json.load(open('dsl/content-lock.json'));print([p for s in ('sources','targets') for p,h in d[s].items() if 'sha256:'+hashlib.sha256(open(p,'rb').read()).hexdigest()!=h])"
+npm ci --prefix ../biome-dsl/implementations/typescript
+cli=../biome-dsl/implementations/typescript/packages/biome/src/bin.mjs
+node "$cli" lock check --project dsl
+node "$cli" generate --project dsl
+python3 dsl/generate.py --write-lock
+node "$cli" generate --check --project dsl
 ```
 
-`[]` means they match. This does not cover the five toolchain outputs.
+`python3 dsl/check.py` then compares the catalog with the registered tools. Without the toolchain these commands fail, even for a change to `protocol.biome` or `settings.biome` only. Do not patch generated files to compensate.
+
+Rules for the sources:
+
+- `protocol.biome` holds one `SURFACE protocol` block: `CONST` rows and a closing `END`. Values are JSON strings, integers in the C# `int` range or finite decimal numbers. Anything else is an error.
+- In `godot-tools.biome`, `CMD` and `FUNC` keep the wire command and the Python function when a public name changes.

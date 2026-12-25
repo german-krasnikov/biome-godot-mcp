@@ -1,10 +1,7 @@
 """GodotTestingAdapter — ITestingSystem backed by GodotBridge."""
 from __future__ import annotations
 
-try:
-    from biome_editor.interfaces import ITestingSystem
-except ImportError:
-    from abc import ABC as ITestingSystem
+from biome_editor.interfaces import ITestingSystem
 
 
 class GodotTestingAdapter(ITestingSystem):

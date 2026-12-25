@@ -1,21 +1,40 @@
 # Verification
 
-The default branch combines a C# Godot editor add-on with a Python command-line client and an MCP stdio entry point. They are separate paths. A listing from the CLI does not show that either a Godot editor connection or an MCP session works.
+This repository combines a C# Godot editor add-on with a Python command, `gbiome`, that is both a command-line client and an MCP stdio server. Each part has its own checks. A command list from `gbiome list` or from an MCP client does not show that an editor is connected.
 
 ## Source and build checks
 
-Use the [README quickstart](../README.md#quickstart) to install and list tools from source. From the repository root, with the .NET SDK installed, check the standalone add-on build.
+Use the [README quickstart](../README.md#quickstart) to install from source. From the repository root, with the .NET SDK installed, check the standalone add-on build.
 
 ```sh
 dotnet build godot-plugin/GodotPlugin.csproj
 ```
 
-A successful build does not enable the add-on in an editor. The [live scene read](../README.md#read-an-open-scene) was checked on Apple Silicon macOS with Godot 4.7.2 .NET, Python 3.12, and a disposable project. The command returned a `Smoke [Node2D]` root and its `Marker [Marker2D]` child.
+A successful build does not enable the add-on in an editor.
 
-The [Python CI workflow](../.github/workflows/ci-python.yml) runs Ruff, Python tests on Python 3.11 and 3.12, and a generated-DSL freshness check. Those jobs are not a live Godot smoke test. The [default-branch run](https://github.com/german-krasnikov/biome-godot-mcp/actions/runs/47447572140) failed in those checks.
+The [Python CI workflow](../.github/workflows/ci-python.yml) runs Ruff, the Python tests on Linux and macOS with Python 3.11 and 3.12, and a check that the generated files match their sources. It builds no C# and starts no Godot editor. The [testing guide](../AI/testing.md) has the commands and the results of the last local run.
 
-The checked-in Python lock refers to sibling checkouts of `biome-mcp` and `biome-game-engine-core-mcp`. Running `uv sync --project server --locked --extra core` against their current default branches does not reproduce the original dependency graph. The core checkout now pins its own Git source for `biome-mcp`, which conflicts with the local path used by Godot's lock. The README uses a CLI-specific source install instead.
+## Checks in a Godot editor
+
+| Check | Setup | What it shows |
+|---|---|---|
+| [Live scene read](../README.md#read-an-open-scene) | Apple Silicon macOS, Godot 4.7.2 .NET, Python 3.12, a disposable project, December 5, 2026 | `gbiome` returned `Smoke [Node2D]` and its child `Marker [Marker2D]` |
+| [Recorded edits](cli-examples.md#recorded-workflow) | Claude Code 2.1.337 with a shell and no MCP servers. The platform is not named | Create, move and rename in an open scene, each followed by a read |
+
+Both were made before the command names changed. Since then, the add-on code that creates, edits, renames and reads nodes changed in one point: it also accepts node IDs. The code that reads the scene tree is newer.
+
+The repository also has an [editor test](../tests/test_verify_editor.py). It builds the add-on, starts a headless Godot .NET editor with a temporary project, and uses it through the MCP server and the CLI. It covers scene trees, node pages, renames, batches, particles and reference reports. It runs only when `GODOT_TEST_EDITOR` is set, so CI skips it, and no result is published here.
 
 ## MCP stdio status
 
-The stdio entry point is `python -m godot_mcp.server`. It does not start with the checked-in dependency generation. The lock selects MCP SDK 2.3.0, but the server imports `mcp.server.fastmcp`, which the SDK removed in version 2. Using SDK 1.x alone still does not start the server. Two escaped string defaults in [the generated registration module](../server/src/godot_mcp/tools/generated/catalog_tools.py) are invalid Python. The [CLI](../README.md#quickstart) does not import that module.
+`gbiome serve` starts and answers. Checked on December 25, 2026 on Apple Silicon macOS with Python 3.12, after a clean install with the quickstart command:
+
+| Check | Result |
+|---|---|
+| Session with the MCP Python SDK 2.4.1 | Starts in about a second and lists 127 tools. The compact profile lists 4 |
+| Tool calls against a stand-in for the add-on | Create, move and read-back return their text. A refused edit arrives as a tool error |
+| Tool call without an editor | Fails after 72 to 75 seconds with `Editor not responding. Check port :… and ensure the MCP plugin is enabled.` |
+| `claude mcp add` and `claude mcp list`, Claude Code 2.1.358 | `Connected` |
+| `codex mcp add` and `codex mcp list`, Codex CLI 0.180.0 | Registered and enabled. No session was run |
+
+The stand-in is a small program that speaks the same protocol. It is not Godot. An edit from an AI client through MCP in a visible Godot editor is not recorded.

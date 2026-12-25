@@ -15,17 +15,9 @@ TOOLS_DIR = ROOT / "server" / "src" / "godot_mcp" / "tools"
 PLUGIN_DIR = ROOT / "godot-plugin" / "addons" / "biome_mcp"
 PYTHON = sys.executable
 
-CORE = ROOT.parent / "biome-game-engine-core-mcp/dsl"
-sys.path.insert(0, str(CORE))
-sys.path.insert(0, str(DSL_DIR))
-from product_codegen import read_tool_catalog  # noqa: E402
-from generate_protocol import parse_protocol  # noqa: E402
-from generate_settings import parse_settings  # noqa: E402
-_NO_DEFAULT = object()
-
-EXPECTED_TOOLS = 126  # +17 (create_material, assign_material, list_material_properties, animation_list/play/stop/get, vfx_get/set/play/stop, timeline_list_tracks/add_track/set_key/get_keys/play/stop)
-EXPECTED_FORWARD_TOOLS = 92  # tools forwarded to C# (109 - 17 pure-Python; new tools are pure-Python only)
-PURE_PYTHON_TOOLS = {"console_mark", "set_effort", "get_effort", "godot_help", "build_csharp"}
+EXPECTED_TOOLS = 127
+EXPECTED_FORWARD_TOOLS = 93
+PURE_PYTHON_TOOLS = {"mark_console", "set_effort", "get_effort", "godot_help", "build_csharp"}
 
 
 def _load_module(path: Path, name: str):
@@ -39,19 +31,23 @@ def _load_module(path: Path, name: str):
 @pytest.fixture(scope="module")
 def parsed_tools():
     """Parse godot-tools.biome once for the whole module."""
-    return read_tool_catalog(BIOME_FILE, _NO_DEFAULT)
+    sys.path.insert(0, str(DSL_DIR))
+    import biome_parser  # noqa: PLC0415
+    tools = biome_parser.parse_biome(BIOME_FILE)
+    return tools
 
 
 @pytest.fixture(scope="module")
-def generated(tmp_path_factory):
+def generated():
     """Run generate.py once for the module; return returncode + stderr."""
     result = subprocess.run(
-        [PYTHON, str(GENERATE_SCRIPT), "--native"],
+        [PYTHON, str(GENERATE_SCRIPT)],
         capture_output=True, text=True,
     )
     return result
 
 
+@pytest.mark.dsl_compiler
 class TestBiomeParse:
     def test_biome_file_exists(self):
         assert BIOME_FILE.exists(), "dsl/godot-tools.biome not found"
@@ -115,83 +111,85 @@ class TestBiomeParse:
 
 
 class TestGenerate:
+    @pytest.mark.dsl_compiler
     def test_generate_exits_zero(self, generated):
         assert generated.returncode == 0, (
             f"generate.py failed:\n{generated.stderr}"
         )
 
-    def test_catalog_file_created(self, generated):
+    def test_catalog_file_created(self):
         assert (TOOLS_DIR / "_generated_catalog.py").exists()
 
-    def test_help_file_created(self, generated):
+    def test_help_file_created(self):
         assert (TOOLS_DIR / "_generated_help.py").exists()
 
-    def test_effort_levels_file_created(self, generated):
+    def test_effort_levels_file_created(self):
         assert (TOOLS_DIR / "_generated_effort_levels.py").exists()
 
-    def test_catalog_has_tool_catalog_dict(self, generated):
+    def test_catalog_has_tool_catalog_dict(self):
         mod = _load_module(TOOLS_DIR / "_generated_catalog.py", "_gen_cat")
         assert hasattr(mod, "TOOL_CATALOG")
         assert isinstance(mod.TOOL_CATALOG, dict)
 
-    def test_catalog_has_expected_count(self, generated):
+    def test_catalog_has_expected_count(self):
         mod = _load_module(TOOLS_DIR / "_generated_catalog.py", "_gen_cat2")
         assert len(mod.TOOL_CATALOG) == EXPECTED_TOOLS
 
-    def test_catalog_entry_has_required_keys(self, generated):
+    def test_catalog_entry_has_required_keys(self):
         mod = _load_module(TOOLS_DIR / "_generated_catalog.py", "_gen_cat3")
         entry = mod.TOOL_CATALOG["get_scene_tree"]
         for key in ("name", "category", "effect", "summary", "args"):
             assert key in entry, f"TOOL_CATALOG entry missing '{key}'"
 
-    def test_help_file_has_tool_docs(self, generated):
+    def test_help_file_has_tool_docs(self):
         mod = _load_module(TOOLS_DIR / "_generated_help.py", "_gen_help")
         assert hasattr(mod, "TOOL_DOCS")
         assert isinstance(mod.TOOL_DOCS, dict)
 
-    def test_help_tool_docs_has_expected_count(self, generated):
+    def test_help_tool_docs_has_expected_count(self):
         mod = _load_module(TOOLS_DIR / "_generated_help.py", "_gen_help2")
         assert len(mod.TOOL_DOCS) == EXPECTED_TOOLS
 
-    def test_help_entry_has_summary(self, generated):
+    def test_help_entry_has_summary(self):
         mod = _load_module(TOOLS_DIR / "_generated_help.py", "_gen_help3")
         for name, doc in mod.TOOL_DOCS.items():
             assert "summary" in doc, f"TOOL_DOCS[{name}] missing summary"
 
-    def test_help_entry_has_args(self, generated):
+    def test_help_entry_has_args(self):
         mod = _load_module(TOOLS_DIR / "_generated_help.py", "_gen_help4")
         for name, doc in mod.TOOL_DOCS.items():
             assert "args" in doc, f"TOOL_DOCS[{name}] missing args"
 
-    def test_help_entry_has_example(self, generated):
+    def test_help_entry_has_example(self):
         mod = _load_module(TOOLS_DIR / "_generated_help.py", "_gen_help5")
         for name, doc in mod.TOOL_DOCS.items():
             assert "example" in doc, f"TOOL_DOCS[{name}] missing example"
 
-    def test_effort_levels_has_effort_levels_dict(self, generated):
+    def test_effort_levels_has_effort_levels_dict(self):
         mod = _load_module(TOOLS_DIR / "_generated_effort_levels.py", "_gen_eff")
         assert hasattr(mod, "EFFORT_LEVELS")
         assert isinstance(mod.EFFORT_LEVELS, dict)
 
-    def test_effort_levels_has_5_levels(self, generated):
+    def test_effort_levels_has_5_levels(self):
         mod = _load_module(TOOLS_DIR / "_generated_effort_levels.py", "_gen_eff2")
         assert len(mod.EFFORT_LEVELS) == 5
 
-    def test_effort_level_5_is_none(self, generated):
+    def test_effort_level_5_is_none(self):
         mod = _load_module(TOOLS_DIR / "_generated_effort_levels.py", "_gen_eff3")
         assert mod.EFFORT_LEVELS[5] is None
 
-    def test_effort_level_1_has_5_tools(self, generated):
+    def test_effort_level_1_has_5_tools(self):
         mod = _load_module(TOOLS_DIR / "_generated_effort_levels.py", "_gen_eff4")
         assert len(mod.EFFORT_LEVELS[1]) == 5
 
-    def test_effort_level_1_contains_essentials(self, generated):
+    def test_effort_level_1_contains_essentials(self):
         mod = _load_module(TOOLS_DIR / "_generated_effort_levels.py", "_gen_eff5")
-        essentials = {"get_scene_tree", "set_property", "godot_screenshot",
-                      "get_console", "godot_batch"}
+        essentials = {"get_scene_tree", "set_node_property", "godot_screenshot",
+                      "get_console_logs", "execute_batch"}
         assert essentials.issubset(set(mod.EFFORT_LEVELS[1]))
 
 
+@pytest.mark.dsl_compiler
 class TestParity:
     def test_check_exits_zero(self):
         result = subprocess.run(
@@ -212,20 +210,22 @@ class TestParity:
         )
 
 
+@pytest.mark.dsl_compiler
 class TestRoundTrip:
-    def test_catalog_tool_names_match_biome(self, parsed_tools, generated):
+    def test_catalog_tool_names_match_biome(self, parsed_tools):
         biome_names = {t["name"] for t in parsed_tools}
         mod = _load_module(TOOLS_DIR / "_generated_catalog.py", "_gen_rt")
         catalog_names = set(mod.TOOL_CATALOG.keys())
         assert biome_names == catalog_names
 
-    def test_help_tool_names_match_biome(self, parsed_tools, generated):
+    def test_help_tool_names_match_biome(self, parsed_tools):
         biome_names = {t["name"] for t in parsed_tools}
         mod = _load_module(TOOLS_DIR / "_generated_help.py", "_gen_rt2")
         help_names = set(mod.TOOL_DOCS.keys())
         assert biome_names == help_names
 
 
+@pytest.mark.dsl_compiler
 class TestCodegenKeywords:
     """Parser must handle FORWARD / HANDLER / MODULE / FUNC / CMD / ARG AS."""
 
@@ -266,8 +266,8 @@ class TestCodegenKeywords:
         ss = next(t for t in parsed_tools if t["name"] == "godot_screenshot")
         assert ss.get("cmd") == "screenshot"
 
-    def test_cmd_override_for_godot_batch(self, parsed_tools):
-        b = next(t for t in parsed_tools if t["name"] == "godot_batch")
+    def test_cmd_override_for_execute_batch(self, parsed_tools):
+        b = next(t for t in parsed_tools if t["name"] == "execute_batch")
         assert b.get("cmd") == "batch"
 
     def test_arg_internal_name_for_create_node(self, parsed_tools):
@@ -277,46 +277,46 @@ class TestCodegenKeywords:
 
 
 class TestGenerateServer:
-    """biome pytools TEMPLATE must produce catalog_tools.py with register_all()."""
+    """generate.py must produce _generated_server.py with register_all()."""
 
-    def test_catalog_tools_file_created(self):
-        assert (TOOLS_DIR / "generated" / "catalog_tools.py").exists(), (
-            "tools/generated/catalog_tools.py not found — run: biome generate --project dsl/biome.project py-tools"
+    def test_generated_server_file_created(self):
+        assert (TOOLS_DIR / "_generated_server.py").exists(), (
+            "_generated_server.py not found after generate.py"
         )
 
-    def test_catalog_tools_has_register_all(self):
-        text = (TOOLS_DIR / "generated" / "catalog_tools.py").read_text()
+    def test_generated_server_has_register_all(self):
+        text = (TOOLS_DIR / "_generated_server.py").read_text()
         assert "def register_all(" in text
 
-    def test_catalog_tools_tool_count(self):
-        text = (TOOLS_DIR / "generated" / "catalog_tools.py").read_text()
-        count = text.count("@mcp.tool()")
+    def test_generated_server_tool_count(self):
+        text = (TOOLS_DIR / "_generated_server.py").read_text()
+        count = text.count("@mcp.tool(output_schema=None)")
         assert count == EXPECTED_TOOLS, (
-            f"Expected {EXPECTED_TOOLS} @mcp.tool() in catalog_tools.py, got {count}"
+            f"Expected {EXPECTED_TOOLS} @mcp.tool(output_schema=None) in _generated_server.py, got {count}"
         )
 
-    def test_catalog_tools_has_known_tool(self):
-        text = (TOOLS_DIR / "generated" / "catalog_tools.py").read_text()
+    def test_generated_server_has_known_tool(self):
+        text = (TOOLS_DIR / "_generated_server.py").read_text()
         assert "async def get_scene_tree(" in text
 
-    def test_catalog_tools_has_pure_python_tool(self):
-        text = (TOOLS_DIR / "generated" / "catalog_tools.py").read_text()
+    def test_generated_server_has_pure_python_tool(self):
+        text = (TOOLS_DIR / "_generated_server.py").read_text()
         assert "async def set_effort(" in text
 
 
 class TestGenerateRouter:
     """generate.py must produce CommandRouter.g.cs with DispatchGenerated()."""
 
-    def test_generated_router_file_created(self, generated):
+    def test_generated_router_file_created(self):
         assert (PLUGIN_DIR / "Generated" / "CommandRouter.g.cs").exists(), (
             "Generated/CommandRouter.g.cs not found after generate.py"
         )
 
-    def test_generated_router_has_dispatch_generated(self, generated):
+    def test_generated_router_has_dispatch_generated(self):
         text = (PLUGIN_DIR / "Generated" / "CommandRouter.g.cs").read_text()
         assert "DispatchGenerated" in text
 
-    def test_generated_router_has_expected_cmd_count(self, generated):
+    def test_generated_router_has_expected_cmd_count(self):
         text = (PLUGIN_DIR / "Generated" / "CommandRouter.g.cs").read_text()
         # Each cmd is a case in the switch: "cmd_name" =>
         import re
@@ -325,21 +325,22 @@ class TestGenerateRouter:
             f"Expected {EXPECTED_FORWARD_TOOLS} cmd cases in router, got {len(cases)}"
         )
 
-    def test_generated_router_has_known_cmd(self, generated):
+    def test_generated_router_has_known_cmd(self):
         text = (PLUGIN_DIR / "Generated" / "CommandRouter.g.cs").read_text()
         assert '"get_scene_tree"' in text
 
-    def test_generated_router_uses_screenshot_cmd(self, generated):
+    def test_generated_router_uses_screenshot_cmd(self):
         """godot_screenshot should use cmd 'screenshot' (CMD override)."""
         text = (PLUGIN_DIR / "Generated" / "CommandRouter.g.cs").read_text()
         assert '"screenshot"' in text
         assert '"godot_screenshot"' not in text
 
 
+@pytest.mark.dsl_compiler
 class TestCheckMode:
     """generate.py --check exits 0 when generated files are up-to-date."""
 
-    def test_check_mode_exits_zero_after_generate(self, generated):
+    def test_check_mode_exits_zero(self):
         result = subprocess.run(
             [PYTHON, str(GENERATE_SCRIPT), "--check"],
             capture_output=True, text=True,
@@ -348,7 +349,7 @@ class TestCheckMode:
             f"generate.py --check failed:\n{result.stdout}\n{result.stderr}"
         )
 
-    def test_check_mode_reports_ok(self, generated):
+    def test_check_mode_reports_ok(self):
         result = subprocess.run(
             [PYTHON, str(GENERATE_SCRIPT), "--check"],
             capture_output=True, text=True,
@@ -358,6 +359,7 @@ class TestCheckMode:
         )
 
 
+@pytest.mark.dsl_compiler
 class TestExtendedKeywords:
     """Parser must handle TAG / BLAST / EXPECT / READ / ACTION keywords."""
 
@@ -385,15 +387,15 @@ class TestExtendedKeywords:
             assert isinstance(t["actions"], list)
 
     def test_set_property_has_blast_1(self, parsed_tools):
-        sp = next(t for t in parsed_tools if t["name"] == "set_property")
+        sp = next(t for t in parsed_tools if t["name"] == "set_node_property")
         assert sp["blast"] == 1
 
     def test_set_property_has_tag_undo(self, parsed_tools):
-        sp = next(t for t in parsed_tools if t["name"] == "set_property")
+        sp = next(t for t in parsed_tools if t["name"] == "set_node_property")
         assert "undo" in sp["tags"]
 
     def test_set_property_has_expect_ok(self, parsed_tools):
-        sp = next(t for t in parsed_tools if t["name"] == "set_property")
+        sp = next(t for t in parsed_tools if t["name"] == "set_node_property")
         assert sp["expect"] == "ok"
 
     def test_delete_node_has_blast_4(self, parsed_tools):
@@ -422,67 +424,68 @@ class TestExtendedKeywords:
 class TestSafetyGenerate:
     """generate.py must produce _generated_reads/blast/tags/expect.py files."""
 
-    def test_generated_reads_file_created(self, generated):
+    def test_generated_reads_file_created(self):
         assert (TOOLS_DIR / "_generated_reads.py").exists()
 
-    def test_generated_blast_file_created(self, generated):
+    def test_generated_blast_file_created(self):
         assert (TOOLS_DIR / "_generated_blast.py").exists()
 
-    def test_generated_tags_file_created(self, generated):
+    def test_generated_tags_file_created(self):
         assert (TOOLS_DIR / "_generated_tags.py").exists()
 
-    def test_generated_expect_file_created(self, generated):
+    def test_generated_expect_file_created(self):
         assert (TOOLS_DIR / "_generated_expect.py").exists()
 
-    def test_reads_has_action_reads_dict(self, generated):
+    def test_reads_has_action_reads_dict(self):
         mod = _load_module(TOOLS_DIR / "_generated_reads.py", "_gen_reads")
         assert hasattr(mod, "ACTION_READS")
         assert isinstance(mod.ACTION_READS, dict)
 
-    def test_blast_has_blast_radius_dict(self, generated):
+    def test_blast_has_blast_radius_dict(self):
         mod = _load_module(TOOLS_DIR / "_generated_blast.py", "_gen_blast")
         assert hasattr(mod, "BLAST_RADIUS")
         assert isinstance(mod.BLAST_RADIUS, dict)
 
-    def test_tags_has_tool_tags_dict(self, generated):
+    def test_tags_has_tool_tags_dict(self):
         mod = _load_module(TOOLS_DIR / "_generated_tags.py", "_gen_tags")
         assert hasattr(mod, "TOOL_TAGS")
         assert isinstance(mod.TOOL_TAGS, dict)
 
-    def test_expect_has_expect_rules_dict(self, generated):
+    def test_expect_has_expect_rules_dict(self):
         mod = _load_module(TOOLS_DIR / "_generated_expect.py", "_gen_expect")
         assert hasattr(mod, "EXPECT_RULES")
         assert isinstance(mod.EXPECT_RULES, dict)
 
-    def test_blast_set_property_is_1(self, generated):
+    def test_blast_set_property_is_1(self):
         mod = _load_module(TOOLS_DIR / "_generated_blast.py", "_gen_blast2")
-        assert mod.BLAST_RADIUS["set_property"] == 1
+        assert mod.BLAST_RADIUS["set_node_property"] == 1
 
-    def test_blast_delete_node_is_4(self, generated):
+    def test_blast_delete_node_is_4(self):
         mod = _load_module(TOOLS_DIR / "_generated_blast.py", "_gen_blast3")
         assert mod.BLAST_RADIUS["delete_node"] == 4
 
-    def test_tags_set_property_has_undo(self, generated):
+    def test_tags_set_property_has_undo(self):
         mod = _load_module(TOOLS_DIR / "_generated_tags.py", "_gen_tags2")
-        assert "undo" in mod.TOOL_TAGS["set_property"]
+        assert "undo" in mod.TOOL_TAGS["set_node_property"]
 
-    def test_expect_set_property_is_ok(self, generated):
+    def test_expect_set_property_is_ok(self):
         mod = _load_module(TOOLS_DIR / "_generated_expect.py", "_gen_expect2")
-        assert mod.EXPECT_RULES["set_property"] == "ok"
+        assert mod.EXPECT_RULES["set_node_property"] == "ok"
 
-    def test_reads_animation_player_has_get(self, generated):
+    def test_reads_animation_player_has_get(self):
         mod = _load_module(TOOLS_DIR / "_generated_reads.py", "_gen_reads2")
         assert "get" in mod.ACTION_READS["animation_player"]
 
-    def test_blast_only_has_rw_tools(self, generated):
+    @pytest.mark.dsl_compiler
+    def test_blast_only_has_rw_tools(self, parsed_tools):
         """BLAST_RADIUS must only contain RW tools."""
-        tools = read_tool_catalog(BIOME_FILE, _NO_DEFAULT)
-        ro_names = {t["name"] for t in tools if t["effect"] == "RO"}
+        ro_names = {t["name"] for t in parsed_tools if t["effect"] == "RO"}
         mod = _load_module(TOOLS_DIR / "_generated_blast.py", "_gen_blast4")
         for name in mod.BLAST_RADIUS:
             assert name not in ro_names, f"RO tool {name} in BLAST_RADIUS"
 
 
+@pytest.mark.dsl_compiler
 class TestConsistency:
     """Invariant checks across parse + codegen."""
 
@@ -526,73 +529,88 @@ TOOL_ROSTER_CS = PLUGIN_DIR / "Generated" / "ToolRoster.g.cs"
 class TestProtocolParse:
     """parse_protocol() must parse CONST entries from protocol.biome."""
 
-    @pytest.fixture(scope="class")
-    def consts(self):
-        return {c["name"]: c for c in parse_protocol(PROTOCOL_BIOME)}
-
     def test_protocol_biome_exists(self):
         assert PROTOCOL_BIOME.exists(), "dsl/protocol.biome not found"
 
     def test_parse_protocol_returns_list(self):
-        result = parse_protocol(PROTOCOL_BIOME)
+        sys.path.insert(0, str(DSL_DIR))
+        import biome_parser  # noqa: PLC0415
+        result = biome_parser.parse_protocol(PROTOCOL_BIOME)
         assert isinstance(result, list)
 
-    def test_parse_protocol_has_default_port(self, consts):
+    def test_parse_protocol_has_default_port(self):
+        sys.path.insert(0, str(DSL_DIR))
+        import biome_parser  # noqa: PLC0415
+        consts = {c["name"]: c for c in biome_parser.parse_protocol(PROTOCOL_BIOME)}
         assert "DEFAULT_PORT" in consts
 
-    def test_parse_protocol_default_port_is_int(self, consts):
+    def test_parse_protocol_default_port_is_int(self):
+        sys.path.insert(0, str(DSL_DIR))
+        import biome_parser  # noqa: PLC0415
+        consts = {c["name"]: c for c in biome_parser.parse_protocol(PROTOCOL_BIOME)}
         assert consts["DEFAULT_PORT"]["type"] == "int"
 
-    def test_parse_protocol_default_port_value_is_9600(self, consts):
+    def test_parse_protocol_default_port_value_is_9600(self):
+        sys.path.insert(0, str(DSL_DIR))
+        import biome_parser  # noqa: PLC0415
+        consts = {c["name"]: c for c in biome_parser.parse_protocol(PROTOCOL_BIOME)}
         assert consts["DEFAULT_PORT"]["value"] == 9600
 
-    def test_parse_protocol_float_value(self, consts):
+    def test_parse_protocol_float_value(self):
+        sys.path.insert(0, str(DSL_DIR))
+        import biome_parser  # noqa: PLC0415
+        consts = {c["name"]: c for c in biome_parser.parse_protocol(PROTOCOL_BIOME)}
         assert consts["BACKOFF_MIN_S"]["type"] == "float"
         assert consts["BACKOFF_MIN_S"]["value"] == 0.5
 
-    def test_parse_protocol_string_value(self, consts):
+    def test_parse_protocol_string_value(self):
+        sys.path.insert(0, str(DSL_DIR))
+        import biome_parser  # noqa: PLC0415
+        consts = {c["name"]: c for c in biome_parser.parse_protocol(PROTOCOL_BIOME)}
         assert consts["ENGINE"]["type"] == "str"
         assert consts["ENGINE"]["value"] == "godot"
 
     def test_parse_protocol_has_fourteen_constants(self):
-        result = parse_protocol(PROTOCOL_BIOME)
+        sys.path.insert(0, str(DSL_DIR))
+        import biome_parser  # noqa: PLC0415
+        result = biome_parser.parse_protocol(PROTOCOL_BIOME)
         assert len(result) == 18
 
 
 class TestProtocolGenerate:
     """generate.py must produce _generated_protocol.py and Protocol.g.cs."""
 
-    def test_generated_protocol_py_created(self, generated):
+    def test_generated_protocol_py_created(self):
         assert PROTOCOL_PY.exists(), "_generated_protocol.py not created"
 
-    def test_generated_protocol_py_has_default_port(self, generated):
+    def test_generated_protocol_py_has_default_port(self):
         mod = _load_module(PROTOCOL_PY, "_gen_proto_py")
         assert hasattr(mod, "DEFAULT_PORT")
         assert mod.DEFAULT_PORT == 9600
 
-    def test_generated_protocol_py_has_engine(self, generated):
+    def test_generated_protocol_py_has_engine(self):
         mod = _load_module(PROTOCOL_PY, "_gen_proto_py2")
         assert hasattr(mod, "ENGINE")
         assert mod.ENGINE == "godot"
 
-    def test_generated_protocol_py_has_backoff_min(self, generated):
+    def test_generated_protocol_py_has_backoff_min(self):
         mod = _load_module(PROTOCOL_PY, "_gen_proto_py3")
         assert hasattr(mod, "BACKOFF_MIN_S")
         assert mod.BACKOFF_MIN_S == 0.5
 
-    def test_generated_protocol_cs_created(self, generated):
+    def test_generated_protocol_cs_created(self):
         assert PROTOCOL_CS.exists(), "Generated/Protocol.g.cs not created"
 
-    def test_generated_protocol_cs_has_class(self, generated):
+    def test_generated_protocol_cs_has_class(self):
         text = PROTOCOL_CS.read_text()
         assert "ProtocolConstants" in text
 
-    def test_generated_protocol_cs_has_default_port(self, generated):
+    def test_generated_protocol_cs_has_default_port(self):
         text = PROTOCOL_CS.read_text()
         assert "DefaultPort" in text
         assert "9600" in text
 
-    def test_generated_protocol_cs_has_engine(self, generated):
+    def test_generated_protocol_cs_has_engine(self):
         text = PROTOCOL_CS.read_text()
         assert "Engine" in text
         assert '"godot"' in text
@@ -601,60 +619,61 @@ class TestProtocolGenerate:
 class TestCSharpMeta:
     """generate.py must produce ToolMeta.g.cs, ActionReads.g.cs, ToolRoster.g.cs."""
 
-    def test_tool_meta_cs_created(self, generated):
+    def test_tool_meta_cs_created(self):
         assert TOOL_META_CS.exists(), "Generated/ToolMeta.g.cs not created"
 
-    def test_tool_meta_cs_has_is_mutating(self, generated):
+    def test_tool_meta_cs_has_is_mutating(self):
         text = TOOL_META_CS.read_text()
         assert "IsMutating" in text
 
-    def test_tool_meta_cs_has_blast_radius(self, generated):
+    def test_tool_meta_cs_has_blast_radius(self):
         text = TOOL_META_CS.read_text()
         assert "BlastRadius" in text
 
-    def test_tool_meta_set_property_is_mutating(self, generated):
+    def test_tool_meta_set_property_is_mutating(self):
         text = TOOL_META_CS.read_text()
         assert '"set_property"' in text
         assert "true" in text
 
-    def test_tool_meta_get_scene_tree_not_mutating(self, generated):
+    def test_tool_meta_get_scene_tree_not_mutating(self):
         text = TOOL_META_CS.read_text()
         # get_scene_tree is RO so not mutating
         # It should NOT appear as => true in IsMutating
         # The switch should return false for it (default)
         assert '"get_scene_tree"' not in text or "false" in text
 
-    def test_tool_meta_blast_set_property_is_1(self, generated):
+    def test_tool_meta_blast_set_property_is_1(self):
         text = TOOL_META_CS.read_text()
         import re
         # Look for "set_property" => 1
         assert re.search(r'"set_property"\s*=>\s*1', text)
 
-    def test_action_reads_cs_created(self, generated):
+    def test_action_reads_cs_created(self):
         assert ACTION_READS_CS.exists(), "Generated/ActionReads.g.cs not created"
 
-    def test_action_reads_cs_has_is_read(self, generated):
+    def test_action_reads_cs_has_is_read(self):
         text = ACTION_READS_CS.read_text()
         assert "IsRead" in text
 
-    def test_action_reads_cs_has_animation_player(self, generated):
+    def test_action_reads_cs_has_animation_player(self):
         text = ACTION_READS_CS.read_text()
         assert '"animation_player"' in text
 
-    def test_tool_roster_cs_created(self, generated):
+    def test_tool_roster_cs_created(self):
         assert TOOL_ROSTER_CS.exists(), "Generated/ToolRoster.g.cs not created"
 
-    def test_tool_roster_cs_has_all_array(self, generated):
+    def test_tool_roster_cs_has_all_array(self):
         text = TOOL_ROSTER_CS.read_text()
         assert "All" in text
         assert "get_scene_tree" in text
 
-    def test_tool_roster_cs_has_python_only_set(self, generated):
+    def test_tool_roster_cs_has_python_only_set(self):
         text = TOOL_ROSTER_CS.read_text()
         assert "PythonOnly" in text
-        assert "console_mark" in text
+        assert "mark_console" in text
 
-    def test_check_mode_includes_new_files(self, generated):
+    @pytest.mark.dsl_compiler
+    def test_check_mode_includes_new_files(self):
         """generate.py --check must include all new generated files."""
         result = subprocess.run(
             [PYTHON, str(GENERATE_SCRIPT), "--check"],
@@ -701,7 +720,9 @@ class TestSettingsParse:
 
     @pytest.fixture(scope="class")
     def parsed_settings(self):
-        return parse_settings(SETTINGS_FILE)
+        sys.path.insert(0, str(DSL_DIR))
+        import biome_parser
+        return biome_parser.parse_settings(SETTINGS_FILE)
 
     def test_settings_count(self, parsed_settings):
         assert len(parsed_settings["settings"]) == 4
@@ -740,13 +761,13 @@ class TestSettingsParse:
 class TestSettingsGenerate:
     """Generated settings files."""
 
-    def test_settings_py_exists(self, generated):
+    def test_settings_py_exists(self):
         assert SETTINGS_PY.exists()
 
-    def test_settings_cs_exists(self, generated):
+    def test_settings_cs_exists(self):
         assert SETTINGS_CS.exists()
 
-    def test_settings_py_has_dicts(self, generated):
+    def test_settings_py_has_dicts(self):
         mod = _load_module(SETTINGS_PY, "_gen_settings")
         assert hasattr(mod, "SETTINGS")
         assert hasattr(mod, "PRESETS")
@@ -757,45 +778,128 @@ class TestSettingsGenerate:
         assert hasattr(mod, "SUBSTATE_SUBS")
         assert hasattr(mod, "SUBSTATE_PILLS")
 
-    def test_settings_py_port_default(self, generated):
+    def test_settings_py_port_default(self):
         mod = _load_module(SETTINGS_PY, "_gen_settings2")
         assert mod.SETTINGS["port"]["default"] == 9600
 
-    def test_settings_py_presets(self, generated):
+    def test_settings_py_presets(self):
         mod = _load_module(SETTINGS_PY, "_gen_settings3")
         assert "Minimal" in mod.PRESETS
         assert "Full" in mod.PRESETS
         assert "NoVisuals" in mod.PRESETS
 
-    def test_settings_cs_has_schema(self, generated):
+    def test_settings_cs_has_schema(self):
         text = SETTINGS_CS.read_text()
         assert "public static class SettingsSchema" in text
         assert "DefaultPort = 9600" in text
         assert "PortMin = 1024" in text
         assert "PortMax = 65535" in text
 
-    def test_settings_cs_has_status_labels(self, generated):
+    def test_settings_cs_has_status_labels(self):
         text = SETTINGS_CS.read_text()
         assert "public static class StatusLabels" in text
         assert "GetLabel" in text
         assert "GetSub" in text
         assert "GetPill" in text
 
-    def test_settings_cs_bindfailed(self, generated):
+    def test_settings_cs_bindfailed(self):
         text = SETTINGS_CS.read_text()
         assert '"BIND FAILED"' in text
         assert '"bind failed' in text
 
-    def test_state_pills_in_py(self, generated):
+    def test_state_pills_in_py(self):
         mod = _load_module(SETTINGS_PY, "_gen_settings4")
         assert mod.STATE_PILLS["Down"] == "off"
         assert mod.STATE_PILLS["ChatActive"] == "Chat"
 
-    def test_check_mode_includes_settings(self, generated):
-        """generate.py --check must verify 14 files (catalog_tools.py + CommandRouter.g.cs owned by biome)."""
+    @pytest.mark.dsl_compiler
+    def test_check_mode_includes_settings(self):
+        """generate.py --check must verify 16 files (14 old + 2 new)."""
         result = subprocess.run(
             [PYTHON, str(GENERATE_SCRIPT), "--check"],
             capture_output=True, text=True,
         )
         assert result.returncode == 0
-        assert "14 files verified" in result.stdout
+        assert "16 files verified" in result.stdout
+
+
+class TestContentLock:
+    """T12: DSL biome.project pin + content-lock CI gate."""
+
+    def test_biome_project_file_exists(self):
+        assert (DSL_DIR / "biome.project").exists(), (
+            "dsl/biome.project not found — run python dsl/generate.py --write-lock"
+        )
+
+    def test_content_lock_exists(self):
+        assert (DSL_DIR / "content-lock.json").exists(), (
+            "dsl/content-lock.json not found — run python dsl/generate.py --write-lock"
+        )
+
+    def test_content_lock_schema_version(self):
+        import json
+        lock = json.loads((DSL_DIR / "content-lock.json").read_bytes())
+        assert lock.get("schema") == 1
+
+    def test_content_lock_has_targets(self):
+        import json
+        lock = json.loads((DSL_DIR / "content-lock.json").read_bytes())
+        assert "targets" in lock
+        assert len(lock["targets"]) > 0
+
+    def test_content_lock_matches_generated_files(self):
+        import hashlib
+        import json
+        lock = json.loads((DSL_DIR / "content-lock.json").read_bytes())
+        for rel_path, expected in lock.get("targets", {}).items():
+            abs_path = ROOT / rel_path
+            actual = "sha256:" + hashlib.sha256(abs_path.read_bytes()).hexdigest()
+            assert actual == expected, (
+                f"{rel_path} SHA256 mismatch — run python dsl/generate.py --write-lock"
+            )
+
+
+class TestEngineResponseAdoption:
+    """T4: generated server must import and use mcp_tool_result."""
+
+    def test_generated_server_imports_engine_response_helper(self):
+        src = (TOOLS_DIR / "_generated_server.py").read_text()
+        assert "mcp_tool_result" in src, "_generated_server.py must import mcp_tool_result"
+
+    def test_generated_server_no_bare_json_dumps(self):
+        """Tool wrappers should not use json.dumps — mcp_tool_result handles serialisation."""
+        src = (TOOLS_DIR / "_generated_server.py").read_text()
+        assert "json.dumps" not in src, "_generated_server.py must not use json.dumps in tool wrappers"
+
+
+class TestRequiredArgValidation:
+    """T8: calling tools without required args must raise an error.
+
+    CompactMCP validates required args via Pydantic — no custom ToolError
+    codegen needed. These tests confirm the existing contract.
+    """
+
+    @pytest.mark.asyncio
+    async def test_find_nodes_missing_pattern_raises(self):
+        """find_nodes without required 'pattern' must raise (Pydantic Field required)."""
+        import sys
+        sys.path.insert(0, str(Path(__file__).parent.parent / "server" / "src"))
+        # Purge stale server module to pick up newly generated code
+        for key in list(sys.modules):
+            if key.startswith("godot_mcp.server"):
+                del sys.modules[key]
+        from godot_mcp.server import mcp
+        with pytest.raises(Exception):
+            await mcp.call_tool("find_nodes", {})
+
+    @pytest.mark.asyncio
+    async def test_known_required_arg_error_mentions_field(self):
+        """Missing required arg error must name the missing parameter."""
+        import sys
+        sys.path.insert(0, str(Path(__file__).parent.parent / "server" / "src"))
+        for key in list(sys.modules):
+            if key.startswith("godot_mcp.server"):
+                del sys.modules[key]
+        from godot_mcp.server import mcp
+        with pytest.raises(Exception, match="pattern"):
+            await mcp.call_tool("find_nodes", {})

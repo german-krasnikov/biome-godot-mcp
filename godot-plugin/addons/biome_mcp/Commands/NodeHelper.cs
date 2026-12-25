@@ -1,3 +1,4 @@
+using System;
 using Godot;
 
 /// <summary>Shared helpers for node path resolution across command handlers.</summary>
@@ -8,6 +9,13 @@ public static class NodeHelper
     {
         var root = EditorInterface.Singleton.GetEditedSceneRoot();
         if (root == null) return null;
+        if (path.StartsWith("id:", System.StringComparison.Ordinal))
+        {
+            if (!ulong.TryParse(path.AsSpan(3), out var instanceId))
+                return null;
+            var node = GodotObject.InstanceFromId(instanceId) as Node;
+            return node != null && (node == root || root.IsAncestorOf(node)) ? node : null;
+        }
         var trimmed = path.TrimStart('/');
         if (string.IsNullOrEmpty(trimmed)) return root;
 

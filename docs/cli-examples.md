@@ -1,8 +1,29 @@
 # Godot .NET CLI examples
 
-The terminal replay uses the installed `gbiome` launcher. Captured transcripts retain the original `biome-godot-mcp` spelling. Both names invoke the same CLI.
+These transcripts were recorded with the version of December 5, 2026. Four things are different today: `set_property` is called [`set_node_property`](#current-commands), `create_node` takes `node_type` instead of `type`, `validate_references` replies with a JSON report, and errors are plain text instead of JSON.
 
-Install the CLI and C# add-on using the [README setup](../README.md#quickstart). Open the sample scene below in Godot 4.7.2 .NET and leave only that test editor connected. Use a disposable project for the last example, which edits the scene without saving. If multiple editors are running, add `--port` with the test editor’s port to each call.
+The transcripts keep the original `biome-godot-mcp` spelling. `gbiome` is the short name of the same CLI.
+
+## Current commands
+
+Use these forms today. The successful replies in the transcripts below still apply, except for `validate_references`. An error now prints a log line and its message, for example `Parent not found: .`.
+
+```sh
+gbiome call get_scene_tree --args '{"depth":2}'
+gbiome call create_node --args '{"node_type":"Marker2D","parent":"Smoke","name":"SpawnPoint"}'
+gbiome call set_node_property --args '{"path":"SpawnPoint","prop":"position","value":"128,64"}'
+gbiome call get_node_properties --args '{"path":"SpawnPoint"}'
+gbiome call rename_node --args '{"path":"SpawnPoint","new_name":"EastSpawn"}'
+gbiome call find_nodes --args '{"pattern":"EastSpawn"}'
+gbiome call describe_node --args '{"path":"EastSpawn"}'
+gbiome call validate_references
+```
+
+The [command guide](command-guide.md) explains the argument format.
+
+## Prepare the sample scene
+
+Install the CLI and C# add-on using the [README setup](../README.md#quickstart). Open the sample scene below in Godot 4.7.2 .NET and leave only that test editor connected. Use a disposable project, because some examples edit the scene without saving. If multiple editors are running, add `--port` with the test editor’s port to each call.
 
 ## Claude Code via Bash
 
@@ -20,7 +41,7 @@ Illustrated Claude Desktop-style conversation with manually relayed Godot CLI re
 
 ![Verified system-shell walkthrough](assets/cli-terminal.svg)
 
-A system-shell walkthrough. The installed CLI has no built-in interactive prompt.
+A system-shell walkthrough.
 
 <details>
 <summary>Copy the sample Godot scene</summary>
@@ -411,4 +432,4 @@ created: /Main/Player/SpawnPoint [Marker2D]
 </details>
 
 
-Close the disposable scene without saving, or remove the marker after the example with `server/.venv/bin/biome-godot-mcp call delete_node --args '{"path":"Player/SpawnPoint"}'`.
+Close the disposable scene without saving, or remove the marker after the example with `gbiome call delete_node --args '{"path":"Player/SpawnPoint"}'`.

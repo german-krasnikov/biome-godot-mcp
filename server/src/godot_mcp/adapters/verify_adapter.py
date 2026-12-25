@@ -1,10 +1,8 @@
 """GodotVerifyAdapter — IVerifySystem backed by GodotBridge."""
 from __future__ import annotations
 
-try:
-    from biome_editor.interfaces import IVerifySystem
-except ImportError:
-    from abc import ABC as IVerifySystem
+from biome_editor.interfaces import IVerifySystem
+from biome_editor.interfaces.verify import reference_report, verification_report
 
 
 class GodotVerifyAdapter(IVerifySystem):
@@ -13,10 +11,16 @@ class GodotVerifyAdapter(IVerifySystem):
         self._bridge = bridge
 
     async def validate_references(self) -> dict:
-        return await self._bridge.send("validate_references", {})
+        result = await self._bridge.send("validate_references", {})
+        if not result.get("ok"):
+            return result
+        return reference_report(result["data"])
 
     async def scan_scene(self) -> dict:
         return await self._bridge.send("scan_scene", {})
 
     async def verify_after_change(self) -> dict:
-        return await self._bridge.send("verify_after_change", {})
+        result = await self._bridge.send("verify_after_change", {})
+        if not result.get("ok"):
+            return result
+        return verification_report(result["data"])

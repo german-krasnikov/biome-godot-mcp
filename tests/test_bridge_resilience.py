@@ -110,6 +110,7 @@ class TestConnectionErrors:
     async def test_send_while_disconnected_attempts_reconnect(self):
         b = GodotBridge()
         b._state = BridgeState.DISCONNECTED
+        b._backoff_min_s = 0  # every retry still runs, without the real wait
         reconnect_called = False
 
         async def mock_reconnect(**kwargs):
@@ -143,6 +144,7 @@ class TestConnectionErrors:
     async def test_multiple_sends_while_disconnected(self):
         b = GodotBridge()
         b._state = BridgeState.DISCONNECTED
+        b._backoff_min_s = 0  # every retry still runs, without the real wait
         call_count = 0
 
         async def counting_reconnect(**kwargs):

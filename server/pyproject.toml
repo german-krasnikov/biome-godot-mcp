@@ -6,16 +6,18 @@ requires-python = ">=3.11"
 license = "MIT"
 license-files = ["LICENSE"]
 dependencies = [
-    "mcp>=1.28.0",
-    "biome-mcp>=0.1.0",
+    "biome-editor-core @ git+https://github.com/german-krasnikov/biome-game-engine-core-mcp.git@371d5bb013c095566dba9871ca6539e4b2fa3f72",
 ]
 
-[project.optional-dependencies]
-core = ["biome-editor-core"]
+[tool.hatch.metadata]
+allow-direct-references = true
 
-[tool.uv.sources]
-biome-mcp = { path = "../../biome-mcp" }
-biome-editor-core = { path = "../../biome-game-engine-core-mcp" }
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "pytest-asyncio>=0.26",
+    "pytest-xdist>=3.9.0",
+]
 
 [build-system]
 requires = ["hatchling>=1.27"]

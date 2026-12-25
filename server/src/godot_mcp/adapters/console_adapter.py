@@ -1,10 +1,7 @@
 """GodotConsoleAdapter — IConsoleLog backed by GodotBridge."""
 from __future__ import annotations
 
-try:
-    from biome_editor.interfaces import IConsoleLog
-except ImportError:
-    from abc import ABC as IConsoleLog
+from biome_editor.interfaces import IConsoleLog
 
 
 class GodotConsoleAdapter(IConsoleLog):

@@ -1,25 +1,36 @@
 {
   "schema": 1,
   "sources": {
-    "dsl/generate.py": "sha256:64a210b78e364f427f6056b9c1d39c819dd2f19d51b324942ff99ca547b4d53c",
-    "dsl/godot-tools.biome": "sha256:7ebcbdf5f832aed6d4fa5e6cea47d9d6057af19b8339f6c47210dbe37a273728",
+    "dsl/biome.project": "sha256:c66e62f58e271a9b5ca3e74a219823f65f1061c0975d4ef6d762e3b0250072bc",
+    "dsl/project.lock": "sha256:1f44046f27d209cd6624662f931950b57ddb53dc4a180cb533a572122873c012",
+    "dsl/godot-tools.biome": "sha256:1365f48ef0c60cd01f8f3d38a99286bce60a1f1a5868e4ee9c4fb40100db565c",
     "dsl/protocol.biome": "sha256:b41c208605781f30f85a46683505c41f064220964ef5c39c76b5102a7a36fc2a",
-    "dsl/settings.biome": "sha256:50c495a5595ea1fea329fb2a8175b518e73c28ee60d1efb3070aabb17876a4ed"
+    "dsl/protocol_parser.py": "sha256:192bf49a7c28ed3535868cb8d948f4e90ac25d0db3d8561400151d43368cf476",
+    "dsl/settings.biome": "sha256:50c495a5595ea1fea329fb2a8175b518e73c28ee60d1efb3070aabb17876a4ed",
+    "dsl/biome_parser.py": "sha256:e40c66074fe204f25617f120e531656393e8b34cb7efe91c83be6392129666e6",
+    "dsl/generate.py": "sha256:7b9bfc173688db1e80292b40d3e227516a02fe7bf445a9fed4c8c6fb732c5afc",
+    "dsl/generate_catalog.py": "sha256:2d588c4de46b4d3549aaa3028b516b964fb378d43f3adff111082d71cbd56385",
+    "dsl/generate_protocol.py": "sha256:9df158f1b0db35cf28a42577ed13aceba4fb15e022d4af9668cea2d3e518eb5f",
+    "dsl/generate_safety.py": "sha256:d833742485ef39634340e4191b690b2f56b0dfbcc518c94b6905523a1e807693",
+    "dsl/generate_settings.py": "sha256:b5a2138eab254dfa4dca6cb9d21f835640b03a1c7ccb1d71ac3c75458f253e67",
+    "dsl/check_content_lock.py": "sha256:1f5d5d145a43c0e45478828b04d517fd2c73c3a884eb296bcca746f5634b3658"
   },
   "targets": {
-    "godot-plugin/addons/biome_mcp/Generated/ActionReads.g.cs": "sha256:adaa6aca2ecccf4c420ea4a86bb6a2502ec847a2c2f6af2af3dcf0bb634d5558",
+    "server/src/godot_mcp/tools/_generated_blast.py": "sha256:f1ae792d5138f63b2c51106601547a71c602e20dd536a6bd633187a51e405adc",
+    "server/src/godot_mcp/tools/_generated_catalog.py": "sha256:9c21885eb8e2cd02bcdcff4be67a2f5acaf61cb294b72d8dd2e711ca3c179d39",
+    "server/src/godot_mcp/tools/_generated_effort_levels.py": "sha256:c86cd8d1d09b8dd8c52893a0bcbce2a4e5fa741b645bb69eba098c3eb4f9c1d8",
+    "server/src/godot_mcp/tools/_generated_expect.py": "sha256:a499255c019a5de95942c227086bf656a69a0e96dc40607135c33d1f40ac1b24",
+    "server/src/godot_mcp/tools/_generated_help.py": "sha256:8158187db13e489856dd693e43eafbc6aaf982b9cff23dd03e8fb9fb208849ce",
+    "server/src/godot_mcp/tools/_generated_protocol.py": "sha256:84d738e0f872889bf670d623d91f9ea93bb2e02c711e0d8151544598ab2c477a",
+    "server/src/godot_mcp/tools/_generated_reads.py": "sha256:1fa541eaabedc51042c8242e7fcf92e93972c6528db295b3d7d9b789e14157ff",
+    "server/src/godot_mcp/tools/_generated_server.py": "sha256:40d19650cd5a2879012419c2f177e0f2a801d54e9501df0c29d9b32d5d477dcc",
+    "server/src/godot_mcp/tools/_generated_settings.py": "sha256:4e5a9a489bcc9085924e9aad1021f5a11438b26149aa7b22d881e52aeef27065",
+    "server/src/godot_mcp/tools/_generated_tags.py": "sha256:c5698d0a562e06e7a10d7f55d375e21f910bfc42981c8ec55c4c2cd12ca14b17",
+    "godot-plugin/addons/biome_mcp/Generated/ActionReads.g.cs": "sha256:edf4e1b068c2288aac9573e7dca4cada4e0a0700625e226ce745401d94f3ef06",
+    "godot-plugin/addons/biome_mcp/Generated/CommandRouter.g.cs": "sha256:5a5635cabb3097bb67f4fb7382b8ee63411466e9c353e2c254f1282c41ca0e92",
     "godot-plugin/addons/biome_mcp/Generated/Protocol.g.cs": "sha256:b0d99954cfb3e0bf89ef5a1370017177bba9a978f5eb2825a030bc04181c9c55",
     "godot-plugin/addons/biome_mcp/Generated/Settings.g.cs": "sha256:ff19500ac5fa0851add1e0b965c4d2180deecae8d5d7d9c8939ed63c649d0f3a",
-    "godot-plugin/addons/biome_mcp/Generated/ToolMeta.g.cs": "sha256:b5f2faef6399e5539be9e2560c9405431a388b1e62d2fa2cbd70cb0356d9a7e2",
-    "godot-plugin/addons/biome_mcp/Generated/ToolRoster.g.cs": "sha256:aeffbb0e9160726cc7a4f5f98e8e40082e80d164bbc25c46ab2abc9daa2e5554",
-    "server/src/godot_mcp/tools/_generated_blast.py": "sha256:897229f9d3b9e834a3923537dadc06d3d9c6748d715ba5e955f20fb93e5a63a1",
-    "server/src/godot_mcp/tools/_generated_catalog.py": "sha256:7c8e7caf9e5a743ae5c432aa7e04b7c8b3fc90ddd6da2ed5ee32f5d6d293ae4e",
-    "server/src/godot_mcp/tools/_generated_effort_levels.py": "sha256:24205343d9e9e975efdce770f1b4b0a3a7ed2b4c30630b8564e3bf9373850ab9",
-    "server/src/godot_mcp/tools/_generated_expect.py": "sha256:0c46ed923a235cdc2dc85202e24dba295b8915737290c6df4af88d4f9e25337b",
-    "server/src/godot_mcp/tools/_generated_help.py": "sha256:bb25e775ae01138833393292743ce22cc779075a0ed0cc3f7ee78faa04c34f13",
-    "server/src/godot_mcp/tools/_generated_protocol.py": "sha256:84d738e0f872889bf670d623d91f9ea93bb2e02c711e0d8151544598ab2c477a",
-    "server/src/godot_mcp/tools/_generated_reads.py": "sha256:41934b0fb8d54388fa0177f45d539464afc266d4c875d1a225bff7ea8d98d2dd",
-    "server/src/godot_mcp/tools/_generated_settings.py": "sha256:4e5a9a489bcc9085924e9aad1021f5a11438b26149aa7b22d881e52aeef27065",
-    "server/src/godot_mcp/tools/_generated_tags.py": "sha256:ed09ceb387431367d07328389be69566a798be70bf5b3e14ff3b0d1020d1f365"
+    "godot-plugin/addons/biome_mcp/Generated/ToolMeta.g.cs": "sha256:a9f1967cef7087d37c6229fef779b2aee79eb2f9934eeaa18bdafb1b43273df4",
+    "godot-plugin/addons/biome_mcp/Generated/ToolRoster.g.cs": "sha256:79e327583cb9a4d7f6d3e57d7a17b26909c00ff9ec272b60dc2b16d7f003073f"
   }
 }
