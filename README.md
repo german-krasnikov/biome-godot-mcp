@@ -101,7 +101,8 @@ reported counts and whether the reference scan completed.
 ## Development
 
 Keep `biome-dsl` and `biome-game-engine-core-mcp` as sibling checkouts at
-the revisions in `dsl/biome.project`. The catalog reader uses the shared TOOL
+the revisions in `dsl/biome.project`. A newer `biome-dsl` checkout is accepted while its tool files equal the pinned revision.
+The catalog reader uses the shared TOOL
 construct. The generator also checks its native protocol and settings outputs.
 The native protocol reader accepts a single `SURFACE protocol` block with
 `CONST` rows and a closing `END`. Use JSON-quoted strings, signed integers in
