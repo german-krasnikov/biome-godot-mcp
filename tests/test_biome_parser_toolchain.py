@@ -10,6 +10,8 @@ import pytest
 sys.path.insert(0, str(Path(__file__).parent.parent / "dsl"))
 import biome_parser  # noqa: E402
 
+pytestmark = pytest.mark.dsl_compiler  # reads dsl/product_codegen.py of the sibling core checkout
+
 SRC = "implementations/typescript/packages/biome/src"
 
 
