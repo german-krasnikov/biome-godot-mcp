@@ -70,7 +70,7 @@ A push starts the workflow only for changes under `server/`, `tests/`, `dsl/` or
 
 ## Check in a live editor
 
-[test_verify_editor.py](../tests/test_verify_editor.py) is the automated check. It copies the add-on into a temporary project, builds it, starts a headless editor on a free port with its own profile folder, and closes it at the end. It covers scene trees, node pages, renames, edits (`check_edits` in `tests/godot_live_checks.py`), batches, particles and reference reports, through the MCP server and the CLI. On December 25, 2026 it passed in about ten seconds with Godot 4.7.2 .NET on Apple Silicon macOS.
+[test_verify_editor.py](../tests/test_verify_editor.py) is the automated check. It copies the add-on into a temporary project, builds it, starts a headless editor on a free port with its own profile folder, and closes it at the end. It covers scene trees, node pages, renames, edits (`check_edits` in `tests/godot_live_checks.py`), batches, particles and reference reports, through the MCP server and the CLI. On December 25, 2026 it passed in about 15 seconds with Godot 4.7.2 .NET on Apple Silicon macOS.
 
 ```sh
 GODOT_TEST_EDITOR=/path/to/the/godot/dotnet/executable uv run --locked pytest ../tests/test_verify_editor.py -q

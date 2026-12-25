@@ -3,7 +3,7 @@
   "sources": {
     "dsl/biome.project": "sha256:c66e62f58e271a9b5ca3e74a219823f65f1061c0975d4ef6d762e3b0250072bc",
     "dsl/project.lock": "sha256:1f44046f27d209cd6624662f931950b57ddb53dc4a180cb533a572122873c012",
-    "dsl/godot-tools.biome": "sha256:99d4ee94307f484d3e70c8b2c1b8bd46e87728b5e7daae3deca272a7b079b66c",
+    "dsl/godot-tools.biome": "sha256:3efe8359bc4499a9706120882c8bdf5ac2a9e5caeb920746205dd1b01c6dec05",
     "dsl/protocol.biome": "sha256:b41c208605781f30f85a46683505c41f064220964ef5c39c76b5102a7a36fc2a",
     "dsl/protocol_parser.py": "sha256:192bf49a7c28ed3535868cb8d948f4e90ac25d0db3d8561400151d43368cf476",
     "dsl/settings.biome": "sha256:50c495a5595ea1fea329fb2a8175b518e73c28ee60d1efb3070aabb17876a4ed",
@@ -17,10 +17,10 @@
   },
   "targets": {
     "server/src/godot_mcp/tools/_generated_blast.py": "sha256:f1ae792d5138f63b2c51106601547a71c602e20dd536a6bd633187a51e405adc",
-    "server/src/godot_mcp/tools/_generated_catalog.py": "sha256:9c21885eb8e2cd02bcdcff4be67a2f5acaf61cb294b72d8dd2e711ca3c179d39",
+    "server/src/godot_mcp/tools/_generated_catalog.py": "sha256:cc536733a7a104bc68cad7aaf579d083778119fcfb5344548fc9528f3555a47d",
     "server/src/godot_mcp/tools/_generated_effort_levels.py": "sha256:c86cd8d1d09b8dd8c52893a0bcbce2a4e5fa741b645bb69eba098c3eb4f9c1d8",
     "server/src/godot_mcp/tools/_generated_expect.py": "sha256:a499255c019a5de95942c227086bf656a69a0e96dc40607135c33d1f40ac1b24",
-    "server/src/godot_mcp/tools/_generated_help.py": "sha256:8158187db13e489856dd693e43eafbc6aaf982b9cff23dd03e8fb9fb208849ce",
+    "server/src/godot_mcp/tools/_generated_help.py": "sha256:2408209b21e66b98ea71124a9d30bb408da680ddaa67e12919ba29f4d5c82cfe",
     "server/src/godot_mcp/tools/_generated_protocol.py": "sha256:84d738e0f872889bf670d623d91f9ea93bb2e02c711e0d8151544598ab2c477a",
     "server/src/godot_mcp/tools/_generated_reads.py": "sha256:1fa541eaabedc51042c8242e7fcf92e93972c6528db295b3d7d9b789e14157ff",
     "server/src/godot_mcp/tools/_generated_server.py": "sha256:4288c888da730d5dceeb82ab850cb649297e82ee5f383d5d2d6e727994c84a49",

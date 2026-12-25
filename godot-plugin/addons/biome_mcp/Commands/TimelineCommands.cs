@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Text;
 using Godot;
 
@@ -121,15 +122,38 @@ public static class TimelineCommands
     private static Variant ParseKey(AnimationPlayer player, Animation anim, int track, string text)
     {
         var type = anim.TrackGetType(track);
+        // A playback track takes the name of an animation.
+        if (type == Animation.TrackType.Animation) return text;
         if (type is not (Animation.TrackType.Value or Animation.TrackType.Bezier))
-            throw new ArgumentException($"Track {track} is a {type} track. Only value and bezier tracks take a key here");
-        var path   = anim.TrackGetPath(track);
-        var target = player.GetNodeOrNull(player.RootNode)?.GetNodeOrNull(new NodePath(path.GetConcatenatedNames()));
-        if (target == null || path.GetSubNameCount() == 0)
+            throw new ArgumentException($"Track {track} has the type {type}. Only value, bezier and animation tracks take a key here");
+
+        var path  = anim.TrackGetPath(track);
+        var count = path.GetSubNameCount();
+        GodotObject? owner = player.GetNodeOrNull(player.RootNode)?.GetNodeOrNull(new NodePath(path.GetConcatenatedNames()));
+        if (owner == null || count == 0)
             throw new ArgumentException($"Track {track} has no node and property to animate: '{path}'");
-        return path.GetSubNameCount() == 1
-            ? PropertyValue.Parse(target, path.GetSubName(0), text)
-            : PropertyValue.ParseAs(target.GetIndexed(new NodePath(path.GetConcatenatedSubNames())).VariantType, path, text);
+
+        // In Sprite:material:blend_mode the last name belongs to the material.
+        var index = 0;
+        while (index < count - 1 && owner.Get(path.GetSubName(index)) is { VariantType: Variant.Type.Object } next
+               && next.AsGodotObject() is { } nested)
+        {
+            owner = nested;
+            index++;
+        }
+        Variant value;
+        if (index == count - 1) value = PropertyValue.Parse(owner, path.GetSubName(index), text);
+        else
+        {
+            // A part of a value, as in Sprite:position:x
+            var part = string.Join(':', Enumerable.Range(index, count - index).Select(i => path.GetSubName(i)));
+            var partType = owner.GetIndexed(part).VariantType;
+            if (partType == Variant.Type.Nil) throw new ArgumentException($"{owner.GetClass()} has no property '{part}'");
+            value = PropertyValue.ParseAs(partType, part, text);
+        }
+        if (type == Animation.TrackType.Bezier && value.VariantType is not (Variant.Type.Float or Variant.Type.Int))
+            throw new ArgumentException($"Track {track} is a bezier track and takes one number. Its target must be a number too, such as Sprite:position:x");
+        return value;
     }
 
     private static string GetTimelineKeys(string id, string json)

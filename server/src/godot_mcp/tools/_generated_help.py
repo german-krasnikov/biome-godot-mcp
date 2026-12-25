@@ -100,7 +100,7 @@ TOOL_DOCS: dict = {
     },
     'set_transform': {
         'summary': 'Set position/rotation/scale on a 2D or 3D node.',
-        'args': {'path': 'Scene path of the node', 'position': "Comma-separated position (e.g. 1,2,3) (default '')", 'rotation': "Comma-separated rotation in degrees (default '')", 'scale': "Comma-separated scale (default '')"},
+        'args': {'path': 'Scene path of the node', 'position': "X,Y for a 2D node, X,Y,Z for a 3D node (empty = keep) (default '')", 'rotation': "Degrees: one number for a 2D node, X,Y,Z for a 3D node (empty = keep) (default '')", 'scale': "X,Y for a 2D node, X,Y,Z for a 3D node (empty = keep) (default '')"},
         'example': "set_transform(path='example')",
         'related': [],
     },

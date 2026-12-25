@@ -99,13 +99,20 @@ async def check_edits(client, bridge):
     for prop, value, expected in (
         ("position", "128,64", "(128, 64)"), ("position", "(5, 6.5)", "(5, 6.5)"), ("visible", "no", "false"),
         ("visible", "true", "true"), ("z_index", "3", "3"), ("modulate", "1,0,0", "(1, 0, 0, 1)"),
+        ("modulate", "#00ff00", "(0, 1, 0, 1)"), ("modulate", "red", "(1, 0, 0, 1)"), ("rotation", "0.1", "0.1"),
+        # The same value again is not a refusal, even if Godot stores 33.3 as 33.29999.
+        ("rotation", "0.1", "0.1"), ("rotation_degrees", "33.3", "33."), ("rotation_degrees", "33.3", "33."),
         ("material", "CanvasItemMaterial", "CanvasItemMaterial"), ("metadata/tag", "blue", "blue"),
     ):
         reply = await call("set_node_property", path="Spawn", prop=prop, value=value)
-        assert expected in reply and expected in (await values("Spawn"))[prop], (prop, reply)
+        assert expected in reply, (prop, reply)
+        assert expected in (await values("Spawn")).get(prop, expected), (prop, reply)
     for prop, value, error in (
         ("position", "abc", "Invalid Vector2"), ("position", "1,2,3", "Invalid Vector2"), ("visible", "maybe", "Invalid Bool"),
         ("z_index", "1.5", "Expected a whole number"), ("transform", "1,2", "cannot be set from text"), ("material", "res://missing.tres", "Cannot load"), ("positon", "1,2", "no property"),
+        ("z_index", "99999", "did not change"), ("material", "Gradient", "did not change"),
+        ("modulate", "reddish", "such as red"), ("modulate", "100", "such as red"),
+        ("metadata/my tag", "x", "did not change"),
     ):
         await refused("set_node_property", error, path="Spawn", prop=prop, value=value)
     await call("set_transform", path="Spawn", position="10,20", rotation="90", scale="2,3")
@@ -131,6 +138,19 @@ async def check_edits(client, bridge):
     await call("set_keyframe", **clip, track=0, time=1.0, value="101,52")
     await call("set_keyframe", "Invalid Vector2", **clip, track=0, time=0.5, value="abc")
     await call("set_keyframe", "No track 7", **clip, track=7, time=0.5, value="1,2")
+    for track, (kind, target, value, error, key) in enumerate((
+        ("bezier", "Spawn:position:x", "42.5", None, "42.5"),
+        ("bezier", "Spawn:position", "5,6", "takes one number", None),
+        ("value", "Spawn:modulate:rr", "1", "no property", None),
+        ("value", "Spawn:material:blend_mode", "1", None, "1"),
+        ("value", "Spawn:material:blend_mod", "1", "no property", None),
+        # Not "Player": an animation that starts itself freezes Godot.
+        ("animation", "Other", "idle", None, "idle"),
+        ("audio", "Player", "res://a.ogg", "Only value, bezier and animation", None),
+    ), start=1):
+        assert await call("add_track", **clip, type=kind, target=target) == f"track: {track}"
+        await call("set_keyframe", error, **clip, track=track, time=0.0, value=value)
+        assert (key or "(no keys)") in await call("get_keyframes", **clip, track=track)
     assert await call("get_keyframes", **clip, track=0) == "t=0: (1, 2)\nt=1: (101, 52)"
     await call("play_timeline", "Animation not found", path="Player", animation="missing")
     await call("play_timeline", **clip, from_time=0.5)

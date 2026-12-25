@@ -5,21 +5,46 @@ using Godot;
 /// <summary>Turns the text of a command into a value that fits one property. Throws instead of guessing.</summary>
 public static class PropertyValue
 {
-    /// <summary>Set a property in one undo step and return the value that Godot now holds.</summary>
+    /// <summary>Set a property in one undo step and return the value that Godot now holds. Throws if Godot ignored it.</summary>
     public static Variant Set(GodotObject target, string name, string text, string action)
     {
         var newValue = Parse(target, name, text);
-        var undo = PluginContext.GetUndoRedo();
-        if (undo != null)
+        var oldValue = target.Get(name);
+        target.Set(name, newValue);
+        var actual = target.Get(name);
+        if (!IsAccepted(newValue, oldValue, actual))
         {
-            undo.CreateAction(action);
-            undo.AddDoProperty(target, name, newValue);
-            undo.AddUndoProperty(target, name, target.Get(name));
-            undo.CommitAction();
+            target.Set(name, oldValue);
+            throw new ArgumentException(
+                $"{name} did not change and is still {Format(oldValue)}. Godot ignored, rounded or clamped the value: {text}");
         }
-        else target.Set(name, newValue);
-        return target.Get(name);
+
+        var undo = PluginContext.GetUndoRedo();
+        if (undo == null) return actual;
+        undo.CreateAction(action);
+        undo.AddDoProperty(target, name, newValue);
+        undo.AddUndoProperty(target, name, oldValue);
+        undo.CommitAction(execute: false);
+        return actual;
     }
+
+    /// <summary>
+    /// Godot may round or clamp a value, but a setter can also ignore it, and one that gets a resource of the wrong
+    /// class clears the property.
+    /// </summary>
+    private static bool IsAccepted(Variant asked, Variant before, Variant now) =>
+        asked.VariantType == Variant.Type.Object || before.VariantType == Variant.Type.Object
+            ? now.AsGodotObject() == asked.AsGodotObject()
+            : !IsSame(now, before) || IsSame(asked, before);
+
+    private static bool IsSame(Variant a, Variant b) => a.VariantType == b.VariantType && a.VariantType switch
+    {
+        Variant.Type.Float   => Mathf.IsEqualApprox(a.AsSingle(), b.AsSingle()),
+        Variant.Type.Vector2 => a.AsVector2().IsEqualApprox(b.AsVector2()),
+        Variant.Type.Vector3 => a.AsVector3().IsEqualApprox(b.AsVector3()),
+        Variant.Type.Color   => a.AsColor().IsEqualApprox(b.AsColor()),
+        _ => GD.VarToStr(a) == GD.VarToStr(b),
+    };
 
     public static Variant Parse(GodotObject target, string name, string text)
     {
@@ -64,6 +89,7 @@ public static class PropertyValue
                 return new Aabb(new Vector3(v[0], v[1], v[2]), new Vector3(v[3], v[4], v[5]));
             case Variant.Type.Color when ParseFloats(text, 3) is { } v:    return new Color(v[0], v[1], v[2]);
             case Variant.Type.Color when ParseFloats(text, 4) is { } v:    return new Color(v[0], v[1], v[2], v[3]);
+            case Variant.Type.Color when ParseColorName(text) is { } color: return color;
             case Variant.Type.Vector2I when ParseInts(text, 2) is { } v:   return new Vector2I(v[0], v[1]);
             case Variant.Type.Vector3I when ParseInts(text, 3) is { } v:   return new Vector3I(v[0], v[1], v[2]);
         }
@@ -83,7 +109,7 @@ public static class PropertyValue
         Variant.Type.Vector3I => "X,Y,Z in whole numbers",
         Variant.Type.Rect2    => "X,Y,WIDTH,HEIGHT",
         Variant.Type.Aabb     => "X,Y,Z,WIDTH,HEIGHT,DEPTH",
-        Variant.Type.Color    => "R,G,B or R,G,B,A, each from 0 to 1",
+        Variant.Type.Color    => "R,G,B or R,G,B,A with numbers from 0 to 1, a name such as red, or a code such as #ff8800",
         _ => null,
     };
 
@@ -126,6 +152,16 @@ public static class PropertyValue
         for (int i = 0; i < count; i++)
             if (!int.TryParse(tokens[i], NumberStyles.Integer, CultureInfo.InvariantCulture, out values[i])) return null;
         return values;
+    }
+
+    private static Color? ParseColorName(string text)
+    {
+        text = text.Trim();
+        // Godot would also read a plain number such as 100 as a code.
+        if (!text.StartsWith('#') && Color.HtmlIsValid(text)) return null;
+        var none  = new Color(-1, -1, -1);
+        var color = Color.FromString(text, none);
+        return color == none ? null : color;
     }
 
     /// <summary>A resource path, the class name of a new resource, or an empty text for none.</summary>

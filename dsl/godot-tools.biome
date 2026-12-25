@@ -208,9 +208,9 @@ TOOL set_transform OBJECTS RW "Set position/rotation/scale on a 2D or 3D node."
   EXPECT "ok"
   TAG undo
   ARG path str "Scene path of the node"
-  ARG position str DEFAULT '' "Comma-separated position (e.g. 1,2,3)"
-  ARG rotation str DEFAULT '' "Comma-separated rotation in degrees"
-  ARG scale str DEFAULT '' "Comma-separated scale"
+  ARG position str DEFAULT '' "X,Y for a 2D node, X,Y,Z for a 3D node (empty = keep)"
+  ARG rotation str DEFAULT '' "Degrees: one number for a 2D node, X,Y,Z for a 3D node (empty = keep)"
+  ARG scale str DEFAULT '' "X,Y for a 2D node, X,Y,Z for a 3D node (empty = keep)"
   CMD move_node_transform
   FUNC move_node_transform
 END

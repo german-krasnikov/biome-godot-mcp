@@ -99,6 +99,8 @@ position = Vector2(1, 2)
 libraries = {
 "": SubResource("3")
 }
+
+[node name="Other" type="AnimationPlayer" parent="."]
 """, encoding="utf-8")
 
     build = subprocess.run(

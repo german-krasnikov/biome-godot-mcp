@@ -187,9 +187,9 @@ TOOL_CATALOG: dict = {
         'level': 3,
         'args': [
             {'name': 'path', 'type': 'str', 'default': None, 'description': 'Scene path of the node', 'required': True},
-            {'name': 'position', 'type': 'str', 'default': '', 'description': 'Comma-separated position (e.g. 1,2,3)', 'required': False},
-            {'name': 'rotation', 'type': 'str', 'default': '', 'description': 'Comma-separated rotation in degrees', 'required': False},
-            {'name': 'scale', 'type': 'str', 'default': '', 'description': 'Comma-separated scale', 'required': False}
+            {'name': 'position', 'type': 'str', 'default': '', 'description': 'X,Y for a 2D node, X,Y,Z for a 3D node (empty = keep)', 'required': False},
+            {'name': 'rotation', 'type': 'str', 'default': '', 'description': 'Degrees: one number for a 2D node, X,Y,Z for a 3D node (empty = keep)', 'required': False},
+            {'name': 'scale', 'type': 'str', 'default': '', 'description': 'X,Y for a 2D node, X,Y,Z for a 3D node (empty = keep)', 'required': False}
         ],
     },
     'get_spatial_context': {

@@ -127,11 +127,11 @@ The router also accepts names that are not in the catalog: `get_version`, `edito
 - So never name an argument `id`, `cmd`, `args` or `op_id`: the key of the envelope is found first. This already breaks the `args` argument of `call_method` and `runtime_call`.
 - Pass `set_node_property` values as strings: `"value":"128,64"`, not `128`. A number is refused.
 - `\uXXXX` escapes are not decoded. Replies escape only quotes, backslashes, newlines, returns and tabs, so other control characters break the reply.
-- `addon/Commands/PropertyValue.cs` converts text to the type of a property. `set_node_property`, `set_transform`, `set_material_property`, `environment`, `set_keyframe` and `set_particle_property` use it. It throws for an unknown property and for text that does not fit, so nothing changes. It covers booleans, numbers, vectors, rectangles, colours, strings, node paths and resources. Other types, such as `Transform2D` or arrays, are refused.
-- Vectors and colours may stand in parentheses, as `PropertyValue.Format` prints them.
+- `addon/Commands/PropertyValue.cs` converts text to the type of a property. `set_node_property`, `set_transform`, `set_material_property`, `environment`, `set_keyframe` and `set_particle_property` use it. It throws for an unknown property and for text that does not fit, so nothing changes. `PropertyValue.Set` also reads the value back. If Godot ignored it (`z_index` 99999, a read-only property) or cleared the property (a resource of the wrong class), it restores the old value and throws. A rounded or clamped value is accepted, and the reply shows it, unless the property already held the result: then the reply is an error that names the value. It covers booleans, numbers, vectors, rectangles, colours, strings, node paths and resources. Other types, such as `Transform2D` or arrays, are refused.
+- Vectors and colours may stand in parentheses, as `PropertyValue.Format` prints them. A colour can also be a name or an HTML code.
 - A resource property takes a `res://` path, the class name of a new resource, or an empty text for none. New `metadata/...` entries become strings.
-- `set_keyframe` takes the type from the node and property that the track animates. It refuses a track without them.
-- `set_particle_property` also checks the range, reads the value back and restores the old one if Godot did not accept it.
+- `set_keyframe` takes the type from the node and property that the track animates, also through a resource, as in `Sprite:material:blend_mode`. It refuses a track without them. An `animation` track takes the name of an animation; one that starts itself freezes Godot. Audio and method tracks take no key here.
+- `set_particle_property` also checks the range, and refuses a value that Godot rounds or clamps.
 - The replies of `set_node_property`, `set_transform`, `environment` and `set_material_property` show the value read back from Godot. The `rename_node` reply repeats the request.
 
 ## Invariants
