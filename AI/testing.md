@@ -58,7 +58,7 @@ uv tool run ruff check server/src/ --config server/pyproject.toml
 
 ### Baseline
 
-Measured on December 25, 2026 on macOS with Python 3.12, at commit `4d6e654`:
+Measured on December 25, 2026 on macOS with Python 3.12, at commit `69c19a5`:
 
 | Check | Result |
 |---|---|
