@@ -8,7 +8,9 @@ All notable changes to biome-godot-mcp are documented here.
 
 - **The MCP server starts.** `gbiome serve` is a stdio server for Claude Code, Codex and other clients. `gbiome serve --profile compact` offers four tools instead of 127.
 - **One command name everywhere.** The CLI, MCP clients and batches use the same names, and the CLI takes the same arguments as an MCP client. 22 commands have new names, for example `set_property` is `set_node_property`. `create_node` takes `node_type` instead of `type`. The [renamed commands](#renamed-commands) are listed below.
-- **Mistakes in a single call are refused early.** An unknown command, an unknown argument or a wrong type returns an error before the editor receives anything. `execute_batch` checks only command names.
+- **Mistakes are refused early.** An unknown command, an unknown argument or a wrong type returns an error before the editor receives anything, in a single call and in a batch. Before, a misspelled `path` in a batch changed or deleted the scene root.
+- **A value that does not fit is an error.** `set_node_property`, `set_transform`, `set_material_property`, `environment` and `set_keyframe` used to store zero, white or nothing and answer `ok`. An unknown property name is an error too. Vectors may stand in parentheses.
+- **`set_transform` is one undo step.** `delete_node` refuses the scene root.
 - **Large scenes.** `get_scene_tree` takes `max_nodes`, `root_id` and `format`. The new `get_node_children` reads a branch page by page. Node IDs work in place of paths.
 - **Particles.** `set_particle_property` checks the type and range of a value and refuses what does not fit. `particle_system` is replaced by five separate commands.
 - **Reference reports.** `validate_references` and `verify_after_change` return JSON with counts. They also find a deleted file that the editor still has in memory.
@@ -18,7 +20,6 @@ To update, run `git pull`, then `uv tool install --reinstall --python 3.12 ./ser
 
 Some commands no longer work from the CLI:
 
-- `environment`, `fingerprint` and the six commands for animation tracks (`list_tracks`, `add_track`, `set_keyframe`, `get_keyframes`, `play_timeline`, `stop_timeline`) return an error. The add-on still accepts them as operations inside `execute_batch`. Give `environment` its `action` there.
 - Names that are not in the catalog are refused: `ping`, `get_version`, `editor`, `editor_camera`, `editor_camera_get`, and commands registered by your own C# extensions.
 
 If you call `gbiome` from scripts:

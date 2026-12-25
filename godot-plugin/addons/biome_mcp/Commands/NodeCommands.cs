@@ -1,5 +1,4 @@
 using System;
-using System.Globalization;
 using System.Text;
 using Godot;
 using Godot.Collections;
@@ -45,7 +44,7 @@ public static class NodeCommands
             if (name.StartsWith("_", StringComparison.Ordinal)) continue;
             var val = node.Get(name);
             if (sb.Length > 0) sb.Append('\n');
-            sb.Append($"{name}: {FormatVariant(val)}");
+            sb.Append($"{name}: {PropertyValue.Format(val)}");
         }
         return JsonHelper.Ok(id, sb.Length > 0 ? sb.ToString() : "(no properties)");
     }
@@ -58,18 +57,8 @@ public static class NodeCommands
         var node = NodeHelper.FindByPath(path);
         if (node == null) return JsonHelper.Error(id, $"Node not found: {path}");
 
-        var oldVal   = node.Get(prop);
-        var newValue = ParseVariant(value, oldVal.VariantType);
-        var ur       = PluginContext.GetUndoRedo();
-        if (ur != null)
-        {
-            ur.CreateAction($"BiomeMCP: Set {prop}");
-            ur.AddDoProperty(node, prop, newValue);
-            ur.AddUndoProperty(node, prop, oldVal);
-            ur.CommitAction();
-        }
-        else node.Set(prop, newValue);
-        return JsonHelper.Ok(id, $"{prop} = {FormatVariant(newValue)}");
+        var actual = PropertyValue.Set(node, prop, value, $"BiomeMCP: Set {prop}");
+        return JsonHelper.Ok(id, $"{prop} = {PropertyValue.Format(actual)}");
     }
 
     private static string CreateNode(string id, string json)
@@ -105,6 +94,8 @@ public static class NodeCommands
         var path   = JsonHelper.ExtractString(json, "path");
         var node   = NodeHelper.FindByPath(path);
         if (node == null) return JsonHelper.Error(id, $"Node not found: {path}");
+        if (node == EditorInterface.Singleton.GetEditedSceneRoot())
+            return JsonHelper.Error(id, "The scene root cannot be deleted");
         var parent = node.GetParent();
         var ur     = PluginContext.GetUndoRedo();
         if (ur != null)
@@ -142,78 +133,6 @@ public static class NodeCommands
         return JsonHelper.Ok(id, result.ToString() ?? "null");
     }
 
-    private static Variant ParseVariant(string value, Variant.Type type)
-    {
-        return type switch
-        {
-            Variant.Type.Bool  => Variant.From(value.ToLowerInvariant() is "true" or "1" or "yes"),
-            Variant.Type.Int   => int.TryParse(value, out var i) ? Variant.From(i) : Variant.From(0),
-            Variant.Type.Float => double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var f)
-                                    ? Variant.From(f) : Variant.From(0.0),
-            Variant.Type.Vector2 => ParseVector2(value),
-            Variant.Type.Vector3 => ParseVector3(value),
-            Variant.Type.Color   => ParseColor(value),
-            Variant.Type.Object  => TryInstantiateResource(value),
-            _                    => Variant.From(value),
-        };
-    }
-
-    private static Variant TryInstantiateResource(string value)
-    {
-        if (string.IsNullOrEmpty(value)) return default;
-        if (value.StartsWith("res://"))
-        {
-            var loaded = GD.Load(value);
-            return loaded != null ? Variant.From(loaded) : Variant.From(value);
-        }
-        try
-        {
-            if (ClassDB.CanInstantiate(value))
-            {
-                var obj = ClassDB.Instantiate(value).AsGodotObject();
-                return obj is Resource res ? Variant.From(res) : Variant.From(value);
-            }
-        }
-        catch { }
-        return Variant.From(value);
-    }
-
-    private static Variant ParseVector2(string value)
-    {
-        var parts = value.Split(',');
-        if (parts.Length >= 2 &&
-            float.TryParse(parts[0].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var x) &&
-            float.TryParse(parts[1].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var y))
-            return Variant.From(new Vector2(x, y));
-        return Variant.From(Vector2.Zero);
-    }
-
-    private static Variant ParseVector3(string value)
-    {
-        var parts = value.Split(',');
-        if (parts.Length >= 3 &&
-            float.TryParse(parts[0].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var x) &&
-            float.TryParse(parts[1].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var y) &&
-            float.TryParse(parts[2].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var z))
-            return Variant.From(new Vector3(x, y, z));
-        return Variant.From(Vector3.Zero);
-    }
-
-    private static Variant ParseColor(string value)
-    {
-        var parts = value.Split(',');
-        if (parts.Length >= 3 &&
-            float.TryParse(parts[0].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var r) &&
-            float.TryParse(parts[1].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var g) &&
-            float.TryParse(parts[2].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var b))
-        {
-            var a = parts.Length >= 4 && float.TryParse(parts[3].Trim(), NumberStyles.Float,
-                CultureInfo.InvariantCulture, out var af) ? af : 1f;
-            return Variant.From(new Color(r, g, b, a));
-        }
-        return Variant.From(Colors.White);
-    }
-
     private static string SetActive(string id, string json)
     {
         var path   = JsonHelper.ExtractString(json, "path");
@@ -234,12 +153,4 @@ public static class NodeCommands
         else node.ProcessMode = newMode;
         return JsonHelper.Ok(id, $"active={active}: {path}");
     }
-
-    private static string FormatVariant(Variant v) => v.VariantType switch
-    {
-        Variant.Type.Vector2 => $"({v.AsVector2().X}, {v.AsVector2().Y})",
-        Variant.Type.Vector3 => $"({v.AsVector3().X}, {v.AsVector3().Y}, {v.AsVector3().Z})",
-        Variant.Type.Color   => $"({v.AsColor().R}, {v.AsColor().G}, {v.AsColor().B}, {v.AsColor().A})",
-        _                    => v.ToString() ?? "null",
-    };
 }

@@ -12,7 +12,7 @@ gbiome call set_node_property --args '{"path":"SpawnPoint","prop":"position","va
 - Add `--port 9601` to choose an editor. Without it, `gbiome` takes the newest file in `~/.biome-godot-mcp/ports/`.
 - `gbiome help` lists the subcommands and `gbiome list` the commands.
 - With the editor open, `gbiome call godot_help --args '{"tool_name":"set_node_property"}'` prints the arguments. `gbiome describe` prints only the summary.
-- An unknown command, an unknown argument or a wrong type is refused before the editor receives anything. The exit code is then 1. [Batches](#run-several-commands-at-once) check less.
+- An unknown command, an unknown argument or a wrong type is refused before the editor receives anything. The exit code is then 1.
 - For most commands, an empty `path` means the root node of the scene. `get_node_children` refuses it.
 
 ## Serve an MCP client
@@ -62,11 +62,11 @@ If the children change in between, the cursor is refused. Start again without it
 gbiome call execute_batch --args '{"ops":[{"cmd":"get_scene_tree","args":{"depth":1}},{"cmd":"get_node_properties","args":{"path":"Player"}}]}'
 ```
 
-Inside a batch, `create_node` takes `type` instead of `node_type`, and [a few other names differ](../AI/architecture.md#names-and-arguments). A batch checks command names, not argument names. **A misspelled `path` makes the operation act on the scene root**, and the reply still says `ok`.
+The operations take the same arguments as single calls and get the same checks. An operation with an unknown, missing or wrong argument is not sent.
 
-The editor runs the operations in order. Each reply row is `ok` or `err`. An error does not stop the rows after it. The 17 commands that have no editor command of their own, such as `godot_help`, are refused inside a batch.
+The editor runs the operations in order. Each reply row is `ok` or `err`. An error does not stop the rows after it. The 17 commands that have no editor command of their own, such as `godot_help`, are refused inside a batch. `run_playtest` needs its `script` there, not a `path`.
 
-`execute_batch_atomic` takes only command names without arguments, and its rollback does not cover scene edits. Do not rely on it to undo a change.
+`execute_batch_atomic` takes only names, so it refuses commands that need arguments. Its rollback does not cover scene edits. Do not rely on it to undo a change.
 
 ## Set particle properties
 

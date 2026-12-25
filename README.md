@@ -136,13 +136,9 @@ create_node, parent "Smoke"
 
 The tree gave it the real name, and the next call worked. [Read the full run](docs/cli-examples.md#recorded-workflow).
 
-In a single call, a misspelled command or argument name is refused too. But these mistakes still report success:
+A misspelled command, argument or property is refused too, in a single call and in a batch. So is a value that does not fit, such as `abc` for a position. The scene then stays as it was.
 
-- **Parentheses in a position.** Write `"128,64"`. With `"(128, 64)"` the node moves to `(0, 0)`.
-- **A misspelled property name.** The node does not change.
-- **A misspelled `path` key inside `execute_batch`.** A batch checks only command names. The edit then applies to the root node of the scene.
-
-So read after every edit, as the recorded run does.
+Still read after every edit, as the recorded run does. Biome cannot know that you named the wrong node.
 
 ## How it works
 
@@ -158,8 +154,8 @@ So read after every edit, as the recorded run does.
 - **Undo is not tested.** Node edits are registered in Godot's undo history. Use version control.
 - **There is no login.** The add-on listens on `127.0.0.1` only, but any program on your machine can send it commands, even ones that write scripts. Use it on a machine you trust.
 - **The add-on's security settings block nothing today:** not the security level, the mutation switch or the tool checkboxes.
-- **Play tests and running games are not covered.** Eight listed commands [fail](AI/architecture.md#broken-tools), among them `environment` and those for animation tracks. Others [do less than their name says](AI/architecture.md#commands-that-differ-from-their-summary). Start with the commands on this page.
-- **Checked on one setup:** a [live scene read](docs/verification.md) on Apple Silicon macOS with Godot 4.7.2 .NET, and [recorded edits](docs/cli-examples.md#recorded-workflow) on an unnamed platform, both with an earlier version of the CLI. An edit through MCP is [not recorded](docs/verification.md#mcp-stdio-status).
+- **Play tests and running games are not covered.** Some listed commands [do less than their name says](AI/architecture.md#commands-that-differ-from-their-summary). Start with the commands on this page.
+- **Checked on one setup:** Apple Silicon macOS with Godot 4.7.2 .NET. The commands of the quickstart and an [automated test](docs/verification.md#checks-in-a-godot-editor) through the MCP server ran there, in an editor without a window. The [recorded edits](docs/cli-examples.md#recorded-workflow) used an earlier version of the CLI.
 
 ### Before you export your game
 

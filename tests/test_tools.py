@@ -295,4 +295,5 @@ class TestBatch:
         ops = [{"cmd": "get_scene_tree", "args": {"depth": 2}}, "godot_screenshot"]
         await m.batch(ops=ops)
         a = bridge.send.call_args[0][1]
-        assert a["ops"] == [ops[0], {"cmd": "screenshot"}]
+        tree = {"depth": 2, "format": "legacy", "max_nodes": -1, "include_ids": False}
+        assert a["ops"] == [{"cmd": "get_scene_tree", "args": tree}, {"cmd": "screenshot"}]

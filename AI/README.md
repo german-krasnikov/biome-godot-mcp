@@ -57,13 +57,11 @@ bash .github/scripts/build-pages.sh /tmp/biome-godot-docs
 
 ## Known limits
 
-- [Eight tools fail](architecture.md#broken-tools) before they reach the editor.
 - The quickstart does not use `server/uv.lock`. It installs the newest dependencies that the package allows, so an install can differ from what CI tests.
 - Without an editor, a call from an MCP client fails only after about 72 s.
 - The MCP server does not read the port files. It needs `GODOT_MCP_PORT` when the port is not 9600.
 - The add-on has no authentication. Any local process can send it commands.
-- An empty `path`, or a misspelled one inside a batch, makes an edit act on the [scene root](architecture.md#node-paths).
-- `set_node_property` replaces a value it cannot read by zero and [reports success](architecture.md#value-encoding).
+- An empty `path` makes an edit act on the [scene root](architecture.md#node-paths). Only `delete_node` refuses it.
 - [C# export builds fail](testing.md#baseline) unless the project excludes the add-on.
 - On macOS, [two editors can share one port](architecture.md#two-editors).
 - The security level, mutation switch and tool checkboxes in the editor settings window block nothing.

@@ -349,22 +349,22 @@ class TestBatchExecuteAtomic:
         from godot_mcp.tools import batch as m
         b = _bridge({"ok": True, "data": "[1] ok:done\n[2] ok:done"})
         m.register(b)
-        await m.batch_execute_atomic("create_node,delete_node")
+        await m.batch_execute_atomic("save_scene,undo")
         assert b.send.call_args[0][0] == "batch_execute_atomic"
 
     async def test_forwards_ops(self):
         from godot_mcp.tools import batch as m
         b = _bridge({"ok": True, "data": ""})
         m.register(b)
-        await m.batch_execute_atomic('["get_scene_tree","set_transform"]')
-        assert b.send.call_args[0][1]["ops"] == "get_scene_tree,move_node_transform"
+        await m.batch_execute_atomic('["get_scene_tree","get_console_logs"]')
+        assert b.send.call_args[0][1]["ops"] == "get_scene_tree,get_console"
 
     async def test_returns_data(self):
         from godot_mcp.tools import batch as m
-        b = _bridge({"ok": True, "data": "[1] ok:created\n[2] ok:moved"})
+        b = _bridge({"ok": True, "data": "[1] ok:saved\n[2] ok:undone"})
         m.register(b)
-        result = await m.batch_execute_atomic("create_node,set_transform")
-        assert "[1]" in result or "created" in result
+        result = await m.batch_execute_atomic("save_scene,undo")
+        assert "[1] ok:saved" in result
 
 
 # ── runtime_get_property ──────────────────────────────────────────────────────

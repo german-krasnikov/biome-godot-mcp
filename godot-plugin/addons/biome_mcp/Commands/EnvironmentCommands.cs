@@ -65,7 +65,7 @@ public static class EnvironmentCommands
         {
             var val = env.Get(prop);
             if (sb.Length > 0) sb.Append('\n');
-            sb.Append($"{prop}: {val}");
+            sb.Append($"{prop}: {PropertyValue.Format(val)}");
         }
         return JsonHelper.Ok(id, sb.Length > 0 ? sb.ToString() : "(no properties)");
     }
@@ -73,16 +73,7 @@ public static class EnvironmentCommands
     private static string SetProp(string id, Godot.Environment env, string param, string value)
     {
         if (string.IsNullOrEmpty(param)) return JsonHelper.Error(id, "param is required for set");
-        var oldVal = env.Get(param);
-        var ur = PluginContext.GetUndoRedo();
-        if (ur != null)
-        {
-            ur.CreateAction($"BiomeMCP: Set env {param}");
-            ur.AddDoProperty(env, param, Variant.From(value));
-            ur.AddUndoProperty(env, param, oldVal);
-            ur.CommitAction();
-        }
-        else env.Set(param, value);
-        return JsonHelper.Ok(id, $"{param} = {value}");
+        var actual = PropertyValue.Set(env, param, value, $"BiomeMCP: Set env {param}");
+        return JsonHelper.Ok(id, $"{param} = {PropertyValue.Format(actual)}");
     }
 }

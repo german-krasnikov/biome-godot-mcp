@@ -1,5 +1,4 @@
 using System;
-using System.Globalization;
 using System.Text;
 using Godot;
 using Godot.Collections;
@@ -45,7 +44,7 @@ public static class MaterialCommands
             if (name.StartsWith("_", StringComparison.Ordinal)) continue;
             var val = mat.Get(name);
             if (sb.Length > 0) sb.Append('\n');
-            sb.Append($"{name}: {FormatVariant(val)}");
+            sb.Append($"{name}: {PropertyValue.Format(val)}");
         }
         return JsonHelper.Ok(id, sb.Length > 0 ? sb.ToString() : "(no properties)");
     }
@@ -60,21 +59,11 @@ public static class MaterialCommands
         if (res == null) return JsonHelper.Error(id, $"Material not found: {path}");
         if (res is not Material mat) return JsonHelper.Error(id, $"Not a material: {path}");
 
-        var oldVal   = mat.Get(property);
-        var newValue = ParseVariant(value, oldVal.VariantType);
-        var ur       = PluginContext.GetUndoRedo();
-        if (ur != null)
-        {
-            ur.CreateAction($"BiomeMCP: Set material {property}");
-            ur.AddDoProperty(mat, property, newValue);
-            ur.AddUndoProperty(mat, property, oldVal);
-            ur.CommitAction();
-        }
-        else mat.Set(property, newValue);
+        var actual = PropertyValue.Set(mat, property, value, $"BiomeMCP: Set material {property}");
 
         // Save persists the do-action value; Undo reverts in-memory but not on disk
         ResourceSaver.Save(mat, path);
-        return JsonHelper.Ok(id, $"{property} = {FormatVariant(newValue)} (saved to disk)");
+        return JsonHelper.Ok(id, $"{property} = {PropertyValue.Format(actual)} (saved to disk)");
     }
 
     private static string CreateMaterial(string id, string json)
@@ -131,37 +120,4 @@ public static class MaterialCommands
         }
         return JsonHelper.Ok(id, sb.Length > 0 ? sb.ToString() : "(no properties)");
     }
-
-    private static Variant ParseVariant(string value, Variant.Type type) => type switch
-    {
-        Variant.Type.Bool  => Variant.From(value.ToLowerInvariant() is "true" or "1" or "yes"),
-        Variant.Type.Int   => int.TryParse(value, out var i) ? Variant.From(i) : Variant.From(0),
-        Variant.Type.Float => double.TryParse(value, NumberStyles.Float,
-            CultureInfo.InvariantCulture, out var f) ? Variant.From(f) : Variant.From(0.0),
-        Variant.Type.Color => ParseColor(value),
-        _                  => Variant.From(value),
-    };
-
-    private static Variant ParseColor(string value)
-    {
-        var parts = value.Split(',');
-        if (parts.Length >= 3 &&
-            float.TryParse(parts[0].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var r) &&
-            float.TryParse(parts[1].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var g) &&
-            float.TryParse(parts[2].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var b))
-        {
-            var a = parts.Length >= 4 && float.TryParse(parts[3].Trim(), NumberStyles.Float,
-                CultureInfo.InvariantCulture, out var af) ? af : 1f;
-            return Variant.From(new Color(r, g, b, a));
-        }
-        return Variant.From(Colors.White);
-    }
-
-    private static string FormatVariant(Variant v) => v.VariantType switch
-    {
-        Variant.Type.Color   => $"({v.AsColor().R}, {v.AsColor().G}, {v.AsColor().B}, {v.AsColor().A})",
-        Variant.Type.Vector2 => $"({v.AsVector2().X}, {v.AsVector2().Y})",
-        Variant.Type.Vector3 => $"({v.AsVector3().X}, {v.AsVector3().Y}, {v.AsVector3().Z})",
-        _                    => v.ToString() ?? "null",
-    };
 }

@@ -47,6 +47,7 @@ from . import (
     templates,
     testing,
     tilemap,
+    timeline,
     transform,
     ui,
     verify,
@@ -95,7 +96,10 @@ _BRIDGE_MODULES = [
     asset_lib,
     jobs,
     sync,
+    timeline,
 ]
+environment_module = environment
+fingerprint_module = fingerprint
 
 
 def register_all(mcp, bridge):
@@ -544,7 +548,7 @@ def register_all(mcp, bridge):
     @mcp.tool(output_schema=None)
     async def environment(path: str, action: str = 'get', param: str = '', value: str = '') -> str | ToolResult:
         """Get or set WorldEnvironment / Camera3D environment properties."""
-        _r = await environment.environment(path=path, action=action, param=param, value=value)
+        _r = await environment_module.environment(path=path, action=action, param=param, value=value)
         return _r if isinstance(_r, ToolResult) else mcp_tool_result(_r)
 
     @mcp.tool(output_schema=None)
@@ -562,7 +566,7 @@ def register_all(mcp, bridge):
     @mcp.tool(output_schema=None)
     async def fingerprint(depth: int = 5) -> str | ToolResult:
         """Hash the current scene state for before/after comparison."""
-        _r = await fingerprint.fingerprint(depth=depth)
+        _r = await fingerprint_module.fingerprint(depth=depth)
         return _r if isinstance(_r, ToolResult) else mcp_tool_result(_r)
 
     @mcp.tool(output_schema=None)
@@ -832,36 +836,36 @@ def register_all(mcp, bridge):
     @mcp.tool(output_schema=None)
     async def list_tracks(path: str, animation: str) -> str | ToolResult:
         """List tracks in an animation."""
-        _r = await animation.list_timeline_tracks(path=path, animation=animation)
+        _r = await timeline.list_timeline_tracks(path=path, animation=animation)
         return _r if isinstance(_r, ToolResult) else mcp_tool_result(_r)
 
     @mcp.tool(output_schema=None)
     async def add_track(path: str, animation: str, type: str, target: str) -> str | ToolResult:
         """Add a track to an animation."""
-        _r = await animation.add_timeline_track(path=path, animation=animation, type=type, target=target)
+        _r = await timeline.add_timeline_track(path=path, animation=animation, type=type, target=target)
         return _r if isinstance(_r, ToolResult) else mcp_tool_result(_r)
 
     @mcp.tool(output_schema=None)
     async def set_keyframe(path: str, animation: str, track: int, time: float, value: str) -> str | ToolResult:
         """Set a keyframe on a track."""
-        _r = await animation.set_timeline_key(path=path, animation=animation, track=track, time=time, value=value)
+        _r = await timeline.set_timeline_key(path=path, animation=animation, track=track, time=time, value=value)
         return _r if isinstance(_r, ToolResult) else mcp_tool_result(_r)
 
     @mcp.tool(output_schema=None)
     async def get_keyframes(path: str, animation: str, track: int) -> str | ToolResult:
         """Get keyframes from a track."""
-        _r = await animation.get_timeline_keys(path=path, animation=animation, track=track)
+        _r = await timeline.get_timeline_keys(path=path, animation=animation, track=track)
         return _r if isinstance(_r, ToolResult) else mcp_tool_result(_r)
 
     @mcp.tool(output_schema=None)
     async def play_timeline(path: str, animation: str, from_time: float = 0.0) -> str | ToolResult:
         """Play an animation from a given time."""
-        _r = await animation.play_timeline(path=path, animation=animation, from_time=from_time)
+        _r = await timeline.play_timeline(path=path, animation=animation, from_time=from_time)
         return _r if isinstance(_r, ToolResult) else mcp_tool_result(_r)
 
     @mcp.tool(output_schema=None)
     async def stop_timeline(path: str) -> str | ToolResult:
         """Stop timeline playback."""
-        _r = await animation.stop_timeline(path=path)
+        _r = await timeline.stop_timeline(path=path)
         return _r if isinstance(_r, ToolResult) else mcp_tool_result(_r)
 

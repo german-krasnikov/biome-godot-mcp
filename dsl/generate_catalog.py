@@ -179,7 +179,12 @@ def generate_server(tools: list) -> str:
     lines.append("_BRIDGE_MODULES = [\n")
     for m in bridge_modules:
         lines.append(f"    {m},\n")
-    lines.append("]\n\n\n")
+    lines.append("]\n")
+    # Inside register_all a wrapper hides a module that has its name.
+    tool_names = {t["name"] for t in tools}
+    alias = {m: f"{m}_module" if m in tool_names else m for m in modules_seen}
+    lines.extend(f"{name} = {m}\n" for m, name in sorted(alias.items()) if name != m)
+    lines.append("\n\n")
 
     lines.append("def register_all(mcp, bridge):\n")
     lines.append('    """Register bridge and all MCP tools from DSL catalog."""\n')
@@ -196,7 +201,7 @@ def generate_server(tools: list) -> str:
         lines.append("    @mcp.tool(output_schema=None)\n")
         lines.append(f"    async def {t['name']}({sig}) -> str | ToolResult:\n")
         lines.append(f'        """{summary}"""\n')
-        lines.append(f"        _r = await {mod}.{func}({call})\n")
+        lines.append(f"        _r = await {alias[mod]}.{func}({call})\n")
         lines.append("        return _r if isinstance(_r, ToolResult) else mcp_tool_result(_r)\n\n")
 
     return "".join(lines)

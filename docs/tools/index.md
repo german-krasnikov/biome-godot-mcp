@@ -2,7 +2,7 @@
 
 Generated from `dsl/godot-tools.biome`. Do not edit this section by hand.
 
-These are the names for `gbiome call`, MCP clients and batches. [Eight of them fail](../../AI/architecture.md#broken-tools), and [some do less than their summary](../../AI/architecture.md#commands-that-differ-from-their-summary). The [command guide](../command-guide.md) shows the common ones.
+These are the names for `gbiome call`, MCP clients and batches. [Some do less than their summary](../../AI/architecture.md#commands-that-differ-from-their-summary). The [command guide](../command-guide.md) shows the common ones.
 
 <!-- biome:begin catalog -->
 | Tool | Category | Effect | Summary |

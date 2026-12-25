@@ -19,11 +19,13 @@ The [Python CI workflow](../.github/workflows/ci-python.yml) runs Ruff, the Pyth
 | Check | Setup | What it shows |
 |---|---|---|
 | [Live scene read](../README.md#read-an-open-scene) | Apple Silicon macOS, Godot 4.7.2 .NET, Python 3.12, a disposable project, December 5, 2026 | `gbiome` returned `Smoke [Node2D]` and its child `Marker [Marker2D]` |
+| [Quickstart commands](../README.md#read-an-open-scene) | The same, without an editor window, December 25, 2026 | `gbiome` read the scene, created a marker, moved it and read `position: (128, 64)` back |
+| [Editor test](../tests/test_verify_editor.py) | The same | Passed in full, see below |
 | [Recorded edits](cli-examples.md#recorded-workflow) | Claude Code 2.1.337 with a shell and no MCP servers. The platform is not named | Create, move and rename in an open scene, each followed by a read |
 
-Both were made before the command names changed. Since then, the add-on code that creates, edits, renames and reads nodes changed in one point: it also accepts node IDs. The code that reads the scene tree is newer.
+The first and the last row were made before the command names changed.
 
-The repository also has an [editor test](../tests/test_verify_editor.py). It builds the add-on, starts a headless Godot .NET editor with a temporary project, and uses it through the MCP server and the CLI. It covers scene trees, node pages, renames, batches, particles and reference reports. It runs only when `GODOT_TEST_EDITOR` is set, so CI skips it, and no result is published here.
+The editor test builds the add-on, starts a Godot .NET editor without a window on a temporary project, and uses it through the MCP server and the CLI. It covers scene trees, node pages, renames, property values, transforms, the environment, animation tracks, batches, particles and reference reports. It also checks that wrong names and values change nothing. It runs only when `GODOT_TEST_EDITOR` is set, so CI skips it.
 
 ## MCP stdio status
 
@@ -37,4 +39,4 @@ The repository also has an [editor test](../tests/test_verify_editor.py). It bui
 | `claude mcp add` and `claude mcp list`, Claude Code 2.1.358 | `Connected` |
 | `codex mcp add` and `codex mcp list`, Codex CLI 0.180.0 | Registered and enabled. No session was run |
 
-The stand-in is a small program that speaks the same protocol. It is not Godot. An edit from an AI client through MCP in a visible Godot editor is not recorded.
+The stand-in is a small program that speaks the same protocol. It is not Godot. The editor test above calls the server with Godot. An edit by an AI client in a visible editor is not recorded.

@@ -75,6 +75,32 @@ metadata/target = ExtResource("1")
     ]
     (tmp_path / "WideTree.tscn").write_text("\n\n".join(wide) + "\n", encoding="utf-8")
 
+    (tmp_path / "Edits.tscn").write_text("""[gd_scene load_steps=4 format=3]
+
+[sub_resource type="Environment" id="1"]
+
+[sub_resource type="Animation" id="2"]
+length = 1.0
+
+[sub_resource type="AnimationLibrary" id="3"]
+_data = {
+"move": SubResource("2")
+}
+
+[node name="Edits" type="Node2D"]
+
+[node name="World" type="WorldEnvironment" parent="."]
+environment = SubResource("1")
+
+[node name="Spawn" type="Marker2D" parent="."]
+position = Vector2(1, 2)
+
+[node name="Player" type="AnimationPlayer" parent="."]
+libraries = {
+"": SubResource("3")
+}
+""", encoding="utf-8")
+
     build = subprocess.run(
         ["dotnet", "build", str(project), "--nologo"],
         cwd=tmp_path, capture_output=True, text=True, timeout=120,
@@ -131,6 +157,11 @@ metadata/target = ExtResource("1")
             opened = await bridge.send("open_scene", {"path": "res://WideTree.tscn"})
             assert opened["ok"], opened
             await check_tree_profiles(bridge, port)
+            opened = await bridge.send("open_scene", {"path": "res://Edits.tscn"})
+            assert opened["ok"], opened
+            from godot_live_checks import check_edits
+            async with stdio_profile(port, "full") as full:
+                await check_edits(full, bridge)
         finally:
             await bridge.close()
             if editor.poll() is None:

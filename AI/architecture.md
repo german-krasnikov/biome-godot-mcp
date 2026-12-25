@@ -64,7 +64,7 @@ Give each project its own `biome_mcp/port` and restart the plugin. Pass that num
 | `PortFileManager.cs` | Port files |
 | `GodotPluginHost.cs` | A command registration list that nothing calls |
 | `CommandRouter.cs`, `Generated/` | Routing, generated argument readers and constants |
-| `Commands/` | One static handler class per domain. `NodeHelper.cs` resolves node paths, `SceneTreeSnapshot.cs` walks a bounded tree |
+| `Commands/` | One static handler class per domain. `NodeHelper.cs` resolves node paths, `PropertyValue.cs` converts text to a property's type, `SceneTreeSnapshot.cs` walks a bounded tree |
 | `JsonHelper.cs` | Hand-written JSON reader and writer |
 | `Playtest/` | Parser and executor for `run_playtest` |
 | `Extensions/ExtensionRegistry.cs` | Custom commands registered from C# |
@@ -109,37 +109,30 @@ Some argument keys change on the way to the wire:
 | `get_console_logs_since` | `mark_id` | `since` (a Unix time) |
 | `run_playtest` | `path` | Python reads the file and sends `script` |
 
-**Batches rename commands, not arguments.** `execute_batch` passes the arguments of each operation on as they are, except for `mark_id` and nested batches. So `create_node` inside a batch needs `type`, not `node_type`. A wrong key there is not refused.
+**A batch row equals a direct call.** `_wire_arguments` in `py/tools/batch.py` checks each operation against the catalog, fills in the defaults and renames the keys with its own table `_WIRE_KEYS`. `tests/test_batch_arguments.py` compares every command with the direct call and fails if the table is wrong. A row with an unknown, missing or wrong argument carries `_public_rejection` and is not executed. Batches still take the older wire keys, such as `type` for `node_type`. The one difference: `run_playtest` needs `script` in a batch, because only the direct call reads the file in `path`.
 
 `godot_help` prints the arguments of a command. It needs a connection, like every `gbiome call`. `gbiome describe` shows no arguments.
 
 The router also accepts names that are not in the catalog: `get_version`, `editor`, `editor_camera`, `editor_camera_get`, `ping` and commands from `ExtensionRegistry`. The CLI and the MCP server refuse them.
 
-### Broken tools
-
-These eight fail in Python before anything is sent. The add-on still routes all of them, so they can be sent as operations inside `execute_batch`. Give `environment` its `action` there: only Python fills in the default `get`.
-
-| Command | Cause |
-|---|---|
-| `environment`, `fingerprint` | Inside `register_all` the wrapper has the same name as its module and hides it |
-| `list_tracks`, `add_track`, `set_keyframe`, `get_keyframes`, `play_timeline`, `stop_timeline` | The catalog says `MODULE animation`, but the functions are in `py/tools/timeline.py`, which nothing imports |
-
 ### Node paths
 
 `NodeHelper.FindByPath` accepts `Smoke/SpawnPoint`, `/Smoke/SpawnPoint` or `SpawnPoint` when `Smoke` is the scene root. `.` is not accepted. It also accepts `id:<number>`, the instance ID that `get_scene_tree` and `get_node_children` return. For `create_node`, pass an empty `parent` to add under the root.
 
-**An empty `path` means the scene root for most commands.** The same holds for `new_parent` and `node_path`. `get_node_children` refuses an empty `path`. A misspelled key is refused in a direct call, but inside `execute_batch` it reads as empty, so an edit there acts on the root.
+**An empty `path` means the scene root for most commands.** The same holds for `new_parent` and `node_path`. `get_node_children` refuses an empty `path`, and `delete_node` refuses the root by any name. The handlers read a missing key as empty, so only the Python side catches a misspelled one. A client that speaks the wire protocol itself gets no such check.
 
 ## Value encoding
 
 - `JsonHelper` is not a JSON parser. It takes the first `"key":` in the whole request, at any depth. Only the scene tree and batch handlers use `System.Text.Json`.
 - So never name an argument `id`, `cmd`, `args` or `op_id`: the key of the envelope is found first. This already breaks the `args` argument of `call_method` and `runtime_call`.
-- Pass `set_node_property` values as strings: `"value":"128,64"`, not `128`. A direct call refuses a number there. Inside a batch it is read as empty.
+- Pass `set_node_property` values as strings: `"value":"128,64"`, not `128`. A number is refused.
 - `\uXXXX` escapes are not decoded. Replies escape only quotes, backslashes, newlines, returns and tabs, so other control characters break the reply.
-- `set_node_property` converts the string by the property's current type. An unreadable number becomes 0, an unreadable vector becomes zero and an unreadable colour becomes white. The reply is still `ok`.
-- `set_node_property` does not check that the property exists.
-- `set_particle_property` does check: the name, the type and the range. It reads the value back and restores the old one if Godot did not accept it.
-- The `set_node_property` reply shows the converted value and the `rename_node` reply repeats the request. Neither reads the node back. Read it again to verify.
+- `addon/Commands/PropertyValue.cs` converts text to the type of a property. `set_node_property`, `set_transform`, `set_material_property`, `environment`, `set_keyframe` and `set_particle_property` use it. It throws for an unknown property and for text that does not fit, so nothing changes. It covers booleans, numbers, vectors, rectangles, colours, strings, node paths and resources. Other types, such as `Transform2D` or arrays, are refused.
+- Vectors and colours may stand in parentheses, as `PropertyValue.Format` prints them.
+- A resource property takes a `res://` path, the class name of a new resource, or an empty text for none. New `metadata/...` entries become strings.
+- `set_keyframe` takes the type from the node and property that the track animates. It refuses a track without them.
+- `set_particle_property` also checks the range, reads the value back and restores the old one if Godot did not accept it.
+- The replies of `set_node_property`, `set_transform`, `environment` and `set_material_property` show the value read back from Godot. The `rename_node` reply repeats the request.
 
 ## Invariants
 
@@ -184,7 +177,6 @@ Constants in `dsl/protocol.biome` do not all reach the code. Frame size, backoff
 
 **Undo.** Node create, delete, rename, reparent, duplicate, property and transform edits register `EditorUndoRedoManager` actions, as do signal, script, instancing, scatter, tile, particle, material property and environment edits. No undo test exists.
 
-- `set_transform` registers one action per field, so one call can need three undos.
 - The undo of `delete_node` only adds the child back. It does not restore its `Owner` or position among siblings, so a scene saved after the undo may not contain the node (read from source).
 - File writes, project settings, `assign_material`, `navigation_bake`, `audio_bus`, timeline track and key edits, `call_method` and `runtime_*` changes have no undo.
 
@@ -202,7 +194,7 @@ Constants in `dsl/protocol.biome` do not all reach the code. Frame size, backoff
 | `validate_script` | `ok` means the file loaded. No errors are listed |
 | `is_compiling` | Reports a filesystem scan, not a C# build |
 | `sync_compilation` | The add-on replies `build: ok` before the build starts, so a failed build is not reported. `timeout` limits only the wait for that reply |
-| `environment` set, `set_keyframe`, `runtime_set_property` | Pass the value on as a string, unconverted, and reply as if it worked. A number or boolean property may not change |
+| `runtime_set_property` | Passes the value on as a string, unconverted, and replies as if it worked |
 | `record_input` | Records nothing: nothing calls `CaptureEvent` |
 | `simulate_input`, `replay_input` | Require Play mode, then feed input to the editor process, not the running game |
 | `run_tests`, `run_tests_wait` | Need the GUT add-on. `run_tests_wait` freezes the editor for up to `timeout` seconds (default 120), and `gbiome` gives up after 30 s |
@@ -211,7 +203,7 @@ Constants in `dsl/protocol.biome` do not all reach the code. Frame size, backoff
 | `export_project` | With arguments, always returns an error naming the Godot command to run |
 | `create_resource` | Ignores `properties`: `ApplyProperties` looks for it at the top of the request, not inside `args` |
 | `undo`, rollback in `execute_batch_atomic` | Use history `0`, Godot's global history. Scene edits are in the scene's history |
-| `execute_batch_atomic` | Runs command names without arguments. Do not rely on it being atomic |
+| `execute_batch_atomic` | Runs command names only, and refuses those that need arguments. Do not rely on it being atomic |
 | `apply_template` | Always `template not found`: the repository has no `dsl/templates` |
 | `job_status` | Always `0 jobs` or `not found`: nothing registers a job |
 | `asset_lib_install` | Unpacks into the folder where `gbiome` or the MCP server runs, not into the open project |
@@ -221,7 +213,7 @@ Constants in `dsl/protocol.biome` do not all reach the code. Frame size, backoff
 
 **A command in the catalog.**
 
-1. Add a `TOOL` entry to `dsl/godot-tools.biome` with `FORWARD`, `HANDLER <class>` and `MODULE <module>`. Without `HANDLER` no route is generated. Without `FORWARD` or `CMD` the command has no wire name. Do not give it the name of its module.
+1. Add a `TOOL` entry to `dsl/godot-tools.biome` with `FORWARD`, `HANDLER <class>` and `MODULE <module>`. Without `HANDLER` no route is generated. Without `FORWARD` or `CMD` the command has no wire name.
 2. Add the handler in `addon/Commands/`: read keys with `JsonHelper.Extract*`, reject an empty `path`, reply with `JsonHelper.Ok` or `JsonHelper.Error`, and register scene edits through `PluginContext.GetUndoRedo`.
 3. Add the function, and `register`, in `py/tools/<module>.py`.
 4. [Regenerate](testing.md#generated-files).

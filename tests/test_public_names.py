@@ -110,14 +110,12 @@ def test_nested_batch_normalizes_rows_without_promoting_private_names():
         "ops": [{"cmd": "batch", "args": {"ops": [
             {"cmd": "get_vfx", "args": {"path": "/Particles"}},
             {"_public_rejection": "Unknown batch tool: get_vfx"},
-            {"cmd": "batch", "ops": [{"cmd": "get_console"}]},
+            {"cmd": "batch", "ops": [{"cmd": "get_console", "count": 50}]},
             {"cmd": "batch_execute_atomic", "args": {"ops": "get_console"}},
             {"_public_rejection": "Unknown batch tool: get_vfx"},
-            {"_public_rejection": "Nested batch expects a list of operations"},
+            {"_public_rejection": "Argument ops of execute_batch must be of type list"},
         ]}}],
     }
     assert children[0]["cmd"] == "get_particle_system"
 
-    assert list(batch_payload([{"args": {"cmd": "get_vfx"}, "cmd": "get_scene_tree"}])["ops"][0]) == [
-        "cmd", "args",
-    ]
+    assert list(batch_payload([{"args": {"depth": 1}, "cmd": "get_scene_tree"}])["ops"][0]) == ["cmd", "args"]

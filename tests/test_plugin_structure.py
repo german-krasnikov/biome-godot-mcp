@@ -419,7 +419,8 @@ class TestNodeCommandsUndoRedo:
         return (COMMANDS_DIR / "NodeCommands.cs").read_text(encoding="utf-8")
 
     def test_uses_undo_redo_for_set_property(self):
-        content = self._read()
+        assert "PropertyValue.Set(" in self._read()
+        content = (COMMANDS_DIR / "PropertyValue.cs").read_text(encoding="utf-8")
         assert "CreateAction" in content
         assert "AddDoProperty" in content
         assert "AddUndoProperty" in content
@@ -536,9 +537,8 @@ class TestMaterialCommands:
         assert "ResourceSaver" in self._read()
 
     def test_uses_undo_redo(self):
-        content = self._read()
-        assert "CreateAction" in content
-        assert "AddDoProperty" in content
+        # PropertyValue.Set registers the undo step.
+        assert "PropertyValue.Set(" in self._read()
 
     def test_no_unity_references(self):
         content = self._read()

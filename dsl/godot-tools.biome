@@ -1250,7 +1250,7 @@ END
 # ── Timeline ──────────────────────────────────────────────────────────────────
 
 TOOL list_tracks TIMELINE RO "List tracks in an animation."
-  MODULE animation
+  MODULE timeline
   LEVEL 2
   ARG path str "AnimationPlayer node path"
   ARG animation str "Animation name"
@@ -1259,7 +1259,7 @@ TOOL list_tracks TIMELINE RO "List tracks in an animation."
 END
 
 TOOL add_track TIMELINE RW "Add a track to an animation."
-  MODULE animation
+  MODULE timeline
   LEVEL 2
   BLAST 2
   EXPECT "ok"
@@ -1272,7 +1272,7 @@ TOOL add_track TIMELINE RW "Add a track to an animation."
 END
 
 TOOL set_keyframe TIMELINE RW "Set a keyframe on a track."
-  MODULE animation
+  MODULE timeline
   LEVEL 2
   BLAST 2
   EXPECT "ok"
@@ -1286,7 +1286,7 @@ TOOL set_keyframe TIMELINE RW "Set a keyframe on a track."
 END
 
 TOOL get_keyframes TIMELINE RO "Get keyframes from a track."
-  MODULE animation
+  MODULE timeline
   LEVEL 2
   ARG path str "AnimationPlayer node path"
   ARG animation str "Animation name"
@@ -1296,7 +1296,7 @@ TOOL get_keyframes TIMELINE RO "Get keyframes from a track."
 END
 
 TOOL play_timeline TIMELINE RW "Play an animation from a given time."
-  MODULE animation
+  MODULE timeline
   LEVEL 2
   BLAST 2
   EXPECT "ok"
@@ -1307,7 +1307,7 @@ TOOL play_timeline TIMELINE RW "Play an animation from a given time."
 END
 
 TOOL stop_timeline TIMELINE RW "Stop timeline playback."
-  MODULE animation
+  MODULE timeline
   LEVEL 2
   BLAST 1
   EXPECT "ok"
