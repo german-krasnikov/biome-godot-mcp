@@ -13,7 +13,6 @@ git clone https://github.com/german-krasnikov/biome-game-engine-core-mcp.git ../
 Then create the environment:
 
 ```sh
-export PYTHONDONTWRITEBYTECODE=1
 uv venv --python 3.12 server/.venv
 uv pip install --no-sources --python server/.venv/bin/python \
   'biome-mcp @ git+https://github.com/german-krasnikov/biome-mcp.git@8bfba788e90ed666bc4f1562d25bc38eefd4f33f' \
@@ -22,7 +21,6 @@ uv pip install --python server/.venv/bin/python pytest pytest-asyncio \
   'biome-editor-core @ git+https://github.com/german-krasnikov/biome-game-engine-core-mcp.git'
 ```
 
-- `PYTHONDONTWRITEBYTECODE` matters because some `.pyc` files are tracked by Git. Without it a test run changes them.
 - `uv sync --project server --locked --extra core` does not work with the current public repositories: it reports conflicting URLs for `biome-mcp`.
 
 ## Run the tests
