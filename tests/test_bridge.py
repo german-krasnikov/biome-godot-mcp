@@ -349,7 +349,7 @@ class TestBiomeErrorAdoption:
         exc = fut.exception()
         assert isinstance(exc, BiomeError)
 
-    def test_no_state_fact_dict(self):
+    async def test_no_state_fact_dict(self):
         """_STATE_FACT dict must not exist — use BridgeState.value directly."""
         src = Path(__file__).parent.parent / "server" / "src" / "godot_mcp" / "bridge" / "__init__.py"
         code = src.read_text(encoding="utf-8")
