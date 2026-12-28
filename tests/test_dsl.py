@@ -715,14 +715,15 @@ SETTINGS_PY = TOOLS_DIR / "_generated_settings.py"
 SETTINGS_CS = PLUGIN_DIR / "Generated" / "Settings.g.cs"
 
 
+@pytest.fixture(scope="class")
+def parsed_settings():
+    sys.path.insert(0, str(DSL_DIR))
+    import biome_parser
+    return biome_parser.parse_settings(SETTINGS_FILE)
+
+
 class TestSettingsParse:
     """settings.biome parsing tests."""
-
-    @pytest.fixture(scope="class")
-    def parsed_settings(self):
-        sys.path.insert(0, str(DSL_DIR))
-        import biome_parser
-        return biome_parser.parse_settings(SETTINGS_FILE)
 
     def test_settings_count(self, parsed_settings):
         assert len(parsed_settings["settings"]) == 4
